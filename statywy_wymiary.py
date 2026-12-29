@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 from zlacza import LBY, NAKRETKI, dobierz, najkrotsza, najmniejsze_ucho
 
-WERSJA = '0.5.1'
+WERSJA = '0.6'
 PARAMETRY = [
     ('Srednica', 50., 'Średnica podstawy', 'Średnica górnej płyty i złożonego statywu. Kołnierz Twojej anteny ma 47,4 mm.'),
     ('Plyta', 4.5, 'Grubość płyty', 'Grubość płyty, na której siada antena.'),
@@ -40,6 +40,7 @@ PARAMETRY = [
     ('LuzNakretki', .15, 'Luz gniazda nakrętki', 'Luz na stronę w gnieździe nakrętki i łba.'),
     ('MotylekSzer', 20., 'Rozpiętość motylka', 'Oś zawiasu odsuwa się od płyty tak, żeby motylek dał się obrócić.'),
     ('Szczelina', .5, 'Szczelina między nogami', 'Najmniejszy odstęp złożonych nóg.'),
+    ('KatNawisu', 45., 'Kąt nawisu od pionu', 'Cel optymalizacji FDM; nie gwarantuje wydruku bez podpór.'),
     ('StolDl', 220., 'Długość pola druku', 'Długość stołu drukarki.'),
     ('OdstepDruku', 5., 'Odstęp między częściami', 'Margines od brzegu i odstęp między modelami.'),
     ('Stol', 220., 'Szerokość pola druku', 'Części w widoku „Do druku” zmieszczą się w tej szerokości.'),
@@ -54,7 +55,27 @@ MATERIALY = ['PETG', 'PLA', 'ASA', 'ABS', 'TPU', 'PA', 'PC', 'Inny']
 for k in ('NakretkaGora', 'NakretkaDol'):
     OPCJE[k] += POKRETLA[1:]
 OPCJE.update({k: MATERIALY for k in ('MaterialKonstrukcji', 'MaterialPokretel', 'MaterialPodeszew')})
-OPCJE['Grupowanie'] = ['Według materiału', 'Wspólny stół']
+OPCJE['Grupowanie'] = ['Według materiału', 'Wspólny stół', 'Według koloru', 'Według materiału i koloru']
+TRYBY = ['Klasyczna', 'Ograniczone podpory', 'Bez podpór (cel)']
+CZESCI = {'Podstawa': ('Podstawa', 'Konstrukcji'), 'Nogi': ('Nogi', 'Konstrukcji'),
+          'Stopki': ('Uchwyty stopek', 'Konstrukcji'), 'Podeszwy': ('Podeszwy', 'Podeszew'),
+          'PokretlaGora': ('Pokrętła górne', 'Pokretel'), 'PokretlaDol': ('Pokrętła dolne', 'Pokretel')}
+KOLORY = {'Pomarańczowy': (.9,.35,.08), 'Jasnoszary': (.75,.79,.82), 'Czarny': (.2,.2,.2),
+          'Biały': (1.,1.,1.), 'Szary': (.5,.5,.5), 'Czerwony': (.85,.12,.1),
+          'Niebieski': (.1,.35,.8), 'Zielony': (.15,.65,.25), 'Żółty': (.95,.8,.1),
+          'Brązowy': (.45,.25,.12), 'Fioletowy': (.55,.25,.72), 'Różowy': (.92,.44,.63),
+          'Turkusowy': (.05,.7,.7), 'Beżowy': (.82,.73,.56)}
+KOLORY_DOMYSLNE = {k: 'Pomarańczowy' for k in CZESCI}
+KOLORY_DOMYSLNE.update(Nogi='Jasnoszary', Podeszwy='Czarny')
+OPCJE['Priorytet'] = TRYBY
+OPCJE['OrientacjaDruku'] = ['Zalecana', 'Szukaj mniejszych nawisów']
+OPCJE['PodgladNawisow'] = ['Kolory części', 'Czerwone nawisy']
+for k in CZESCI:
+    OPCJE['Tryb'+k] = ['Jak globalny'] + TRYBY
+    if k != 'Podeszwy':
+        OPCJE['Material'+k] = ['Jak grupa'] + MATERIALY
+    OPCJE['Kolor'+k] = list(KOLORY)
+
 OPIS_OPCJI = {'Wzor': ('Wzór moletu', 'Rombowy, skośny lub gładka noga.'),
               'Widok': ('Widok', 'Rozłożony, złożony albo ułożony na stole drukarki.'),
               'TypStopki': ('Podeszwa stopki', 'Płaska na równe podłoże, półokrągła na nierówne.'),
@@ -68,8 +89,31 @@ OPIS_OPCJI.update({
     'MaterialPodeszew': ('Materiał podeszew', 'Domyślnie elastyczny TPU.'),
     'Grupowanie': ('Rozmieszczenie', 'Osobne stoły według materiału albo wspólne stoły.'),
 })
+OPIS_OPCJI['OrientacjaDruku'] = ('Orientacja FDM', 'Zalecana zachowuje kierunek warstw; wyszukiwanie testuje również inne położenia ortogonalne tylko w trybach FDM.')
+OPIS_OPCJI['PodgladNawisow'] = ('Podgląd nawisów', 'Czerwone powierzchnie tylko w osobnym modelu produkcyjnym i tylko dla trybów FDM.')
+OPIS_OPCJI['Priorytet'] = ('Priorytet konstrukcji', 'Klasyczna: bez dodatkowej analizy; pozostałe: miejscowe poprawki i diagnostyka.')
+for k, (opis, grupa) in CZESCI.items():
+    OPIS_OPCJI['Tryb'+k] = ('Tryb – '+opis, 'Niezależna optymalizacja geometryczna tej części.')
+    if k != 'Podeszwy':
+        OPIS_OPCJI['Material'+k] = ('Materiał – '+opis, 'Osobny materiał lub dziedziczenie z grupy.')
+    OPIS_OPCJI['Kolor'+k] = ('Kolor – '+opis, 'Kolor modelu i obiektu 3MF.')
+
+def tryb_czesci(o, k):
+    tryb = o.get('Tryb'+k, 'Jak globalny')
+    return o.get('Priorytet', TRYBY[0]) if tryb == 'Jak globalny' else tryb
+
+def kolor_czesci(o, k):
+    return KOLORY[o.get('Kolor'+k, KOLORY_DOMYSLNE[k])]
+
+def material_czesci(o, k):
+    grupa = CZESCI[k][1]
+    if k == 'Podeszwy':
+        return o.get('MaterialPodeszew', 'TPU')
+    material = o.get('Material'+k, 'Jak grupa')
+    return o.get('Material'+grupa, DOMYSLNE['Material'+grupa]) if material == 'Jak grupa' else material
+
 # Stopka ma się układać sama, więc na dole domyślnie nakrętka, której nie trzeba dokręcać co rozłożenie.
-DOMYSLNE = {**{k: v[0] for k, v in OPCJE.items()}, 'NakretkaDol': 'Samohamowna', 'MaterialPokretel': 'PLA', 'MaterialPodeszew': 'TPU'}
+DOMYSLNE = {**{k: v[0] for k, v in OPCJE.items()}, 'NakretkaDol': 'Samohamowna', 'MaterialPokretel': 'PLA', 'MaterialPodeszew': 'TPU', **{'Kolor'+k:v for k,v in KOLORY_DOMYSLNE.items()}}
 
 LUZ_RUCHU = 1.          # odstęp części, które obracają się obok siebie
 DNO_MOTYLKA = 2.
@@ -82,7 +126,7 @@ ZAKRESY = {'Srednica': (30, 200), 'Plyta': (3, 20), 'Gwint': (8, 60), 'Kompensac
            'Szerokosc': (6, 400), 'Grubosc': (8, 30), 'Jezyk': (6, 40), 'Ucho': (3, 15), 'Luz': (.1, 1),
            'Podzialka': (1.2, 12), 'Ramka': (0, 10), 'Kat': (15, 80), 'StopkaDl': (10, 60), 'StopkaGr': (3, 12),
            'TPU': (2, 10), 'JezykDol': (6, 40), 'UchoDol': (3, 15), 'DlugoscGora': (10, 100), 'DlugoscDol': (10, 100),
-           'Podkladka': (0, 2), 'LuzNakretki': (0, .6), 'Szczelina': (.3, 5), 'Stol': (100, 1000), 'StolDl': (100, 1000), 'OdstepDruku': (2, 20)}
+           'Podkladka': (0, 2), 'LuzNakretki': (0, .6), 'Szczelina': (.3, 5), 'Stol': (100, 1000), 'StolDl': (100, 1000), 'OdstepDruku': (2, 20), 'KatNawisu': (30, 60)}
 
 
 def ogranicz(q, klucz, dol, gora, uwagi, powod=''):

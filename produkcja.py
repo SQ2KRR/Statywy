@@ -4,6 +4,9 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 import xml.etree.ElementTree as ET
+import csv
+from statywy_wymiary import material_czesci, kolor_czesci, tryb_czesci, TRYBY
+from nawisy import orientuj
 import FreeCAD as App
 import MeshPart
 
@@ -16,19 +19,35 @@ class Czesc:
     material: str
     bryla: object
     kolor: tuple
+    tryb: str = TRYBY[0]
+    ocena: object = None
 
 def czesci(p, o, cz):
-    konstrukcja, pokretla, podeszwy = (o[k] for k in
-        ('MaterialKonstrukcji', 'MaterialPokretel', 'MaterialPodeszew'))
-    wynik = [Czesc('Podstawa', konstrukcja, obrocony(cz['podstawa'], 180, OS_X), POMARANCZOWY)]
-    guma = cz['tpu'] if o['TypStopki'] == 'Płaska' else obrocony(cz['tpu'], 90, OS_X)
-    for i in range(1, 4):
-        wynik.extend([Czesc(f'Noga_{i}', konstrukcja, cz['noga'], SZARY),
-                      Czesc(f'Stopka_{i}', konstrukcja, cz['stopka'], POMARANCZOWY),
-                      Czesc(f'Podeszwa_{i}', podeszwy, guma, CZARNY)])
-    for strona, bryla in zip((n for n, z in [('Gora', cz['w'].g), ('Dol', cz['w'].d)] if z['motylek']), cz['motylki']):
-        wynik.extend(Czesc(f'Pokretlo_{strona}_{i}', pokretla, bryla, POMARANCZOWY) for i in range(1, 4))
-    return wynik
+    def nowa(nazwa,klucz,bryla):
+        tryb = tryb_czesci(o,klucz)
+        ocena = None
+        if tryb != TRYBY[0]:
+            zalecana = bryla
+            bryla, ocena = orientuj(bryla, o.get('OrientacjaDruku','Zalecana'), p['KatNawisu'])
+            b = obwiednia(bryla)
+            szer, dl = p['Stol']-2*p['OdstepDruku'], p['StolDl']-2*p['OdstepDruku']
+            if not ((b.XLength <= szer and b.YLength <= dl) or (b.YLength <= szer and b.XLength <= dl)):
+                bryla, ocena = orientuj(zalecana,'Zalecana',p['KatNawisu'])
+        return Czesc(nazwa,material_czesci(o,klucz),bryla,kolor_czesci(o,klucz),tryb,ocena)
+    podstawa = nowa('Podstawa','Podstawa',obrocony(cz['podstawa'],180,OS_X))
+    guma = cz['tpu'] if o['TypStopki'] == 'Płaska' else obrocony(cz['tpu'],90,OS_X)
+    wzory = [nowa('Noga','Nogi',cz['noga']), nowa('Stopka','Stopki',cz['stopka']),
+             nowa('Podeszwa','Podeszwy',guma)]
+    for strona,bryla in cz['pokretla'].items():
+        wzory.append(nowa('Pokretlo_'+strona,'Pokretla'+strona,bryla))
+    return [podstawa]+[replace(c,nazwa=f'{c.nazwa}_{i}') for i in range(1,4) for c in wzory]
+
+def kod_koloru(kolor):
+    return ''.join(f'{round(x*255):02X}' for x in kolor)
+
+def nazwa_filamentu(c):
+    return f'{c.material} #{kod_koloru(c.kolor)}'
+
 
 def pakuj(grupa, szer, dl, odstep):
     """Pakowanie prostokątów obwiedni. Dwie orientacje w XY, ponowienie na nowym stole."""
@@ -70,7 +89,9 @@ def pakuj(grupa, szer, dl, odstep):
 def stoly(p, o, cz):
     grupy = {}
     for c in czesci(p,o,cz):
-        klucz = c.material if o['Grupowanie'] == 'Według materiału' else 'wspolny'
+        klucz = {'Według materiału': c.material, 'Według koloru': kod_koloru(c.kolor),
+                 'Według materiału i koloru': c.material+'_'+kod_koloru(c.kolor),
+                 'Wspólny stół': 'wspolny'}[o['Grupowanie']]
         grupy.setdefault(klucz, []).append(c)
     return [(f'{nazwa}_{i:02d}', elementy)
             for nazwa, grupa in grupy.items()
@@ -103,13 +124,13 @@ def zapisz_3mf(grupa, plik):
     materialy = dodaj(zasoby,'basematerials',id='1')
     indeksy = {}
     for c in grupa:
-        if c.material not in indeksy:
-            indeksy[c.material] = len(indeksy)
-            kolor = '#'+''.join(f'{round(x*255):02X}' for x in c.kolor)+'FF'
-            dodaj(materialy,'base',name=c.material,displaycolor=kolor)
+        klucz = nazwa_filamentu(c)
+        if klucz not in indeksy:
+            indeksy[klucz] = len(indeksy)
+            dodaj(materialy,'base',name=klucz,displaycolor='#'+kod_koloru(c.kolor)+'FF')
     for i,c in enumerate(grupa,2):
         punkty, trojkaty = siatka(c).Topology
-        obiekt = dodaj(zasoby,'object',id=str(i),type='model',name=f'{c.nazwa} ({c.material})',pid='1',pindex=str(indeksy[c.material]))
+        obiekt = dodaj(zasoby,'object',id=str(i),type='model',name=f'{c.nazwa} ({nazwa_filamentu(c)})',pid='1',pindex=str(indeksy[nazwa_filamentu(c)]))
         mesh = dodaj(obiekt,'mesh')
         wierzcholki = dodaj(mesh,'vertices')
         for v in punkty:
@@ -138,7 +159,18 @@ def eksportuj(p,o,cz,folder):
             b = c.bryla.copy()
             bb = obwiednia(b)
             b.translate(App.Vector(-bb.XMin,-bb.YMin,-bb.ZMin))
-            plik_stl = katalog_stl/f'{c.nazwa}_{c.material}.stl'
+            plik_stl = katalog_stl/f'{c.nazwa}_{c.material}_{kod_koloru(c.kolor)}.stl'
             siatka(replace(c,bryla=b)).write(str(plik_stl))
             pliki.append(str(plik_stl))
+    if any(c.ocena is not None for _,grupa in plan for c in grupa):
+        raport = folder/f'Nawisy-{WERSJA}.csv'
+        with raport.open('w',encoding='utf-8-sig',newline='') as f:
+            w = csv.writer(f,delimiter=';')
+            w.writerow(['Stół','Część','Materiał','Kolor','Tryb','Ryzyko nawisu [mm²]','Styk [mm²]'])
+            for nazwa,grupa in plan:
+                for c in grupa:
+                    w.writerow([nazwa,c.nazwa,c.material,kod_koloru(c.kolor),c.tryb,
+                                round(c.ocena.pole_nawisow,2) if c.ocena else '',
+                                round(c.ocena.pole_styku,2) if c.ocena else ''])
+        pliki.append(str(raport))
     return pliki

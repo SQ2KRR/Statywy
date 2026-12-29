@@ -1,4 +1,4 @@
-# Statywy 0.5.1 – Mini QFH
+# Statywy 0.6 – Mini QFH
 
 **Okno ustawień:** Okno ustawień otwiera się automatycznie przy pierwszym wejściu do środowiska; jest wycentrowane i dopasowane do dostępnego ekranu. Anuluj nie tworzy statywu.
 
@@ -25,6 +25,18 @@ Dodatek do FreeCAD-a. Generuje składany statyw do anteny GNSS z gwintem G 1/2: 
 - W Bambu Studio wczytaj 3MF jako geometrię. Materiały są zapisane w standardzie 3MF Core i nazwach obiektów; przypisz rzeczywiste profile filamentu w slicerze (nie jest to natywny projekt Bambu).
 
 Wymiar, którego nie da się wykonać, program przesuwa na najbliższy poprawny i pisze, co zmienił i dlaczego. Kolizje zgłasza w polu **Stan**.
+
+## Priorytet konstrukcji i kolory (0.6)
+
+Okno podzielono na zakładki **Konstrukcja**, **Druk i materiały** oraz **Ustawienia części**.
+
+- **Klasyczna** (domyślnie): zachowuje geometrię 0.5.1, bez dodatkowej analizy nawisów.
+- **Ograniczone podpory**: miejscowe poprawki dachów otworów, w tym okrągłych gniazd łbów; niewielkie zmiany z zachowaniem nominalnego zapasu ścianki i pełnego otworu.
+- **Bez podpór (cel)**: pełniejsze dachy samonośne, rowki V na płaskiej podeszwie oraz ograniczenie głębokości moletu pokrętła, jeżeli wymaga tego ustawiony kąt. Otwory i gniazda pozostają funkcjonalne, zewnętrzny obrys nogi bez zmian. Cel nie jest gwarancją wydruku bez podpór.
+- W zakładce ustawień części można niezależnie nadpisać tryb globalny dla podstawy, nóg, uchwytów stopek, podeszew, pokręteł górnych i dolnych. Wybór trybu klasycznego jest odwracalny; nie zastępuje wymiarów użytkownika.
+- **Orientacja FDM**: zalecana zachowuje znany kierunek warstw. Opcjonalne wyszukiwanie mniejszych nawisów porównuje położenia ortogonalne z warunkiem minimalnego pola styku, ale nie oblicza wytrzymałości warstwowej.
+- **Kolor i materiał**: niezależny wybór dla sześciu kategorii, 14 kolorów, dziedziczenie dotychczasowych grup filamentów. Rozmieszczenie według materiału, koloru, ich pary albo na wspólnym stole. Pliki 3MF zapisują osobne właściwości dla każdej kombinacji materiału i koloru; STL mają kod koloru w nazwie.
+- **Analiza nawisów**: w układzie produkcyjnym ocenia skierowane w dół powierzchnie powyżej stołu, według kąta od pionu. Opcja czerwonych nawisów zaznacza całe ściany zawierające ryzykowne trójkąty. Eksport tworzy raport CSV, o ile przynajmniej jedna część ma aktywny tryb FDM. Analiza nie rozpoznaje mostków, nie uwzględnia własności filamentu ani G-code; w szczególności kontroluj mostek nad wpustem stopki.
 
 ## Druk
 

@@ -1,4 +1,12 @@
-# Stan 0.5.1
+# Stan 0.6
+
+## Wersja 0.6 (29.12.2026)
+
+- Dodano trzy odwracalne tryby i nadpisania per część; domyślny nie uruchamia analizy. Geometria klasyczna dla dwóch zbadanych konfiguracji (gładka bez gwintu, rombowa z gwintem) miała identyczne objętości, pola powierzchni i liczbę ścian czterech głównych brył względem 0.5.1.
+- W próbie z gładką nogą, M3, łbami imbusowymi, bez gwintu, progiem 45° i zalecanymi orientacjami powierzchnie geometrycznych nawisów [mm²]: podstawa 79,52 / 44,25 / 32,72; noga 13,92 / 9,37 / 0; uchwyt stopki 144,62 / 135,97 / 132,68; podeszwa płaska 100,01 / 100,01 / 0 (kolejno klasyczna / ograniczone podpory / bez podpór – cel). Klasyczny tryb w programie nie analizuje nawisów; wartości porównawcze uzyskano ręcznie w teście. To nie są wyniki slicera ani pomiar zużycia podpór.
+- Duży pozostały nawis uchwytu stopki odpowiada głównie stropowi wpustu jaskółczego ogona. Nie usuwano go ani nie osłabiano mocowania. Może być mostkiem, wymaga próby w slicerze.
+- Testy: 9/9 na silniku FreeCAD 1.0.0, w tym nowe testy odwracalności, kolorów, materiałów 3MF, raportu, oceny i orientacji, skrajnych kątów 30/60° przy M4. Okno sprawdzono w rzeczywistym Qt5 w trybie offscreen, poza FreeCAD.
+- Nie sprawdzono fizycznego druku, importu w Bambu Studio, wytrzymałości ani pełnego GUI FreeCAD 1.1. Paleta 14 predefiniowanych kolorów; nie są to profile filamentów slicera.
 
 ## Poprawka 0.5.1 (29.12.2026)
 

@@ -1,5 +1,14 @@
 # Historia zmian
 
+## 0.6 — 29.12.2026
+
+- Trzy odwracalne priorytety konstrukcji i niezależny wybór dla sześciu kategorii części.
+- Miejscowa optymalizacja otworów, gniazd okrągłych, bieżnika i moletu pokręteł; ochrona nominalnego zapasu ścianki.
+- Analiza nawisów z opcjonalnym czerwonym podglądem, raport CSV, opcjonalne wyszukiwanie orientacji.
+- Osobne materiały i kolory, grupowanie według materiału, koloru, pary lub wspólnego stołu.
+- Trzy zakładki ustawień. Geometria klasyczna nadal domyślna.
+- 9 testów silnika FreeCAD 1.0; porównanie trybu klasycznego z wersją 0.5.1.
+
 ## 0.5.1 — 29.12.2026
 
 - Oddzielny dokument produkcyjny i eksport 3MF Core z niezależnymi obiektami, osobne STL.

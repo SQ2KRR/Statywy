@@ -4,16 +4,16 @@ import FreeCAD as App
 import FreeCADGui as Gui
 
 try:
-    from PySide import QtCore, QtWidgets
+    from PySide import QtCore, QtWidgets, QtGui
 except ImportError:
     try:
-        from PySide6 import QtCore, QtWidgets
+        from PySide6 import QtCore, QtWidgets, QtGui
     except ImportError:
-        from PySide2 import QtCore, QtWidgets
+        from PySide2 import QtCore, QtWidgets, QtGui
 
 from statywy import Model, odczytaj, zapisz_3mf
 from statywy_wymiary import (DOMYSLNE, OPCJE, OPIS_OPCJI, PARAMETRY, WERSJA, ZAKRESY,
-                             dopasuj, opis_statywu, wylicz)
+                             dopasuj, opis_statywu, wylicz, CZESCI, KOLORY)
 
 PODSTAWOWE = {'Srednica', 'Dlugosc', 'Kat', 'Podzialka', 'Relief', 'DlugoscGora', 'DlugoscDol',
               'Wzor', 'Widok', 'TypStopki', 'NakretkaGora', 'NakretkaDol', 'MotylekSzer',
@@ -72,21 +72,35 @@ class OknoStatywu(QtWidgets.QDialog):
         self.activateWindow()
 
     def zbuduj(self, wymiary, opcje):
-        panel = QtWidgets.QWidget()
-        formularz = QtWidgets.QFormLayout(panel)
+        zakladki = QtWidgets.QTabWidget()
+        def strona(nazwa):
+            panel = QtWidgets.QWidget()
+            formularz = QtWidgets.QFormLayout(panel)
+            przewijanie = QtWidgets.QScrollArea()
+            przewijanie.setWidgetResizable(True)
+            przewijanie.setWidget(panel)
+            zakladki.addTab(przewijanie,nazwa)
+            return formularz
+        formularz = strona('Konstrukcja')
+        druk = strona('Druk i materiały')
+        czesci = strona('Ustawienia części')
         for k in OPCJE:
-            self.dodaj_wybor(formularz, k, opcje[k])
-        for k, _, opis, podpowiedz in PARAMETRY:
-            self.dodaj_pole(formularz, k, wymiary[k], opis, podpowiedz)
+            if k.startswith(('Tryb','Kolor')) or k in {'Material'+n for n in CZESCI if n != 'Podeszwy'}:
+                cel = czesci
+            elif k.startswith('Material') or k in ('Priorytet','Grupowanie','OrientacjaDruku','PodgladNawisow'):
+                cel = druk
+            else:
+                cel = formularz
+            self.dodaj_wybor(cel,k,opcje.get(k,DOMYSLNE[k]))
+        for k,v,opis,podpowiedz in PARAMETRY:
+            cel = druk if k in ('Stol','StolDl','OdstepDruku','KatNawisu') else formularz
+            self.dodaj_pole(cel,k,wymiary.get(k,v),opis,podpowiedz)
         formularz.addRow(self.gwint)
-        przewijanie = QtWidgets.QScrollArea()
-        przewijanie.setWidgetResizable(True)
-        przewijanie.setWidget(panel)
         przyciski = QtWidgets.QDialogButtonBox(QtWidgets.QDialogButtonBox.Ok | QtWidgets.QDialogButtonBox.Cancel)
         przyciski.accepted.connect(self.accept)
         przyciski.rejected.connect(self.reject)
         uklad = QtWidgets.QVBoxLayout(self)
-        for element in (self.wszystkie, przewijanie, self.wynik, przyciski):
+        for element in (self.wszystkie, zakladki, self.wynik, przyciski):
             uklad.addWidget(element)
 
     def dodaj_wiersz(self, formularz, klucz, opis, pole, podpowiedz):
@@ -102,7 +116,7 @@ class OknoStatywu(QtWidgets.QDialog):
         pole.setDecimals(0 if sruba else 2)
         pole.setSingleStep(1 if sruba or ZAKRESY_POL[klucz][1] > 10 else .1)
         pole.setRange(*ZAKRESY_POL[klucz])
-        pole.setSuffix('' if sruba else ' °' if klucz in ('Kat', 'KatStopki') else ' mm')
+        pole.setSuffix('' if sruba else ' °' if klucz in ('Kat', 'KatStopki', 'KatNawisu') else ' mm')
         pole.setPrefix('M' if sruba else '')
         pole.setValue(wartosc)
         pole.valueChanged.connect(self.przelicz)
@@ -112,6 +126,11 @@ class OknoStatywu(QtWidgets.QDialog):
     def dodaj_wybor(self, formularz, klucz, wartosc):
         pole = QtWidgets.QComboBox()
         pole.addItems(OPCJE[klucz])
+        if klucz.startswith('Kolor'):
+            for i,nazwa in enumerate(OPCJE[klucz]):
+                probka = QtGui.QPixmap(20,20)
+                probka.fill(QtGui.QColor.fromRgbF(*KOLORY[nazwa]))
+                pole.setItemIcon(i,QtGui.QIcon(probka))
         pole.setCurrentText(wartosc)
         pole.currentTextChanged.connect(self.przelicz)
         self.wybory[klucz] = pole
@@ -120,7 +139,7 @@ class OknoStatywu(QtWidgets.QDialog):
     def pokaz_wiersze(self, wszystkie):
         for klucz, wiersz in self.wiersze.items():
             for element in wiersz:
-                element.setVisible(wszystkie or klucz in PODSTAWOWE)
+                element.setVisible(wszystkie or klucz in PODSTAWOWE or klucz.startswith(('Material','Kolor','Tryb')) or klucz in ('Priorytet','KatNawisu','OrientacjaDruku','PodgladNawisow'))
 
     def dane(self):
         """Poprawione wymiary, opcje i lista poprawek."""
@@ -132,6 +151,8 @@ class OknoStatywu(QtWidgets.QDialog):
         try:
             q, opcje, uwagi = self.dane()
             wiersze = opis_statywu(q, wylicz(q, opcje))+(['', 'Program dopasuje:']+uwagi if uwagi else [])
+            if opcje.get('OrientacjaDruku') == 'Szukaj mniejszych nawisów':
+                wiersze.append('Uwaga: zmiana orientacji może zmienić wytrzymałość w kierunku warstw.')
         except ValueError as blad:
             wiersze = [str(blad)]
         self.wynik.setText('\n'.join(wiersze))
@@ -265,6 +286,16 @@ class PolecenieProdukcja:
                     pozycja.Base = pozycja.Base + App.Vector(i*(p['Stol']+15),0,0)
                     detal.Placement = pozycja
                     detal.ViewObject.ShapeColor = c.kolor
+                    detal.addProperty('App::PropertyString','TrybDruku','Druk')
+                    detal.TrybDruku = c.tryb
+                    if c.ocena is not None:
+                        detal.addProperty('App::PropertyArea','PoleNawisow','Druk')
+                        detal.PoleNawisow = c.ocena.pole_nawisow
+                        if o['PodgladNawisow'] == 'Czerwone nawisy':
+                            # Kolejność ścian nie zmienia się przy translacji i obrocie.
+                            ryzyko = set(c.ocena.sciany)
+                            detal.ViewObject.DiffuseColor = [(1.,.12,.10) if j in ryzyko else c.kolor
+                                                             for j in range(len(detal.Shape.Faces))]
                     g.addObject(detal)
             doc.recompute()
             Gui.activeDocument().activeView().viewTop()
