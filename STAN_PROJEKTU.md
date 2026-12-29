@@ -1,4 +1,12 @@
-# Stan 0.6
+# Stan 0.6.1
+
+## Poprawka 0.6.1 (29.12.2026)
+
+- Eksport z okna wyboru stołów i części. Przy domyślnym grupowaniu według materiału: trzy pliki grupowe, 7+3+3 niezależnych obiektów.
+- Dokument produkcyjny per stół, bez zbiorczej bryły. Widok parametryczny nadal może posiadać podgląd złożony (compound); nie jest przeznaczony do standardowego eksportu. Wybór „Do druku” w oknie dodatku automatycznie otwiera osobne dokumenty oraz wybór eksportu.
+- 3MF: położenie każdego detalu jest odrębną transformacją build, lokalna siatka nie zawiera przesunięcia całego stołu. Opcjonalny osobny 3MF każdego detalu.
+- Testy FreeCAD 1.0.0: 13/13, w tym trzy grupy i położenia 3MF, eksport częściowy, osobne dokumenty i różne grupowania. W Qt5 offscreen sprawdzono zmianę zaznaczeń całych grup oraz pojedynczych części i licznika. Domyślne 3MF z gwintem i moletem odczytał lib3mf 2.5.0 w trybie ścisłym: PETG 7, PLA 3, TPU 3 obiekty, 0 ostrzeżeń.
+- Nie sprawdzono importu w rzeczywistym Bambu Studio ani pełnego GUI FreeCAD 1.1; standardowy eksport FreeCAD nadal może łączyć geometrię, dlatego używać polecenia dodatku. W tym wydaniu geometria nie została zmieniona.
 
 ## Wersja 0.6 (29.12.2026)
 

@@ -1,5 +1,13 @@
 # Historia zmian
 
+## 0.6.1 — 29.12.2026
+
+- Jeden dokument produkcyjny i jeden 3MF na niepusty stół; automatyczne otwieranie po wybraniu „Do druku”.
+- Jawny wybór grup lub pojedynczych detali, licznik plików i opcjonalne niezależne 3MF per część.
+- Każdy obiekt 3MF ma własny lokalny układ siatki i osobną translację build.
+- Osobne numerowane katalogi eksportu, bez mieszania poprzednich grup.
+- Testy FreeCAD 1.0: 13/13; trzy pliki domyślne zweryfikowane niezależnym lib3mf 2.5.0 w trybie ścisłym, bez ostrzeżeń.
+
 ## 0.6 — 29.12.2026
 
 - Trzy odwracalne priorytety konstrukcji i niezależny wybór dla sześciu kategorii części.

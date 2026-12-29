@@ -601,6 +601,7 @@ class Model:
             from produkcja import stoly, podglad
             plan = stoly(p,o,cz)
             czesci = podglad(plan,p)
+            stan.append(f'{len(plan)} osobnych stołów. Ten obiekt jest podglądem; do zapisu użyj Eksportuj oddzielne 3MF (wybierz części)')
             oceny = [c.ocena for _,grupa in plan for c in grupa if c.ocena is not None]
             if oceny:
                 stan.append(f'FDM: {len(oceny)} ocenionych części, potencjalne nawisy {sum(a.pole_nawisow for a in oceny):.1f} mm²; sprawdź mostki i podpory w slicerze')

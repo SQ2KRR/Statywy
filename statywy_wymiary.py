@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 from zlacza import LBY, NAKRETKI, dobierz, najkrotsza, najmniejsze_ucho
 
-WERSJA = '0.6'
+WERSJA = '0.6.1'
 PARAMETRY = [
     ('Srednica', 50., 'Średnica podstawy', 'Średnica górnej płyty i złożonego statywu. Kołnierz Twojej anteny ma 47,4 mm.'),
     ('Plyta', 4.5, 'Grubość płyty', 'Grubość płyty, na której siada antena.'),
@@ -87,7 +87,7 @@ OPIS_OPCJI.update({
     'MaterialKonstrukcji': ('Materiał konstrukcji', 'Podstawa, nogi i uchwyty stopek.'),
     'MaterialPokretel': ('Materiał pokręteł', 'Wszystkie drukowane pokrętła.'),
     'MaterialPodeszew': ('Materiał podeszew', 'Domyślnie elastyczny TPU.'),
-    'Grupowanie': ('Rozmieszczenie', 'Osobne stoły według materiału albo wspólne stoły.'),
+    'Grupowanie': ('Rozmieszczenie', 'Każdy stół trafia do osobnego 3MF. Grupowanie według materiału (domyślnie PETG, PLA, TPU), koloru, ich pary lub wspólnego stołu.'),
 })
 OPIS_OPCJI['OrientacjaDruku'] = ('Orientacja FDM', 'Zalecana zachowuje kierunek warstw; wyszukiwanie testuje również inne położenia ortogonalne tylko w trybach FDM.')
 OPIS_OPCJI['PodgladNawisow'] = ('Podgląd nawisów', 'Czerwone powierzchnie tylko w osobnym modelu produkcyjnym i tylko dla trybów FDM.')

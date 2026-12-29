@@ -129,7 +129,13 @@ def zapisz_3mf(grupa, plik):
             indeksy[klucz] = len(indeksy)
             dodaj(materialy,'base',name=klucz,displaycolor='#'+kod_koloru(c.kolor)+'FF')
     for i,c in enumerate(grupa,2):
-        punkty, trojkaty = siatka(c).Topology
+        # Każdy detal ma własny lokalny układ, a jego położenie na stole
+        # zapisujemy jako oddzielną translację w elemencie build.
+        b = obwiednia(c.bryla)
+        x,y,z = (b.XMin+b.XMax)/2, (b.YMin+b.YMax)/2, b.ZMin
+        lokalna = c.bryla.copy()
+        lokalna.translate(App.Vector(-x,-y,-z))
+        punkty, trojkaty = siatka(replace(c,bryla=lokalna)).Topology
         obiekt = dodaj(zasoby,'object',id=str(i),type='model',name=f'{c.nazwa} ({nazwa_filamentu(c)})',pid='1',pindex=str(indeksy[nazwa_filamentu(c)]))
         mesh = dodaj(obiekt,'mesh')
         wierzcholki = dodaj(mesh,'vertices')
@@ -138,30 +144,75 @@ def zapisz_3mf(grupa, plik):
         tris = dodaj(mesh,'triangles')
         for a,b,d in trojkaty:
             dodaj(tris,'triangle',v1=str(a),v2=str(b),v3=str(d))
-        dodaj(budowa,'item',objectid=str(i))
+        transform = f'1 0 0 0 1 0 0 0 1 {x:.8f} {y:.8f} {z:.8f}'
+        dodaj(budowa,'item',objectid=str(i),transform=transform)
     with ZipFile(plik,'w',ZIP_DEFLATED) as z:
         z.writestr('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>')
         z.writestr('_rels/.rels','<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>')
         z.writestr('3D/3dmodel.model',ET.tostring(model,encoding='utf-8',xml_declaration=True))
 
 def eksportuj(p,o,cz,folder):
+    return eksportuj_plan(stoly(p,o,cz),folder)
+
+def wybierz_czesci(plan, wybrane):
+    """Puste grupy są pomijane. Identyfikator części jest parą (stół, nazwa)."""
+    wybrane = set(wybrane)
+    wynik = []
+    for nazwa, grupa in plan:
+        detale = [c for c in grupa if (nazwa,c.nazwa) in wybrane]
+        if detale:
+            wynik.append((nazwa,detale))
+    return wynik
+
+def nowy_folder_eksportu(folder):
+    """Nowa sesja eksportu nie miesza plików z poprzednim grupowaniem."""
     from statywy_wymiary import WERSJA
-    plan = stoly(p,o,cz)
+    katalog = Path(folder)
+    for i in range(1,10000):
+        cel = katalog/f'Statyw-{WERSJA}-{i:03d}'
+        try:
+            cel.mkdir()
+            return cel
+        except FileExistsError:
+            continue
+    raise RuntimeError('Brak wolnej nazwy katalogu eksportu.')
+
+def eksportuj_plan(plan, folder, osobne_stl=True, osobne_3mf=False):
+    """Jeden 3MF na każdą niepustą grupę; dodatkowe pliki detali w podkatalogach."""
+    from statywy_wymiary import WERSJA
+    if not plan or not any(g for _,g in plan):
+        raise ValueError('Nie wybrano części do druku.')
     folder = Path(folder)
+    folder.mkdir(exist_ok=True,parents=True)
     katalog_stl = folder/'STL'
-    katalog_stl.mkdir(exist_ok=True,parents=True)
+    katalog_3mf = folder/'Osobne_3MF'
+    if osobne_stl:
+        katalog_stl.mkdir(exist_ok=True,parents=True)
+    if osobne_3mf:
+        katalog_3mf.mkdir(exist_ok=True,parents=True)
     pliki = []
     for nazwa, grupa in plan:
+        if not grupa:
+            continue
         plik = folder/f'Statyw_{nazwa}-{WERSJA}.3mf'
         zapisz_3mf(grupa,plik)
         pliki.append(str(plik))
         for c in grupa:
+            if not (osobne_stl or osobne_3mf):
+                continue
             b = c.bryla.copy()
             bb = obwiednia(b)
             b.translate(App.Vector(-bb.XMin,-bb.YMin,-bb.ZMin))
-            plik_stl = katalog_stl/f'{c.nazwa}_{c.material}_{kod_koloru(c.kolor)}.stl'
-            siatka(replace(c,bryla=b)).write(str(plik_stl))
-            pliki.append(str(plik_stl))
+            nazwa_detalu = f'{nazwa}_{c.nazwa}_{c.material}_{kod_koloru(c.kolor)}'
+            lokalna = replace(c,bryla=b)
+            if osobne_stl:
+                plik_stl = katalog_stl/f'{nazwa_detalu}.stl'
+                siatka(lokalna).write(str(plik_stl))
+                pliki.append(str(plik_stl))
+            if osobne_3mf:
+                plik_3mf = katalog_3mf/f'{nazwa_detalu}.3mf'
+                zapisz_3mf([lokalna],plik_3mf)
+                pliki.append(str(plik_3mf))
     if any(c.ocena is not None for _,grupa in plan for c in grupa):
         raport = folder/f'Nawisy-{WERSJA}.csv'
         with raport.open('w',encoding='utf-8-sig',newline='') as f:

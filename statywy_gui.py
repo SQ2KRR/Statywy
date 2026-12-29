@@ -11,7 +11,9 @@ except ImportError:
     except ImportError:
         from PySide2 import QtCore, QtWidgets, QtGui
 
-from statywy import Model, odczytaj, zapisz_3mf
+from statywy import Model, odczytaj, generuj
+from produkcja import stoly, wybierz_czesci, eksportuj_plan, nowy_folder_eksportu, kod_koloru
+from dokumenty_produkcji import utworz_dokumenty, plan_z_dokumentu, grupy_dokumentu
 from statywy_wymiary import (DOMYSLNE, OPCJE, OPIS_OPCJI, PARAMETRY, WERSJA, ZAKRESY,
                              dopasuj, opis_statywu, wylicz, CZESCI, KOLORY)
 
@@ -212,14 +214,17 @@ class Polecenie:
         dane = zapytaj({k: v for k, v, *_ in PARAMETRY}, DOMYSLNE, True, 'nowy statyw')
         if not dane:
             return
-        doc = App.ActiveDocument or App.newDocument('Statywy')
+        doc = App.ActiveDocument
+        if doc is None or grupy_dokumentu(doc):
+            doc = App.newDocument('Statywy')
         obj = wykonaj(doc, 'Utwórz statyw Mini QFH', lambda: nowy_statyw(doc, dane))
         if not obj:
             return
         Gui.Selection.clearSelection()   # zaznaczenie zakrywa kolory części
         Gui.activeDocument().activeView().viewAxonometric()
         Gui.activeDocument().activeView().fitAll()
-
+        if dane[1]['Widok'] == 'Do druku':
+            przygotuj_stoly(obj)
 
 class PolecenieZmien:
     def GetResources(self):
@@ -233,75 +238,169 @@ class PolecenieZmien:
         wymiary, opcje, _ = odczytaj(obj)
         dane = zapytaj(wymiary, opcje, obj.GwintRzeczywisty, 'zmiana wymiarów')
         if dane:
-            wykonaj(obj.Document, 'Zmień wymiary statywu', lambda: (ustaw(obj, dane), obj)[1])
+            wynik = wykonaj(obj.Document, 'Zmień wymiary statywu', lambda: (ustaw(obj, dane), obj)[1])
+            if wynik is not None and dane[1]['Widok'] == 'Do druku':
+                przygotuj_stoly(obj)
 
+
+class OknoEksportu(QtWidgets.QDialog):
+    """Jawny wybór stołów i pojedynczych detali. Nie tworzy wspólnej bryły."""
+    def __init__(self, plan, opis, zaznaczone=None):
+        super().__init__(Gui.getMainWindow())
+        self.setWindowTitle(f'Statywy {WERSJA} – wybór plików do druku')
+        self.plan = plan
+        self.elementy = {}
+        self.drzewo = QtWidgets.QTreeWidget()
+        self.drzewo.setHeaderLabels(['Stół / część','Materiał','Kolor'])
+        self.drzewo.setAlternatingRowColors(True)
+        self.drzewo.header().setSectionResizeMode(0,QtWidgets.QHeaderView.Stretch)
+        self.drzewo.header().setSectionResizeMode(1,QtWidgets.QHeaderView.ResizeToContents)
+        self.drzewo.header().setSectionResizeMode(2,QtWidgets.QHeaderView.ResizeToContents)
+        self.stl = QtWidgets.QCheckBox('Dodatkowo osobne STL')
+        self.stl.setChecked(True)
+        self.pojedyncze_3mf = QtWidgets.QCheckBox('Dodatkowo jeden 3MF na każdą część (podkatalog Osobne_3MF)')
+        self.podsumowanie = QtWidgets.QLabel()
+        self.podsumowanie.setWordWrap(True)
+        instrukcja = QtWidgets.QLabel(opis+'\nZaznacz stoły lub konkretne części. Każdy zaznaczony stół zostanie osobnym plikiem 3MF.')
+        instrukcja.setWordWrap(True)
+        uklad = QtWidgets.QVBoxLayout(self)
+        uklad.addWidget(instrukcja)
+        uklad.addWidget(self.drzewo)
+        akcje = QtWidgets.QHBoxLayout()
+        wszystkie = QtWidgets.QPushButton('Zaznacz wszystko')
+        zadna = QtWidgets.QPushButton('Odznacz wszystko')
+        wszystkie.clicked.connect(lambda: self.zaznacz(True))
+        zadna.clicked.connect(lambda: self.zaznacz(False))
+        akcje.addWidget(wszystkie); akcje.addWidget(zadna)
+        uklad.addLayout(akcje)
+        uklad.addWidget(self.stl)
+        uklad.addWidget(self.pojedyncze_3mf)
+        uklad.addWidget(self.podsumowanie)
+        przyciski = QtWidgets.QDialogButtonBox(QtWidgets.QDialogButtonBox.Save | QtWidgets.QDialogButtonBox.Cancel)
+        self.zapisz = przyciski.button(QtWidgets.QDialogButtonBox.Save)
+        self.zapisz.setText('Zapisz oddzielne pliki 3MF')
+        przyciski.accepted.connect(self.accept)
+        przyciski.rejected.connect(self.reject)
+        uklad.addWidget(przyciski)
+        for nazwa, grupa in plan:
+            g = QtWidgets.QTreeWidgetItem(self.drzewo,[f'{nazwa} – {len(grupa)} części'])
+            g.setFlags(g.flags() | QtCore.Qt.ItemIsUserCheckable | QtCore.Qt.ItemIsAutoTristate)
+            for c in grupa:
+                e = QtWidgets.QTreeWidgetItem(g,[c.nazwa,c.material,'#'+kod_koloru(c.kolor)])
+                e.setFlags(e.flags() | QtCore.Qt.ItemIsUserCheckable)
+                e.setCheckState(0,QtCore.Qt.Checked if zaznaczone is None or (nazwa,c.nazwa) in zaznaczone else QtCore.Qt.Unchecked)
+                self.elementy[(nazwa,c.nazwa)] = e
+                probka = QtGui.QPixmap(20,20)
+                probka.fill(QtGui.QColor.fromRgbF(*c.kolor))
+                e.setIcon(2,QtGui.QIcon(probka))
+        self.drzewo.expandAll()
+        self.drzewo.itemChanged.connect(self.odswiez)
+        self.stl.toggled.connect(self.odswiez)
+        self.pojedyncze_3mf.toggled.connect(self.odswiez)
+        self.odswiez()
+        self.resize(690,610)
+
+    def wybrany_plan(self):
+        return wybierz_czesci(self.plan,[k for k,e in self.elementy.items() if e.checkState(0)==QtCore.Qt.Checked])
+
+    def zaznacz(self, tak):
+        self.drzewo.blockSignals(True)
+        for e in self.elementy.values():
+            e.setCheckState(0,QtCore.Qt.Checked if tak else QtCore.Qt.Unchecked)
+        self.drzewo.blockSignals(False)
+        self.odswiez()
+
+    def odswiez(self,*_):
+        plan = self.wybrany_plan()
+        n = sum(len(g) for _,g in plan)
+        dopisek = f' + {n} STL' if self.stl.isChecked() else ''
+        if self.pojedyncze_3mf.isChecked():
+            dopisek += f' + {n} pojedynczych 3MF w podkatalogu'
+        self.podsumowanie.setText(f'Do zapisu – pliki grupowe 3MF: {len(plan)}, części: {n}{dopisek}.')
+        self.zapisz.setEnabled(n>0)
+
+def wykonaj_eksport(plan, opis, zaznaczone=None):
+    if not plan:
+        raise ValueError('Brak części do druku.')
+    okno = OknoEksportu(plan,opis,zaznaczone)
+    if not (okno.exec() if hasattr(okno,'exec') else okno.exec_()):
+        return
+    folder = QtWidgets.QFileDialog.getExistingDirectory(Gui.getMainWindow(),'Wybierz katalog dla plików 3MF')
+    if not folder:
+        return
+    wybrane = okno.wybrany_plan()
+    cel = nowy_folder_eksportu(folder)
+    pliki = eksportuj_plan(wybrane,cel,okno.stl.isChecked(),okno.pojedyncze_3mf.isChecked())
+    from pathlib import Path
+    glowne = [Path(f).name for f in pliki if Path(f).parent==cel and f.endswith('.3mf')]
+    informacja = QtWidgets.QMessageBox(Gui.getMainWindow())
+    informacja.setWindowTitle('Zapisano oddzielne pliki 3MF')
+    informacja.setText(f'Zapisano {len(glowne)} oddzielnych plików grupowych 3MF w:\n{cel}')
+    informacja.setInformativeText('\n'.join(glowne))
+    informacja.setDetailedText('\n'.join(pliki))
+    otworz = informacja.addButton('Otwórz katalog',QtWidgets.QMessageBox.ActionRole)
+    informacja.addButton(QtWidgets.QMessageBox.Ok)
+    informacja.exec() if hasattr(informacja,'exec') else informacja.exec_()
+    if informacja.clickedButton()==otworz:
+        QtGui.QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(str(cel)))
+
+def przygotuj_stoly(obj):
+    """Widok Do druku otwiera rzeczywiste, niezależne dokumenty stołów i proponuje eksport."""
+    try:
+        p,o,_ = odczytaj(obj)
+        plan = stoly(p,o,generuj(p,o,obj.GwintRzeczywisty))
+        dokumenty = utworz_dokumenty(plan,o['PodgladNawisow']=='Czerwone nawisy')
+        for d in dokumenty:
+            App.setActiveDocument(d.Name)
+            widok = Gui.activeDocument().activeView()
+            widok.viewTop()
+            widok.fitAll()
+        if dokumenty:
+            App.setActiveDocument(dokumenty[0].Name)
+        Gui.Selection.clearSelection()
+        wykonaj_eksport(plan,'Grupowanie: '+o['Grupowanie']+'. Każdy stół ma osobny dokument FreeCAD.')
+    except Exception as blad:
+        App.Console.PrintError(f'Statywy: {blad}\n')
+        QtWidgets.QMessageBox.critical(Gui.getMainWindow(),'Błąd przygotowania druku',str(blad))
 
 class PolecenieZapisz3MF:
     def GetResources(self):
-        return {'MenuText': 'Zapisz 3MF i osobne STL',
-                'ToolTip': 'Zapisuje osobne obiekty na stołach 3MF oraz każdy detal jako STL'}
+        return {'MenuText': 'Eksportuj oddzielne 3MF (wybierz części)',
+                'ToolTip': 'Każdy stół jako osobny 3MF. Zaznacz grupy lub pojedyncze części.'}
 
     def IsActive(self):
-        return wybrany_statyw() is not None
+        return wybrany_statyw() is not None or bool(grupy_dokumentu(App.ActiveDocument))
 
     def Activated(self):
-        folder = QtWidgets.QFileDialog.getExistingDirectory(Gui.getMainWindow(), 'Gdzie zapisać pliki do druku')
-        if not folder:
-            return
         try:
-            pliki = zapisz_3mf(wybrany_statyw(), folder)
+            obj = wybrany_statyw()
+            if obj:
+                p,o,_ = odczytaj(obj)
+                plan = stoly(p,o,generuj(p,o,obj.GwintRzeczywisty))
+                wykonaj_eksport(plan,'Grupowanie: '+o['Grupowanie'])
+            else:
+                plan = plan_z_dokumentu(App.ActiveDocument)
+                zaznaczenie = Gui.Selection.getSelection()
+                klucze = set()
+                for nazwa,g in grupy_dokumentu(App.ActiveDocument):
+                    for d in g.Group:
+                        if d in zaznaczenie or g in zaznaczenie:
+                            klucze.add((nazwa,getattr(d,'NazwaCzesciStatywy',d.Name)))
+                wykonaj_eksport(plan,'Eksport z aktywnego dokumentu produkcyjnego.',klucze or None)
         except Exception as blad:
             App.Console.PrintError(f'Statywy: {blad}\n')
-            QtWidgets.QMessageBox.critical(Gui.getMainWindow(), 'Nie zapisano plików', str(blad))
-            return
-        QtWidgets.QMessageBox.information(Gui.getMainWindow(), 'Zapisano pliki do druku', '\n'.join(pliki))
-
+            QtWidgets.QMessageBox.critical(Gui.getMainWindow(),'Nie zapisano plików',str(blad))
 
 class PolecenieProdukcja:
     def GetResources(self):
-        return {'MenuText': 'Utwórz osobny model do druku',
-                'ToolTip': 'Osobny dokument z niezależnymi częściami na stołach, bez śrub'}
+        return {'MenuText': 'Przygotuj osobne stoły i 3MF',
+                'ToolTip': 'Otwiera osobny dokument dla każdego stołu i wybór części do eksportu.'}
 
     def IsActive(self):
         return wybrany_statyw() is not None
 
     def Activated(self):
-        from statywy import generuj
-        from produkcja import stoly
-        obj = wybrany_statyw()
-        try:
-            p, o, _ = odczytaj(obj)
-            plan = stoly(p, o, generuj(p, o, obj.GwintRzeczywisty))
-            doc = App.newDocument('StatywyProdukcja')
-            for i, (nazwa, grupa) in enumerate(plan):
-                g = doc.addObject('App::DocumentObjectGroup', 'Stol')
-                g.Label = 'Stół '+nazwa
-                for c in grupa:
-                    detal = doc.addObject('Part::Feature', c.nazwa)
-                    detal.Label = c.nazwa+' ('+c.material+')'
-                    detal.addProperty('App::PropertyString','MaterialDruku','Druk')
-                    detal.MaterialDruku = c.material
-                    detal.Shape = c.bryla.copy()
-                    pozycja = detal.Placement
-                    pozycja.Base = pozycja.Base + App.Vector(i*(p['Stol']+15),0,0)
-                    detal.Placement = pozycja
-                    detal.ViewObject.ShapeColor = c.kolor
-                    detal.addProperty('App::PropertyString','TrybDruku','Druk')
-                    detal.TrybDruku = c.tryb
-                    if c.ocena is not None:
-                        detal.addProperty('App::PropertyArea','PoleNawisow','Druk')
-                        detal.PoleNawisow = c.ocena.pole_nawisow
-                        if o['PodgladNawisow'] == 'Czerwone nawisy':
-                            # Kolejność ścian nie zmienia się przy translacji i obrocie.
-                            ryzyko = set(c.ocena.sciany)
-                            detal.ViewObject.DiffuseColor = [(1.,.12,.10) if j in ryzyko else c.kolor
-                                                             for j in range(len(detal.Shape.Faces))]
-                    g.addObject(detal)
-            doc.recompute()
-            Gui.activeDocument().activeView().viewTop()
-            Gui.activeDocument().activeView().fitAll()
-        except Exception as blad:
-            QtWidgets.QMessageBox.critical(Gui.getMainWindow(),'Błąd przygotowania druku',str(blad))
+        przygotuj_stoly(wybrany_statyw())
 
 
 POLECENIA = {'Statywy_MiniQFH': Polecenie, 'Statywy_Zmien': PolecenieZmien, 'Statywy_Zapisz3MF': PolecenieZapisz3MF, 'Statywy_Produkcja': PolecenieProdukcja}

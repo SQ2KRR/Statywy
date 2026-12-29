@@ -1,4 +1,4 @@
-# Statywy 0.6 – Mini QFH
+# Statywy 0.6.1 – Mini QFH
 
 **Okno ustawień:** Okno ustawień otwiera się automatycznie przy pierwszym wejściu do środowiska; jest wycentrowane i dopasowane do dostępnego ekranu. Anuluj nie tworzy statywu.
 
@@ -18,13 +18,24 @@ Dodatek do FreeCAD-a. Generuje składany statyw do anteny GNSS z gwintem G 1/2: 
 
 - **Nowy statyw** – okno z najważniejszymi wymiarami. „Pokaż wszystkie wymiary” odsłania resztę.
 - **Zmień wymiary** – to samo okno dla istniejącego statywu. Wymiary można też zmieniać w panelu właściwości.
-- **Utwórz osobny model do druku** – nowy dokument z niezależnymi częściami podzielonymi na grupy stołów; oryginalny statyw pozostaje bez zmian. Model produkcyjny jest migawką, po zmianie wymiarów utwórz go ponownie.
-- **Zapisz 3MF i osobne STL** – jeden plik 3MF na stół, każdy detal jest osobnym elementem build (nie komponentem wspólnego obiektu). STL trafiają do podkatalogu STL. Zestaw nie zawiera śrub ani metalowych nakrętek.
+- **Przygotuj osobne stoły i 3MF** – otwiera po jednym niezależnym dokumencie FreeCAD na każdy stół i okno wyboru plików. Tak samo działa wybranie „Do druku” w oknie nowego statywu lub zmiany wymiarów. Dokument produkcyjny jest migawką; po zmianie wymiarów utwórz go ponownie.
+- **Eksportuj oddzielne 3MF (wybierz części)** – zaznacz całe stoły lub konkretne części. Każdy zaznaczony stół trafia do osobnego 3MF, każde zaznaczone ciało ma lokalną siatkę i własną translację w elemencie build. Opcjonalne STL i pojedyncze 3MF trafiają do podkatalogów STL i Osobne_3MF. Zestaw nie zawiera śrub ani metalowych nakrętek.
 - **Nakrętka górna / dolna** – osobny wybór motylka tradycyjnego, dwuramiennego, trójramiennego, pięcioramiennego, moletowanego, żebrowanego lub metalowej nakrętki. Nadal działa automatyczny dobór długości śrub i gniazda nakrętki M3/M4.
 - **Materiały** – domyślnie konstrukcja PETG, pokrętła PLA, podeszwy TPU. Możesz drukować na osobnych stołach lub na wspólnych; wybierz szerokość i długość stołu oraz odstęp. Program ustawia sprawdzone strony części na stole i obraca je o 90° w płaszczyźnie, kiedy to pomaga w rozmieszczeniu. Jeśli część nie mieści się nawet po obrocie, zgłasza błąd; nadmiar części trafia na następny stół.
 - W Bambu Studio wczytaj 3MF jako geometrię. Materiały są zapisane w standardzie 3MF Core i nazwach obiektów; przypisz rzeczywiste profile filamentu w slicerze (nie jest to natywny projekt Bambu).
 
 Wymiar, którego nie da się wykonać, program przesuwa na najbliższy poprawny i pisze, co zmienił i dlaczego. Kolizje zgłasza w polu **Stan**.
+
+## Oddzielne pliki 3MF (0.6.1)
+
+1. Otwórz parametry statywu, zakładkę **Druk i materiały**, i wybierz **Według materiału**.
+2. Przy domyślnych materiałach, standardowym stole i górnych pokrętłach powstaną trzy grupy: PETG (7 części), PLA (3), TPU (3).
+3. Kliknij **Przygotuj osobne stoły i 3MF** lub **Eksportuj oddzielne 3MF (wybierz części)**. W oknie wyboru sprawdź liczbę plików i zaznacz grupy/detale.
+4. Wskaż katalog. Każdy eksport otrzymuje nowy numerowany podkatalog, więc pliki innego grupowania nie są mieszane z poprzednimi.
+5. Otwieraj grupowe pliki w slicerze pojedynczo, jako geometrię. Nie eksportuj zbiorczego podglądu poleceniem Plik → Eksportuj; nie jest to dokument produkcyjny. Jeśli slicer grupuje obiekty, użyj niezależnych 3MF z opcjonalnego podkatalogu lub eksportuj wybrane detale bezpośrednio z dodatku.
+6. Z osobnego dokumentu stołu polecenie eksportu zapisuje tylko aktywny stół (można wybrać części). Aby zapisać wszystkie stoły, wróć do dokumentu parametrycznego.
+
+Liczba plików zależy od grupowania i rozmiaru stołu: jeden plik na niepusty stół, więcej plików jeśli części nie mieszczą się na jednym stole danej grupy. Grupowe pliki nie zawierają nadrzędnego zestawu typu components. Są standardowymi 3MF Core, nie natywnymi projektami Bambu.
 
 ## Priorytet konstrukcji i kolory (0.6)
 
