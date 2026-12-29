@@ -1,4 +1,4 @@
-# Statywy 0.6.1 – Mini QFH
+# Statywy 0.7.0 – Mini QFH
 
 **Okno ustawień:** Okno ustawień otwiera się automatycznie przy pierwszym wejściu do środowiska; jest wycentrowane i dopasowane do dostępnego ekranu. Anuluj nie tworzy statywu.
 
@@ -25,6 +25,17 @@ Dodatek do FreeCAD-a. Generuje składany statyw do anteny GNSS z gwintem G 1/2: 
 - W Bambu Studio wczytaj 3MF jako geometrię. Materiały są zapisane w standardzie 3MF Core i nazwach obiektów; przypisz rzeczywiste profile filamentu w slicerze (nie jest to natywny projekt Bambu).
 
 Wymiar, którego nie da się wykonać, program przesuwa na najbliższy poprawny i pisze, co zmienił i dlaczego. Kolizje zgłasza w polu **Stan**.
+
+## Profile i budowa nóg (0.7.0)
+
+Zakładka **Nogi** zawiera niezależne ustawienia przekroju, przebiegu, budowy i wymiarów.
+
+- **Wycinek walca (klasyczny)** zachowuje dotychczasowe składanie w walec i molet. Nowe przekroje: **okrągły/owalny** (obrys z łuków, z płaskim spodem), **trójkątny zaokrąglony** i **prostokątny zaokrąglony** mieszczą się w dotychczasowej obwiedni, lecz nie domykają pełnego walca.
+- **Prosta / zwężana ku stopce**: szerokość ogranicza parametr „Największa szerokość nogi”; zwężenie jest określone procentowo. Przy zawiasach pozostaje geometryczny zapas i pełne języki z otworami na śruby. Molet działa wyłącznie na prostym wycinku walca; wybór wzoru jest zachowany po przełączeniu profilu.
+- **Pełna**: pełny trzon. **Heavy duty**: pełny trzon poszerzony do 22% (tylko w granicach obwiedni i ustawionej szerokości). Klasyczny wycinek już wykorzystuje dostępną obwiednię, więc heavy duty nie zmienia jego geometrii.
+- **Żebrowana – kompromis**: otwarte od płaskich pleców kieszenie i pełne poprzeczne żebra, z zachowaniem końców. **Lekka**: 75% nastawionej ścianki i grubości żeber (minimalnie 1,2 mm), większy rozstaw. Podawany ubytek jest objętością CAD, nie masą wydruku. Gdy nie ma miejsca na kieszenie, pole Stan to sygnalizuje.
+- Tryb FDM dla nóg pozostaje niezależny. W trybach FDM kieszenie mają dodatkowy dach w przekroju wzdłużnym ze spadkiem odpowiadającym ustawionemu kątowi nawisu. Nadal trzeba sprawdzić mostki w slicerze; nie ma gwarancji druku bez podpór.
+- Powłoka jest konstruowana geometrycznie, z nominalnym zapasem od przesuniętych obwiedni. Nie jest to dokładny pomiar minimalnej ścianki na krzywiznach. Warianty nie są obliczeniami MES, optymalizacją topologiczną ani potwierdzoną nośnością. Dobierz materiał, kierunek warstw i parametry druku oraz wykonaj próbę obciążeniową. Heavy duty nie zwiększa automatycznie wymiarów śrub ani podstawy.
 
 ## Oddzielne pliki 3MF (0.6.1)
 

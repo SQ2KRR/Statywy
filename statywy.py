@@ -9,7 +9,8 @@ import Part
 
 from geometria_stara import bryla, pudlo, walec
 from statywy_wymiary import (DOMYSLNE, GWINT_DZ, GWINT_SKOK, OPCJE, OPIS_OPCJI, PARAMETRY, PIERW3, WERSJA,
-                             dopasuj, opis_statywu, wylicz, tryb_czesci, kolor_czesci, TRYBY)
+                             dopasuj, opis_statywu, wylicz, tryb_czesci, kolor_czesci, TRYBY, wzor_nogi, PROFILE, KONSTRUKCJE, PRZEBIEGI)
+from profile_nog import trzon_profilowy, kieszenie
 
 V = App.Vector
 OS_X, OS_Y, OS_Z = V(1, 0, 0), V(0, 1, 0), V(0, 0, 1)
@@ -206,12 +207,18 @@ def jezyk(w, z, x, znak, p=None):
     return s.cut(otwor_kropla(z['otwor']/2, -z['jezyk'], z['jezyk'], 1, x, p=p, limit=w.a-1.2))
 
 
-def noga_gladka(w, promien, p=None):
+def surowy_trzon(w, promien):
     """Wycinek walca z płaskimi plecami, na których noga leży w druku."""
     obrys = [V(x, y, w.z_plecow) for x, y in obrys_nogi(w)]
     trzon = wyciagnij(obrys, V(0, 0, w.a-w.z_plecow+1))
     trzon = trzon.common(walec(promien, w.l+2, -1, 0, -w.os, OS_X))
+    return trzon
+
+def polacz_noge(trzon, w, p):
     return bryla(trzon.fuse([jezyk(w, w.g, 0, 1, p), jezyk(w, w.d, w.l, -1, p)]), 'noga')
+
+def noga_gladka(w, promien, p=None):
+    return polacz_noge(surowy_trzon(w, promien), w, p)
 
 
 def zab_moletu(w, dol, gora):
@@ -268,16 +275,18 @@ def molet(p, w, wzor):
     return zeby
 
 
-def noga(p, w, wzor):
-    s = noga_gladka(w, w.R-w.relief, p)
+def noga(p, w, wzor, o):
+    trzon = trzon_profilowy(surowy_trzon(w, w.R-w.relief), w, p, o)
+    trzon, liczba, ubytek = kieszenie(trzon, w, p, o)
+    s = polacz_noge(trzon, w, p)
     zeby = molet(p, w, wzor)
     if not zeby:
-        return s, 0
+        return s, 0, liczba, ubytek
     # Jedno wspólne scalenie zamiast setek kolejnych: kilkanaście razy szybciej.
     s = s.fuse(zeby)
     if len(s.Solids) != 1 or not s.isValid():
         raise ValueError('Molet nie połączył się z nogą; zmień podziałkę lub wysokość.')
-    return s.Solids[0], len(zeby)
+    return s.Solids[0], len(zeby), liczba, ubytek
 
 
 # ---------------------------------------------------------------- stopka i motylek
@@ -405,12 +414,13 @@ def _czesci(wymiary, opcje, gwint):
     def ustaw(k):
         return dict(p, _tryb=tryb_czesci(o,k))
     pn = ustaw('Nogi')
-    n, zeby = noga(pn, w, o['Wzor'])
+    n, zeby, liczba, ubytek = noga(pn, w, wzor_nogi(o), o)
     uchwyt, guma = stopka(ustaw('Stopki'), w, o['TypStopki'], ustaw('Podeszwy'))
     pokretla = {strona: motylek(ustaw('Pokretla'+strona),z)
                 for strona,z in (('Gora',w.g),('Dol',w.d)) if z['motylek']}
     return dict(w=w, podstawa=podstawa(ustaw('Podstawa'), w, gwint), noga=n, zeby=zeby, stopka=uchwyt, tpu=guma,
-                gladka=noga_gladka(w, w.R, pn), motylki=list(pokretla.values()), pokretla=pokretla)
+                gladka=polacz_noge(trzon_profilowy(surowy_trzon(w,w.R), w, pn, o), w, pn),
+                kieszenie=liczba, ubytek=ubytek, motylki=list(pokretla.values()), pokretla=pokretla)
 
 
 def generuj(p, o, gwint=True):
@@ -524,7 +534,7 @@ def uklad_do_druku(p, cz, typ_stopki):
 
 def odczytaj(obj):
     """Poprawione wymiary, opcje i lista poprawek dla obiektu dokumentu."""
-    p = {k: float(getattr(obj, k).Value) if hasattr(obj, k) else v for k, v, *_ in PARAMETRY}
+    p = {k: float(getattr(getattr(obj, k), 'Value', getattr(obj,k))) if hasattr(obj, k) else v for k, v, *_ in PARAMETRY}
     o = {k: str(getattr(obj, k)) if hasattr(obj, k) else DOMYSLNE[k] for k in OPCJE}
     q, uwagi = dopasuj(p, o)
     return q, o, uwagi
@@ -553,7 +563,7 @@ class Model:
 
     @staticmethod
     def dodaj_wymiar(obj, klucz, wartosc, opis):
-        typ = 'App::PropertyAngle' if klucz in ('Kat', 'KatStopki', 'KatNawisu') else 'App::PropertyLength'
+        typ = 'App::PropertyFloat' if klucz == 'ZwezenieNogi' else 'App::PropertyAngle' if klucz in ('Kat', 'KatStopki', 'KatNawisu') else 'App::PropertyLength'
         obj.addProperty(typ, klucz, 'Wymiary', opis)
         setattr(obj, klucz, wartosc)
 
@@ -595,8 +605,17 @@ class Model:
         if uwagi:
             stan.append('Dopasowano: '+', '.join(uwagi))
             App.Console.PrintWarning('Statywy dopasowały wymiary:\n  '+'\n  '.join(uwagi)+'\n')
-        if o['Wzor'] != 'Gładki' and not cz['zeby']:
+        if o['Wzor'] != wzor_nogi(o):
+            stan.append('Molet działa tylko na prostym klasycznym wycinku walca; wybór wzoru zachowano')
+        if wzor_nogi(o) != 'Gładki' and not cz['zeby']:
             stan.append('Brak miejsca na molet')
+        stan.append(f"Noga: {o['ProfilNogi']}, {o['BudowaNogi']}; objętość {cz['noga'].Volume/1000:.2f} cm³")
+        if o['BudowaNogi'] in KONSTRUKCJE[2:]:
+            stan.append(f"Kieszenie: {cz['kieszenie']}, usunięto {cz['ubytek']/1000:.2f} cm³" if cz['kieszenie'] else 'Brak miejsca na kieszenie przy wybranej ściance i wymiarach')
+        if o['BudowaNogi'] == KONSTRUKCJE[1] and o['ProfilNogi'] == PROFILE[0]:
+            stan.append('Klasyczny wycinek walca już wykorzystuje pełną dostępną obwiednię; heavy duty pozostawia go pełnym')
+        if o['BudowaNogi'] != KONSTRUKCJE[0]:
+            stan.append('Wariant konstrukcyjny bez potwierdzonej nośności; wymaga prób obciążeniowych')
         if o['Widok'] == 'Do druku':
             from produkcja import stoly, podglad
             plan = stoly(p,o,cz)

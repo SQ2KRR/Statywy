@@ -15,10 +15,10 @@ from statywy import Model, odczytaj, generuj
 from produkcja import stoly, wybierz_czesci, eksportuj_plan, nowy_folder_eksportu, kod_koloru
 from dokumenty_produkcji import utworz_dokumenty, plan_z_dokumentu, grupy_dokumentu
 from statywy_wymiary import (DOMYSLNE, OPCJE, OPIS_OPCJI, PARAMETRY, WERSJA, ZAKRESY,
-                             dopasuj, opis_statywu, wylicz, CZESCI, KOLORY)
+                             dopasuj, opis_statywu, wylicz, CZESCI, KOLORY, wzor_nogi, KONSTRUKCJE)
 
 PODSTAWOWE = {'Srednica', 'Dlugosc', 'Kat', 'Podzialka', 'Relief', 'DlugoscGora', 'DlugoscDol',
-              'Wzor', 'Widok', 'TypStopki', 'NakretkaGora', 'NakretkaDol', 'MotylekSzer',
+              'Wzor', 'Szerokosc', 'ProfilNogi', 'BudowaNogi', 'PrzebiegNogi', 'ZwezenieNogi', 'SciankaNogi', 'ZebroNogi', 'RozstawZeber', 'Widok', 'TypStopki', 'NakretkaGora', 'NakretkaDol', 'MotylekSzer',
               'MaterialKonstrukcji', 'MaterialPokretel', 'MaterialPodeszew', 'Grupowanie', 'Stol', 'StolDl', 'OdstepDruku'}
 ZAKRESY_POL = {**ZAKRESY, 'SrubaGora': (3, 4), 'SrubaDol': (3, 4), 'KatStopki': (-45, 75), 'Relief': (.2, 4),
                'Mufa': (20, 200), 'StopkaSzer': (6, 200), 'MotylekSzer': (10, 100)}
@@ -84,10 +84,13 @@ class OknoStatywu(QtWidgets.QDialog):
             zakladki.addTab(przewijanie,nazwa)
             return formularz
         formularz = strona('Konstrukcja')
+        nogi = strona('Nogi')
         druk = strona('Druk i materiały')
         czesci = strona('Ustawienia części')
         for k in OPCJE:
-            if k.startswith(('Tryb','Kolor')) or k in {'Material'+n for n in CZESCI if n != 'Podeszwy'}:
+            if k in ('ProfilNogi','BudowaNogi','PrzebiegNogi','Wzor'):
+                cel = nogi
+            elif k.startswith(('Tryb','Kolor')) or k in {'Material'+n for n in CZESCI if n != 'Podeszwy'}:
                 cel = czesci
             elif k.startswith('Material') or k in ('Priorytet','Grupowanie','OrientacjaDruku','PodgladNawisow'):
                 cel = druk
@@ -95,7 +98,7 @@ class OknoStatywu(QtWidgets.QDialog):
                 cel = formularz
             self.dodaj_wybor(cel,k,opcje.get(k,DOMYSLNE[k]))
         for k,v,opis,podpowiedz in PARAMETRY:
-            cel = druk if k in ('Stol','StolDl','OdstepDruku','KatNawisu') else formularz
+            cel = nogi if k in ('Szerokosc','ZwezenieNogi','SciankaNogi','ZebroNogi','RozstawZeber','Podzialka','Relief','Ramka') else druk if k in ('Stol','StolDl','OdstepDruku','KatNawisu') else formularz
             self.dodaj_pole(cel,k,wymiary.get(k,v),opis,podpowiedz)
         formularz.addRow(self.gwint)
         przyciski = QtWidgets.QDialogButtonBox(QtWidgets.QDialogButtonBox.Ok | QtWidgets.QDialogButtonBox.Cancel)
@@ -118,7 +121,7 @@ class OknoStatywu(QtWidgets.QDialog):
         pole.setDecimals(0 if sruba else 2)
         pole.setSingleStep(1 if sruba or ZAKRESY_POL[klucz][1] > 10 else .1)
         pole.setRange(*ZAKRESY_POL[klucz])
-        pole.setSuffix('' if sruba else ' °' if klucz in ('Kat', 'KatStopki', 'KatNawisu') else ' mm')
+        pole.setSuffix(' %' if klucz == 'ZwezenieNogi' else '' if sruba else ' °' if klucz in ('Kat', 'KatStopki', 'KatNawisu') else ' mm')
         pole.setPrefix('M' if sruba else '')
         pole.setValue(wartosc)
         pole.valueChanged.connect(self.przelicz)
@@ -153,6 +156,10 @@ class OknoStatywu(QtWidgets.QDialog):
         try:
             q, opcje, uwagi = self.dane()
             wiersze = opis_statywu(q, wylicz(q, opcje))+(['', 'Program dopasuje:']+uwagi if uwagi else [])
+            if opcje['Wzor'] != wzor_nogi(opcje):
+                wiersze.append('Molet jest dostępny dla prostego wycinka walca; nowe profile są gładkie.')
+            if opcje['BudowaNogi'] != KONSTRUKCJE[0]:
+                wiersze.append('Wzmocnienie/odciążenie geometryczne, bez potwierdzonej nośności.')
             if opcje.get('OrientacjaDruku') == 'Szukaj mniejszych nawisów':
                 wiersze.append('Uwaga: zmiana orientacji może zmienić wytrzymałość w kierunku warstw.')
         except ValueError as blad:

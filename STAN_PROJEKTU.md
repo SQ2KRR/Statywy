@@ -1,4 +1,12 @@
-# Stan 0.6.1
+# Stan 0.7.0
+
+## Wersja 0.7.0 (29.12.2026)
+
+- Dodano cztery przekroje, regulowane zwężenie i cztery warianty budowy; nowa zakładka Nogi, właściwości dokumentu oraz domyślny klasyczny model z zachowaniem zgodności. Nowe kształty pozostają w dotychczasowej obwiedni, nie gwarantują równego walca po złożeniu. Molet tylko w prostym klasycznym wycinku.
+- Heavy duty poszerza nowe profile o maksymalnie 22% w dostępnej obwiedni. Dla klasycznego wycinka pełna i heavy duty są identyczne. Śruby i strefy zawiasów pozostają takie same. Dwa odciążone warianty tworzą otwarte kieszenie od płaskich pleców, żebra i pełne końce; FDM ogranicza wysokość kieszeni dachem. Nominalne ścianki i żebra, bez weryfikacji MES/minimalnej ścianki w każdym punkcie.
+- Przy domyślnych wymiarach, gładkiej powierzchni oraz klasycznym trybie FDM: objętości jednej nogi [mm³] kolejno pełna / heavy duty / żebrowana / lekka: wycinek 8664/8664/6501/5623; owalna 5413/6118/4531/4095; trójkątna 4423/4880/3931/3643; prostokątna 6168/6890/5023/4481. W obu wariantach kieszeni uzyskano po dwie kieszenie. Nie jest to masa wydruku ani nośność.
+- Testy FreeCAD 1.0: 13/13 wcześniejszych testów i 3/3 nowych (16 kombinacji przekrój × budowa; 8 dodatkowych prób nóg zwężanych 90 mm z M4 w dwóch trybach FDM, kontrola drożności śrub, pojedynczej bryły, zamkniętej siatki i kolizji w położeniach skrajnych; eksport trzech grup dla zwężonej nogi trójkątnej; właściwości dokumentu i powrót do klasyki). W rzeczywistym Qt5 offscreen sprawdzono zmianę profilu, wariantu i procentu.
+- Nie wykonano próby obciążeniowej, obliczeń MES, rzeczywistego druku, importu w Bambu Studio ani pełnego GUI FreeCAD 1.1. Sprawdzone tylko położenia skrajne, nie cały tor ruchu. Geometryczna analiza nawisów nie rozpoznaje wszystkich mostków.
 
 ## Poprawka 0.6.1 (29.12.2026)
 

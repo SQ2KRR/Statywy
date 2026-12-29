@@ -1,5 +1,12 @@
 # Historia zmian
 
+## 0.7.0 — 29.12.2026
+
+- Zakładka Nogi, cztery przekroje, przebieg prosty lub zwężany, cztery warianty budowy.
+- Pełny szerszy trzon heavy duty, kieszenie od płaskich pleców oraz poprzeczne żebra w wariantach odciążonych; ustawienia grubości i rozstawu.
+- Zachowane języki, śruby, obwiednia składania, poprzedni model klasyczny oraz grupowanie eksportu.
+- FDM: dachy kieszeni zależne od kąta nawisu; diagnostyka ubytku objętości i ograniczeń.
+
 ## 0.6.1 — 29.12.2026
 
 - Jeden dokument produkcyjny i jeden 3MF na niepusty stół; automatyczne otwieranie po wybraniu „Do druku”.

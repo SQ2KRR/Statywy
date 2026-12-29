@@ -8,7 +8,10 @@ from types import SimpleNamespace
 
 from zlacza import LBY, NAKRETKI, dobierz, najkrotsza, najmniejsze_ucho
 
-WERSJA = '0.6.1'
+WERSJA = '0.7.0'
+PROFILE = ['Wycinek walca (klasyczny)', 'Okrągły / owalny', 'Trójkątny zaokrąglony', 'Prostokątny zaokrąglony']
+KONSTRUKCJE = ['Pełna', 'Heavy duty – pełna wzmocniona', 'Żebrowana – kompromis', 'Lekka – cienkościenna żebrowana']
+PRZEBIEGI = ['Prosta', 'Zwężana ku stopce']
 PARAMETRY = [
     ('Srednica', 50., 'Średnica podstawy', 'Średnica górnej płyty i złożonego statywu. Kołnierz Twojej anteny ma 47,4 mm.'),
     ('Plyta', 4.5, 'Grubość płyty', 'Grubość płyty, na której siada antena.'),
@@ -17,6 +20,10 @@ PARAMETRY = [
     ('Kompensacja', .2, 'Luz promieniowy gwintu', 'Poprawka na druk. Zwiększ o 0,05–0,1 mm, jeśli antena wkręca się za ciężko.'),
     ('Dlugosc', 40., 'Długość nogi', 'Długość sztywnej nogi między końcami zawiasów.'),
     ('Szerokosc', 60., 'Największa szerokość nogi', 'Duża wartość daje pełny wycinek walca. Zmniejsz, żeby dostać wąskie nogi.'),
+    ('ZwezenieNogi', 30., 'Zwężenie przy stopce', 'Procent zmniejszenia szerokości profilu; zawias zachowuje minimalną szerokość.'),
+    ('SciankaNogi', 2.4, 'Nominalna ścianka nogi', 'Wariant lekki stosuje 75% (minimum 1,2 mm).'),
+    ('ZebroNogi', 2.4, 'Nominalna grubość żeber', 'Żebra poprzeczne między kieszeniami; w lekkim wariancie 75%.'),
+    ('RozstawZeber', 14., 'Rozstaw żeber', 'Orientacyjna długość kieszeni; w lekkim wariancie o 50% większa.'),
     ('Grubosc', 10., 'Grubość zawiasu', 'Wysokość języka i uszu wokół śruby.'),
     ('Jezyk', 12., 'Szerokość języka górnego', 'Szerokość nogi między uszami podstawy.'),
     ('Ucho', 5., 'Największa grubość ucha górnego', 'Program zmniejszy ucho, jeśli śruba jest krótsza.'),
@@ -55,6 +62,7 @@ MATERIALY = ['PETG', 'PLA', 'ASA', 'ABS', 'TPU', 'PA', 'PC', 'Inny']
 for k in ('NakretkaGora', 'NakretkaDol'):
     OPCJE[k] += POKRETLA[1:]
 OPCJE.update({k: MATERIALY for k in ('MaterialKonstrukcji', 'MaterialPokretel', 'MaterialPodeszew')})
+OPCJE.update(ProfilNogi=PROFILE, BudowaNogi=KONSTRUKCJE, PrzebiegNogi=PRZEBIEGI)
 OPCJE['Grupowanie'] = ['Według materiału', 'Wspólny stół', 'Według koloru', 'Według materiału i koloru']
 TRYBY = ['Klasyczna', 'Ograniczone podpory', 'Bez podpór (cel)']
 CZESCI = {'Podstawa': ('Podstawa', 'Konstrukcji'), 'Nogi': ('Nogi', 'Konstrukcji'),
@@ -84,6 +92,9 @@ OPIS_OPCJI = {'Wzor': ('Wzór moletu', 'Rombowy, skośny lub gładka noga.'),
               'NakretkaGora': ('Nakrętka górna', 'Motylek pozwala składać nogi bez klucza.'),
               'NakretkaDol': ('Nakrętka dolna', 'Samohamowna daje opór, a stopka sama układa się do podłoża.')}
 OPIS_OPCJI.update({
+    'ProfilNogi': ('Przekrój nogi', 'Klasyczny domyka walec; nowe profile mieszczą się w jego obwiedni i są gładkie.'),
+    'BudowaNogi': ('Konstrukcja nogi', 'Pełna, heavy duty o szerszym pełnym trzonie, żebrowana lub lekka. Bez obliczeń MES.'),
+    'PrzebiegNogi': ('Kształt wzdłuż nogi', 'Stały lub zwężający się ku stopce, z pełnymi strefami zawiasów.'),
     'MaterialKonstrukcji': ('Materiał konstrukcji', 'Podstawa, nogi i uchwyty stopek.'),
     'MaterialPokretel': ('Materiał pokręteł', 'Wszystkie drukowane pokrętła.'),
     'MaterialPodeszew': ('Materiał podeszew', 'Domyślnie elastyczny TPU.'),
@@ -122,7 +133,7 @@ SCIANKA_MUFY = 2.4
 LIMIT_MOLETU = 1200     # powyżej tej liczby FreeCAD liczy nogę dłużej niż kilkanaście sekund
 PIERW3 = math.sqrt(3)
 
-ZAKRESY = {'Srednica': (30, 200), 'Plyta': (3, 20), 'Gwint': (8, 60), 'Kompensacja': (0, .6), 'Dlugosc': (20, 400),
+ZAKRESY = {'ZwezenieNogi': (0,60), 'SciankaNogi': (1.2,8), 'ZebroNogi': (1.2,8), 'RozstawZeber': (5,45), 'Srednica': (30, 200), 'Plyta': (3, 20), 'Gwint': (8, 60), 'Kompensacja': (0, .6), 'Dlugosc': (20, 400),
            'Szerokosc': (6, 400), 'Grubosc': (8, 30), 'Jezyk': (6, 40), 'Ucho': (3, 15), 'Luz': (.1, 1),
            'Podzialka': (1.2, 12), 'Ramka': (0, 10), 'Kat': (15, 80), 'StopkaDl': (10, 60), 'StopkaGr': (3, 12),
            'TPU': (2, 10), 'JezykDol': (6, 40), 'UchoDol': (3, 15), 'DlugoscGora': (10, 100), 'DlugoscDol': (10, 100),
@@ -228,9 +239,12 @@ def dopasuj_walec(q, o, uwagi):
              2*math.sqrt(max(0, r*r-6.25)), uwagi, 'obrót motylka')
 
 
+def wzor_nogi(o):
+    return o['Wzor'] if o.get('ProfilNogi', PROFILE[0]) == PROFILE[0] and o.get('PrzebiegNogi', PRZEBIEGI[0]) == PRZEBIEGI[0] else 'Gładki'
+
 def dopasuj_ramke(q, o, uwagi):
     """Wzór i ramka nie mogą być szersze niż noga, bo molet zniknąłby bez śladu."""
-    if o['Wzor'] == 'Gładki':
+    if wzor_nogi(o) == 'Gładki':
         return
     szerokosc = min(max(q['Szerokosc'], q['Jezyk']+2, q['JezykDol']+2), .8*q['Srednica'])
     ogranicz(q, 'Podzialka', 0, szerokosc/3.6, uwagi, 'szerokość nogi')
@@ -241,7 +255,7 @@ def dopasuj_noge_i_stopke(q, o, uwagi):
     g, d = zlacze(q, o, 'Gora'), zlacze(q, o, 'Dol')
     x_g, x_d = poczatek_ramion(q, g), poczatek_ramion(q, d)
     ogranicz(q, 'Dlugosc', math.ceil(x_g+x_d+6+q['Grubosc']), 400, uwagi, 'miejsce na zawiasy')
-    if o['Wzor'] != 'Gładki':
+    if wzor_nogi(o) != 'Gładki':
         pas = 2*q['Ramka']+3*q['Podzialka']
         ogranicz(q, 'Dlugosc', math.ceil(2*(q['Grubosc']+LUZ_RUCHU)+pas), 400, uwagi, 'miejsce na molet')
     ogranicz(q, 'Szerokosc', max(g['jezyk'], d['jezyk'])+2, 400, uwagi, 'nie mniej niż język')
@@ -256,7 +270,7 @@ def dopasuj_noge_i_stopke(q, o, uwagi):
 
 
 def dopasuj_molet(q, o, uwagi):
-    if o['Wzor'] == 'Gładki':
+    if wzor_nogi(o) == 'Gładki':
         return
     pole = (q['Dlugosc']-q['Grubosc'])*min(q['Szerokosc'], q['Srednica'])
     na_wzor = 2 if o['Wzor'] == 'Rombowy' else 2/3
@@ -329,7 +343,7 @@ def wylicz(q, o):
     """Wymiary pochodne wspólne dla wszystkich części. Układ nogi: X wzdłuż, Y oś śruby, Z na zewnątrz."""
     g, d = zlacze(q, o, 'Gora'), zlacze(q, o, 'Dol')
     a, R = q['Grubosc']/2, q['Srednica']/2
-    relief = q['Relief'] if o['Wzor'] != 'Gładki' else 0.
+    relief = q['Relief'] if wzor_nogi(o) != 'Gładki' else 0.
     os_, plecy, zs = polozenie_plecow(q)
     l = q['Dlugosc']-2*a
     y = min(PIERW3*plecy-q['Szczelina'], math.sqrt((R-relief)**2-(plecy+.6)**2), q['Szerokosc']/2)
