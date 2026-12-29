@@ -304,7 +304,45 @@ def podeszwa(p, typ, spod):
 
 def motylek(p, z):
     r, h = z['klucz']/PIERW3+1.5, z['wys']
-    s = walec(r, h).fuse(zaokragl(pudlo(-p['MotylekSzer']/2, -2.5, 0, p['MotylekSzer'], 5, h), 1.2))
+    rodzaj = z.get('rodzaj', 'Motylek')
+    R = p['MotylekSzer']/2
+    if rodzaj == 'Motylek':
+        s = walec(r, h).fuse(zaokragl(pudlo(-R, -2.5, 0, 2*R, 5, h), 1.2))
+    elif rodzaj in ('Dwuramienny', 'Trójramienny', 'Pięcioramienny'):
+        ramiona = {'Dwuramienny': 2, 'Trójramienny': 3, 'Pięcioramienny': 5}[rodzaj]
+        koniec = max(1.5, min(2.5, (R-r)/2))
+        ramie = walec(koniec, h, x=R-koniec).fuse(pudlo(0, -koniec, 0, R-koniec, 2*koniec, h))
+        s = walec(r, h).fuse([obrocony(ramie, i*360/ramiona) for i in range(ramiona)])
+    elif rodzaj == 'Moletowany':
+        # Trójkątne ścianki tworzą krzyżujące się ukośne grzbiety.
+        liczba = 36
+        glebokosc = min(.55, (R-r)/2)
+        poziomy = max(2, round(h/1.5))
+        pierscienie = []
+        for j in range(poziomy+1):
+            pierscienie.append([V((R-glebokosc*((i+j)%2))*math.cos(i*2*math.pi/liczba),
+                                  (R-glebokosc*((i+j)%2))*math.sin(i*2*math.pi/liczba),
+                                  h*j/poziomy) for i in range(liczba)])
+        sciany = [Part.Face(Part.makePolygon(k+[k[0]])) for k in (pierscienie[0][::-1], pierscienie[-1])]
+        for A,B in zip(pierscienie, pierscienie[1:]):
+            for i in range(liczba):
+                j = (i+1)%liczba
+                trojkaty = ((A[i], A[j], B[i]), (A[j], B[j], B[i])) if A[i].Length > A[j].Length else ((A[i], A[j], B[j]), (A[i], B[j], B[i]))
+                for t in trojkaty:
+                    sciany.append(Part.Face(Part.makePolygon(list(t)+[t[0]])))
+        s = Part.Solid(Part.Shell(sciany))
+        if s.Volume < 0:
+            s.reverse()
+    else:
+        # Pionowe żebra chwytowe nie wymagają podpór.
+        liczba = 12
+        glebokosc = min(1.2, (R-r)/2)
+        punkty = []
+        for i in range(2*liczba):
+            kat = i*math.pi/liczba
+            promien = R if i % 2 == 0 else R-glebokosc
+            punkty.append(V(promien*math.cos(kat), promien*math.sin(kat), 0))
+        s = wyciagnij(punkty, V(0, 0, h))
     s = s.cut(szesciokat(z['klucz']+2*p['LuzNakretki'], z['nak']+1, h-z['nak']))
     return bryla(s.cut(walec(z['otwor']/2, h+2, z=-1)), 'motylek')
 
@@ -341,9 +379,9 @@ def _czesci(wymiary, opcje, gwint):
 
 def generuj(p, o, gwint=True):
     """Komplet części dla poprawionych wymiarów. Zmiana samego widoku nie liczy brył od nowa."""
-    bez_wplywu = {'Stol', 'KatStopki'}
+    bez_wplywu = {'Stol', 'StolDl', 'OdstepDruku', 'KatStopki'}
     return _czesci(tuple((k, v) for k, v in p.items() if k not in bez_wplywu),
-                   tuple((k, v) for k, v in o.items() if k != 'Widok'), bool(gwint))
+                   tuple((k, v) for k, v in o.items() if k not in ('Widok', 'Grupowanie') and not k.startswith('Material')), bool(gwint))
 
 
 def ustaw_przy_nodze(s, w, kat, azymut):
@@ -443,40 +481,16 @@ def uklad_do_druku(p, cz, typ_stopki):
 
 def odczytaj(obj):
     """Poprawione wymiary, opcje i lista poprawek dla obiektu dokumentu."""
-    p = {k: float(getattr(obj, k).Value) for k, *_ in PARAMETRY}
-    o = {k: str(getattr(obj, k)) for k in OPCJE}
+    p = {k: float(getattr(obj, k).Value) if hasattr(obj, k) else v for k, v, *_ in PARAMETRY}
+    o = {k: str(getattr(obj, k)) if hasattr(obj, k) else DOMYSLNE[k] for k in OPCJE}
     q, uwagi = dopasuj(p, o)
     return q, o, uwagi
 
 
 def zapisz_3mf(obj, folder):
-    """Zapisuje osobno części sztywne i podeszwy z TPU, bo drukuje się je z innego materiału."""
+    from produkcja import eksportuj
     p, o, _ = odczytaj(obj)
-    cz = generuj(p, o, obj.GwintRzeczywisty)
-    sztywne, miekkie = czesci_do_druku(p, cz, o['TypStopki'])
-    pliki = []
-    for nazwa, grupa in (('czesci_sztywne', sztywne), ('podeszwy_TPU', miekkie)):
-        plik = os.path.join(folder, f'Statyw_{nazwa}-{WERSJA}.3mf')
-        zapisz_siatki([s for s, _ in rozloz(grupa, p['Stol'])[0]], plik)
-        pliki.append(plik)
-    return pliki
-
-
-def zapisz_siatki(bryly, plik):
-    """Każda część jest osobnym obiektem w pliku 3MF; do tego potrzebny jest chwilowy dokument."""
-    import Mesh
-    import MeshPart
-    biezacy = App.ActiveDocument
-    doc = App.newDocument('StatywyEksport', hidden=True, temp=True)
-    try:
-        for s in bryly:
-            siatka = MeshPart.meshFromShape(Shape=s, LinearDeflection=.03, AngularDeflection=.2)
-            doc.addObject('Mesh::Feature', 'Czesc').Mesh = siatka
-        Mesh.export(doc.Objects, plik)
-    finally:
-        App.closeDocument(doc.Name)
-        if biezacy:
-            App.setActiveDocument(biezacy.Name)
+    return eksportuj(p, o, generuj(p, o, obj.GwintRzeczywisty), folder)
 
 
 class Model:
@@ -501,11 +515,20 @@ class Model:
         setattr(obj, klucz, wartosc)
 
     def onDocumentRestored(self, obj):
-        """Dokument z wersji 0.3 dostaje brakujący wymiar; tamta wersja nie używała szerokości nogi."""
-        if not hasattr(obj, 'Szczelina') or hasattr(obj, 'Stol'):
+        """Uzupełnia właściwości bez zmiany dawnych wyborów."""
+        if not hasattr(obj, 'Szczelina'):
             return
-        self.dodaj_wymiar(obj, 'Stol', 220., 'Szerokość pola druku')
-        obj.Szerokosc = obj.Srednica
+        if not hasattr(obj, 'Stol'):
+            obj.Szerokosc = obj.Srednica
+        for k, v, opis, podpowiedz in PARAMETRY:
+            if not hasattr(obj, k):
+                self.dodaj_wymiar(obj, k, v, f'{opis}. {podpowiedz}')
+        for k, wartosci in OPCJE.items():
+            stara = str(getattr(obj, k)) if hasattr(obj, k) else DOMYSLNE[k]
+            if not hasattr(obj, k):
+                obj.addProperty('App::PropertyEnumeration', k, 'Ustawienia', ' – '.join(OPIS_OPCJI[k]))
+            setattr(obj, k, wartosci)
+            setattr(obj, k, stara if stara in wartosci else DOMYSLNE[k])
 
     def execute(self, obj):
         # Dokumenty z wersji 0.1 i 0.2 zachowują swoje dawne generatory.
@@ -532,12 +555,13 @@ class Model:
         if o['Wzor'] != 'Gładki' and not cz['zeby']:
             stan.append('Brak miejsca na molet')
         if o['Widok'] == 'Do druku':
-            czesci = uklad_do_druku(p, cz, o['TypStopki'])
+            from produkcja import stoly, podglad
+            czesci = podglad(stoly(p, o, cz), p)
         else:
             czesci = zlozenie(p, cz, o['Widok'])
             zle = kolizje(p, cz, *polozenie(p, o['Widok']))
             stan.append('KOLIZJA: '+', '.join(zle) if zle else 'Kolizji brak')
-        obj.Shape = Part.makeCompound([s for s, _ in czesci])
+        obj.Shape = Part.Compound([s for s, _ in czesci])
         if App.GuiUp:
             obj.ViewObject.DiffuseColor = [kolor for s, kolor in czesci for _ in s.Faces]
         obj.Stan = '. '.join(stan)+'.'

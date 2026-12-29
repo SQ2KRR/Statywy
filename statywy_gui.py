@@ -6,14 +6,18 @@ import FreeCADGui as Gui
 try:
     from PySide import QtCore, QtWidgets
 except ImportError:
-    from PySide6 import QtCore, QtWidgets
+    try:
+        from PySide6 import QtCore, QtWidgets
+    except ImportError:
+        from PySide2 import QtCore, QtWidgets
 
 from statywy import Model, odczytaj, zapisz_3mf
 from statywy_wymiary import (DOMYSLNE, OPCJE, OPIS_OPCJI, PARAMETRY, WERSJA, ZAKRESY,
                              dopasuj, opis_statywu, wylicz)
 
 PODSTAWOWE = {'Srednica', 'Dlugosc', 'Kat', 'Podzialka', 'Relief', 'DlugoscGora', 'DlugoscDol',
-              'Wzor', 'Widok', 'TypStopki'}
+              'Wzor', 'Widok', 'TypStopki', 'NakretkaGora', 'NakretkaDol', 'MotylekSzer',
+              'MaterialKonstrukcji', 'MaterialPokretel', 'MaterialPodeszew', 'Grupowanie', 'Stol', 'StolDl', 'OdstepDruku'}
 ZAKRESY_POL = {**ZAKRESY, 'SrubaGora': (3, 4), 'SrubaDol': (3, 4), 'KatStopki': (-45, 75), 'Relief': (.2, 4),
                'Mufa': (20, 200), 'StopkaSzer': (6, 200), 'MotylekSzer': (10, 100)}
 GWINT_PODPOWIEDZ = 'Wycina gwint G 1/2. Bez niego zostaje gładki otwór i podgląd liczy się szybciej.'
@@ -51,7 +55,8 @@ class OknoStatywu(QtWidgets.QDialog):
         self.pokaz_wiersze(False)
         self.przelicz()
         self._pierwsze_pokazanie = True
-        self.resize(650, 760)
+        self.setMinimumSize(360, 300)
+        self.resize(760, 850)
 
     def showEvent(self, zdarzenie):
         super().showEvent(zdarzenie)
@@ -59,8 +64,9 @@ class OknoStatywu(QtWidgets.QDialog):
             return
         self._pierwsze_pokazanie = False
         ekran = self.parentWidget().screen().availableGeometry()
-        self.resize(min(650, max(320, ekran.width() - 50)),
-                    min(760, max(300, ekran.height() - 60)))
+        self.setMinimumSize(min(360, ekran.width()-20), min(300, ekran.height()-20))
+        self.resize(min(760, ekran.width() - 30),
+                    min(850, ekran.height() - 50))
         self.move(ekran.center() - self.rect().center())
         self.raise_()
         self.activateWindow()
@@ -142,6 +148,7 @@ def zapytaj(wymiary, opcje, gwint, tytul):
 
 def ustaw(obj, dane):
     wymiary, opcje, gwint = dane
+    obj.Proxy.onDocumentRestored(obj)
     for k, wartosc in {**wymiary, **opcje}.items():
         setattr(obj, k, wartosc)
     obj.GwintRzeczywisty = gwint
@@ -210,8 +217,8 @@ class PolecenieZmien:
 
 class PolecenieZapisz3MF:
     def GetResources(self):
-        return {'MenuText': 'Zapisz 3MF do druku',
-                'ToolTip': 'Zapisuje dwa pliki: części sztywne i podeszwy z TPU, ułożone płasko na stole'}
+        return {'MenuText': 'Zapisz 3MF i osobne STL',
+                'ToolTip': 'Zapisuje osobne obiekty na stołach 3MF oraz każdy detal jako STL'}
 
     def IsActive(self):
         return wybrany_statyw() is not None
@@ -229,7 +236,44 @@ class PolecenieZapisz3MF:
         QtWidgets.QMessageBox.information(Gui.getMainWindow(), 'Zapisano pliki do druku', '\n'.join(pliki))
 
 
-POLECENIA = {'Statywy_MiniQFH': Polecenie, 'Statywy_Zmien': PolecenieZmien, 'Statywy_Zapisz3MF': PolecenieZapisz3MF}
+class PolecenieProdukcja:
+    def GetResources(self):
+        return {'MenuText': 'Utwórz osobny model do druku',
+                'ToolTip': 'Osobny dokument z niezależnymi częściami na stołach, bez śrub'}
+
+    def IsActive(self):
+        return wybrany_statyw() is not None
+
+    def Activated(self):
+        from statywy import generuj
+        from produkcja import stoly
+        obj = wybrany_statyw()
+        try:
+            p, o, _ = odczytaj(obj)
+            plan = stoly(p, o, generuj(p, o, obj.GwintRzeczywisty))
+            doc = App.newDocument('StatywyProdukcja')
+            for i, (nazwa, grupa) in enumerate(plan):
+                g = doc.addObject('App::DocumentObjectGroup', 'Stol')
+                g.Label = 'Stół '+nazwa
+                for c in grupa:
+                    detal = doc.addObject('Part::Feature', c.nazwa)
+                    detal.Label = c.nazwa+' ('+c.material+')'
+                    detal.addProperty('App::PropertyString','MaterialDruku','Druk')
+                    detal.MaterialDruku = c.material
+                    detal.Shape = c.bryla.copy()
+                    pozycja = detal.Placement
+                    pozycja.Base = pozycja.Base + App.Vector(i*(p['Stol']+15),0,0)
+                    detal.Placement = pozycja
+                    detal.ViewObject.ShapeColor = c.kolor
+                    g.addObject(detal)
+            doc.recompute()
+            Gui.activeDocument().activeView().viewTop()
+            Gui.activeDocument().activeView().fitAll()
+        except Exception as blad:
+            QtWidgets.QMessageBox.critical(Gui.getMainWindow(),'Błąd przygotowania druku',str(blad))
+
+
+POLECENIA = {'Statywy_MiniQFH': Polecenie, 'Statywy_Zmien': PolecenieZmien, 'Statywy_Zapisz3MF': PolecenieZapisz3MF, 'Statywy_Produkcja': PolecenieProdukcja}
 
 
 def zarejestruj():

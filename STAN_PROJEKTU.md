@@ -1,4 +1,10 @@
-# Stan 0.5
+# Stan 0.5.1
+
+## Poprawka 0.5.1 (29.12.2026)
+
+- Produkcja stanowi osobny dokument i osobny moduł `produkcja.py`; 3MF zawiera bezpośrednio obiekty siatkowe i elementy build. Nie korzysta z eksportu zbiorczego Mesh.export.
+- Testy `tests/test_produkcja.py`: pięć testów zakończonych pomyślnie na FreeCAD 1.0.0. Obejmują przeliczenie dokumentu i migrację ustawień, sześć wariantów pokręteł przy M3/M4 na obu zawiasach, domyślny gwint i molet, zamknięte siatki STL, niezależne obiekty 3MF, marginesy, odstępy i wiele stołów, odrzucenie za dużego detalu.
+- Nie sprawdzono fizycznego druku, importu w Bambu Studio, interfejsu w FreeCAD 1.1 (okno sprawdzono w Qt 5 poza FreeCAD) ani nośności. Nazwy i materiały 3MF Core nie zastępują ustawień filamentów Bambu. Rozmieszczenie jest heurystyczne, nie gwarantuje najmniejszej liczby stołów.
 
 ## Poprawka 0.5 (29.12.2026)
 

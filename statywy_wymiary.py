@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 from zlacza import LBY, NAKRETKI, dobierz, najkrotsza, najmniejsze_ucho
 
-WERSJA = '0.5'
+WERSJA = '0.5.1'
 PARAMETRY = [
     ('Srednica', 50., 'Średnica podstawy', 'Średnica górnej płyty i złożonego statywu. Kołnierz Twojej anteny ma 47,4 mm.'),
     ('Plyta', 4.5, 'Grubość płyty', 'Grubość płyty, na której siada antena.'),
@@ -40,6 +40,8 @@ PARAMETRY = [
     ('LuzNakretki', .15, 'Luz gniazda nakrętki', 'Luz na stronę w gnieździe nakrętki i łba.'),
     ('MotylekSzer', 20., 'Rozpiętość motylka', 'Oś zawiasu odsuwa się od płyty tak, żeby motylek dał się obrócić.'),
     ('Szczelina', .5, 'Szczelina między nogami', 'Najmniejszy odstęp złożonych nóg.'),
+    ('StolDl', 220., 'Długość pola druku', 'Długość stołu drukarki.'),
+    ('OdstepDruku', 5., 'Odstęp między częściami', 'Margines od brzegu i odstęp między modelami.'),
     ('Stol', 220., 'Szerokość pola druku', 'Części w widoku „Do druku” zmieszczą się w tej szerokości.'),
 ]
 OPIS = {k: opis for k, _, opis, _ in PARAMETRY}
@@ -47,6 +49,12 @@ OPCJE = {'Wzor': ['Rombowy', 'Skośny', 'Gładki'], 'Widok': ['Rozłożony', 'Z�
          'TypStopki': ['Płaska', 'Półokrągła'],
          'LebGora': ['Sześciokątny', 'Imbusowy', 'Kulisty'], 'LebDol': ['Sześciokątny', 'Imbusowy', 'Kulisty'],
          'NakretkaGora': ['Motylek', 'Zwykła', 'Samohamowna'], 'NakretkaDol': ['Motylek', 'Zwykła', 'Samohamowna']}
+POKRETLA = ['Motylek', 'Dwuramienny', 'Trójramienny', 'Pięcioramienny', 'Moletowany', 'Żebrowany']
+MATERIALY = ['PETG', 'PLA', 'ASA', 'ABS', 'TPU', 'PA', 'PC', 'Inny']
+for k in ('NakretkaGora', 'NakretkaDol'):
+    OPCJE[k] += POKRETLA[1:]
+OPCJE.update({k: MATERIALY for k in ('MaterialKonstrukcji', 'MaterialPokretel', 'MaterialPodeszew')})
+OPCJE['Grupowanie'] = ['Według materiału', 'Wspólny stół']
 OPIS_OPCJI = {'Wzor': ('Wzór moletu', 'Rombowy, skośny lub gładka noga.'),
               'Widok': ('Widok', 'Rozłożony, złożony albo ułożony na stole drukarki.'),
               'TypStopki': ('Podeszwa stopki', 'Płaska na równe podłoże, półokrągła na nierówne.'),
@@ -54,8 +62,14 @@ OPIS_OPCJI = {'Wzor': ('Wzór moletu', 'Rombowy, skośny lub gładka noga.'),
               'LebDol': ('Łeb śruby dolnej', 'Łeb chowa się w uchu stopki.'),
               'NakretkaGora': ('Nakrętka górna', 'Motylek pozwala składać nogi bez klucza.'),
               'NakretkaDol': ('Nakrętka dolna', 'Samohamowna daje opór, a stopka sama układa się do podłoża.')}
+OPIS_OPCJI.update({
+    'MaterialKonstrukcji': ('Materiał konstrukcji', 'Podstawa, nogi i uchwyty stopek.'),
+    'MaterialPokretel': ('Materiał pokręteł', 'Wszystkie drukowane pokrętła.'),
+    'MaterialPodeszew': ('Materiał podeszew', 'Domyślnie elastyczny TPU.'),
+    'Grupowanie': ('Rozmieszczenie', 'Osobne stoły według materiału albo wspólne stoły.'),
+})
 # Stopka ma się układać sama, więc na dole domyślnie nakrętka, której nie trzeba dokręcać co rozłożenie.
-DOMYSLNE = {**{k: v[0] for k, v in OPCJE.items()}, 'NakretkaDol': 'Samohamowna'}
+DOMYSLNE = {**{k: v[0] for k, v in OPCJE.items()}, 'NakretkaDol': 'Samohamowna', 'MaterialPokretel': 'PLA', 'MaterialPodeszew': 'TPU'}
 
 LUZ_RUCHU = 1.          # odstęp części, które obracają się obok siebie
 DNO_MOTYLKA = 2.
@@ -68,7 +82,7 @@ ZAKRESY = {'Srednica': (30, 200), 'Plyta': (3, 20), 'Gwint': (8, 60), 'Kompensac
            'Szerokosc': (6, 400), 'Grubosc': (8, 30), 'Jezyk': (6, 40), 'Ucho': (3, 15), 'Luz': (.1, 1),
            'Podzialka': (1.2, 12), 'Ramka': (0, 10), 'Kat': (15, 80), 'StopkaDl': (10, 60), 'StopkaGr': (3, 12),
            'TPU': (2, 10), 'JezykDol': (6, 40), 'UchoDol': (3, 15), 'DlugoscGora': (10, 100), 'DlugoscDol': (10, 100),
-           'Podkladka': (0, 2), 'LuzNakretki': (0, .6), 'Szczelina': (.3, 5), 'Stol': (100, 1000)}
+           'Podkladka': (0, 2), 'LuzNakretki': (0, .6), 'Szczelina': (.3, 5), 'Stol': (100, 1000), 'StolDl': (100, 1000), 'OdstepDruku': (2, 20)}
 
 
 def ogranicz(q, klucz, dol, gora, uwagi, powod=''):
@@ -88,7 +102,7 @@ def ogranicz(q, klucz, dol, gora, uwagi, powod=''):
 def promien_nakretki(q, m, rodzaj):
     """Promień koła, które zatacza nakrętka lub motylek."""
     klucz = NAKRETKI[m][1]
-    if rodzaj == 'Motylek':
+    if rodzaj in POKRETLA:
         return math.hypot(q['MotylekSzer']/2, 2.5)
     return klucz/PIERW3+.3
 
@@ -107,10 +121,10 @@ def dane_zlacza(q, o, strona):
 
 def zlacze(q, o, strona):
     m, dane = dane_zlacza(q, o, strona)
-    motylek = o['Nakretka'+strona] == 'Motylek'
+    motylek = o['Nakretka'+strona] in POKRETLA
     dno = DNO_MOTYLKA if motylek else 0.
     z = dobierz(m, q['Dlugosc'+strona]-dno, **dane)
-    z.update(motylek=motylek, leb=o['Leb'+strona], leb_szer=LBY[o['Leb'+strona]][m][0], leb_wys=dane['leb'],
+    z.update(rodzaj=o['Nakretka'+strona], motylek=motylek, leb=o['Leb'+strona], leb_szer=LBY[o['Leb'+strona]][m][0], leb_wys=dane['leb'],
              dlugosc=q['Dlugosc'+strona], wys=z['nak']+dno, promien=promien_nakretki(q, m, o['Nakretka'+strona]))
     z['koniec'] = z['pakiet']/2+q['Podkladka']+z['wys']
     return z
@@ -123,7 +137,7 @@ def dopasuj_sruby(q, o, uwagi):
         ogranicz(q, k, m, m, uwagi)
         ogranicz(q, 'Ucho'+('Dol' if strona == 'Dol' else ''), najmniejsze_ucho(m), 1e9, uwagi, f'wytrzymałość przy M{m}')
         m, dane = dane_zlacza(q, o, strona)
-        dno = DNO_MOTYLKA if o['Nakretka'+strona] == 'Motylek' else 0.
+        dno = DNO_MOTYLKA if o['Nakretka'+strona] in POKRETLA else 0.
         szer_lba = LBY[o['Leb'+strona]][m][0]*(2/PIERW3 if o['Leb'+strona] == 'Sześciokątny' else 1)
         ogranicz(q, 'Grubosc', math.ceil(szer_lba+2*q['LuzNakretki']+2.4), 1e9, uwagi, f'miejsce na łeb M{m}')
         ogranicz(q, 'Dlugosc'+strona, najkrotsza(m, dno=dno, **dane), 1e9, uwagi, 'za krótka')
@@ -220,6 +234,7 @@ def dopasuj(p, o=None):
     o = {**DOMYSLNE, **(o or {})}
     if not all(math.isfinite(v) for v in p.values()):
         raise ValueError('Wymiary muszą być liczbami.')
+    p = {**{k: v for k, v, *_ in PARAMETRY}, **p}
     q, uwagi = dict(p), {}
     for k, (dol, gora) in ZAKRESY.items():
         ogranicz(q, k, dol, gora, uwagi)
