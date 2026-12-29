@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 from zlacza import LBY, NAKRETKI, dobierz, najkrotsza, najmniejsze_ucho
 
-WERSJA = '0.4'
+WERSJA = '0.5'
 PARAMETRY = [
     ('Srednica', 50., 'Średnica podstawy', 'Średnica górnej płyty i złożonego statywu. Kołnierz Twojej anteny ma 47,4 mm.'),
     ('Plyta', 4.5, 'Grubość płyty', 'Grubość płyty, na której siada antena.'),

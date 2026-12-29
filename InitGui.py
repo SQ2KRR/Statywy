@@ -14,6 +14,22 @@ class StatywyWorkbench(Gui.Workbench):
         self.appendToolbar('Statywy', polecenia)
         self.appendMenu('Statywy', polecenia)
 
+    def Activated(self):
+        # Pierwsze wejście otwiera ustawienia; anulowanie niczego nie tworzy.
+        if getattr(self, '_pokazano_start', False):
+            return
+        self._aktywne = True
+        from statywy_gui import QtCore
+        def otworz():
+            if getattr(self, '_aktywne', False) and not getattr(self, '_pokazano_start', False):
+                self._pokazano_start = True
+                import FreeCADGui as Gui
+                Gui.runCommand('Statywy_MiniQFH')
+        QtCore.QTimer.singleShot(0, otworz)
+
+    def Deactivated(self):
+        self._aktywne = False
+
     def GetClassName(self):
         return 'Gui::PythonWorkbench'
 

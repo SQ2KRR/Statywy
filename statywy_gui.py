@@ -50,7 +50,20 @@ class OknoStatywu(QtWidgets.QDialog):
         self.wszystkie.toggled.connect(self.pokaz_wiersze)
         self.pokaz_wiersze(False)
         self.przelicz()
-        self.resize(520, 640)
+        self._pierwsze_pokazanie = True
+        self.resize(650, 760)
+
+    def showEvent(self, zdarzenie):
+        super().showEvent(zdarzenie)
+        if not self._pierwsze_pokazanie:
+            return
+        self._pierwsze_pokazanie = False
+        ekran = self.parentWidget().screen().availableGeometry()
+        self.resize(min(650, max(320, ekran.width() - 50)),
+                    min(760, max(300, ekran.height() - 60)))
+        self.move(ekran.center() - self.rect().center())
+        self.raise_()
+        self.activateWindow()
 
     def zbuduj(self, wymiary, opcje):
         panel = QtWidgets.QWidget()

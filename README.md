@@ -1,10 +1,12 @@
-# Statywy 0.4 – Mini QFH
+# Statywy 0.5 – Mini QFH
+
+**Nowość 0.5:** Okno ustawień otwiera się automatycznie przy pierwszym wejściu do środowiska; jest wycentrowane i dopasowane do dostępnego ekranu. Anuluj nie tworzy statywu.
 
 Dodatek do FreeCAD-a. Generuje składany statyw do anteny GNSS z gwintem G 1/2: moletowane nogi domykają się w walec, a części drukują się płasko.
 
 ![Podgląd statywu](Statywy_podglad-0.4.webp)
 
-[Wydanie i pliki do druku](https://github.com/SQ2KRR/Statywy/releases/latest)
+[Wydanie i pliki do druku](https://github.com/SQ2KRR/Statywy/releases/tag/v0.5)
 
 ## Instalacja
 

@@ -1,4 +1,8 @@
-# Stan 0.4
+# Stan 0.5
+
+## Poprawka 0.5 (29.12.2026)
+
+Okno ustawień otwiera się automatycznie przy pierwszym wejściu do środowiska; jest wycentrowane i dopasowane do dostępnego ekranu. Anuluj nie tworzy statywu. Test układu doków wykonano w Qt poza FreeCAD; pełna weryfikacja FreeCAD 1.1 pozostaje do wykonania. Silnik geometryczny bez zmian.
 
 ## Zmiany względem 0.3.0
 
