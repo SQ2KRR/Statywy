@@ -1,4 +1,11 @@
-# Stan 0.7.0
+# Stan 0.8.0
+
+## Wersja 0.8.0 (29.12.2026)
+
+- Edytor statywu z rzeczywistym podglądem BREP, buforem głębokości NumPy (opcjonalny prosty rzut bez NumPy), wyborem części, obrotem, opóźnieniem 450 ms i historią 50 migawek. Szybki podgląd pomija gwint/molet, dokładny jest synchroniczny. Filtrowanie dotyczy kategorii; trzy identyczne części współdzielą wymiary. Historia jest lokalna dla okna, przed zatwierdzeniem dokument nie zmienia się.
+- Generator uchwytów: korpus, ruchomy suwak, dwa TPU, dolne podpory, ogranicznik M3; cztery mechanizmy zacisku, cztery wybory mocowania (trzy adaptery i brak). Sprężyny drukowane mają odrębny model swobodny; brak obliczeń sprężystości. Gwint G 1/2 żeński współpracuje z metalowym nyplem; 1/4-20 z nakrętką; montaż M4 do korpusu. Wspólne złożenie i odrębne grupy produkcyjne.
+- FreeCAD 1.0: 16/16 dotychczasowych testów; 3/3 testy uchwytu (16 zestawień mechanizmu i mocowania, 8 prób skrajnych wymiarów, pojedyncze poprawne bryły, zamknięte siatki, brak kolizji w sprawdzonych położeniach, skok maksymalny i szczelina ogranicznika, eksport 7 niezależnych detali do trzech 3MF i STL, zapis/odczyt FCStd, powiązanie ze statywem). 2/2 testy historii. Qt5 offscreen: podglądy, obrót/rysowanie, filtrowanie, cofanie/ponawianie, suwak otwarcia. Nie uruchomiono pełnego interfejsu FreeCAD 1.1.
+- Nie wykonano prób druku ani montażu, importu w Bambu Studio, testów wytrzymałości, pracy sprężyn, siły zacisku, gwintów po druku i wyważenia statywu. Uchwyt nie ma jeszcze automatycznej optymalizacji nawisów; używać zabezpieczenia telefonu i próbować z atrapą. Zakres wymiarów dotyczy portretowego uchwytu na telefon z etui.
 
 ## Wersja 0.7.0 (29.12.2026)
 

@@ -1,4 +1,4 @@
-# Statywy 0.7.0 – Mini QFH
+# Statywy 0.8.0 – Mini QFH
 
 **Okno ustawień:** Okno ustawień otwiera się automatycznie przy pierwszym wejściu do środowiska; jest wycentrowane i dopasowane do dostępnego ekranu. Anuluj nie tworzy statywu.
 
@@ -25,6 +25,29 @@ Dodatek do FreeCAD-a. Generuje składany statyw do anteny GNSS z gwintem G 1/2: 
 - W Bambu Studio wczytaj 3MF jako geometrię. Materiały są zapisane w standardzie 3MF Core i nazwach obiektów; przypisz rzeczywiste profile filamentu w slicerze (nie jest to natywny projekt Bambu).
 
 Wymiar, którego nie da się wykonać, program przesuwa na najbliższy poprawny i pisze, co zmienił i dlaczego. Kolizje zgłasza w polu **Stan**.
+
+## Podgląd na żywo i edycja (0.8.0)
+
+- Okno statywu ma z prawej podgląd rzeczywistych brył FreeCAD (teselacja BREP, bufor głębokości z NumPy, awaryjnie prosty rzut Qt). Przeciągnij myszą, aby obrócić model. Przyciski Izometria, Przód i Góra zmieniają kierunek widzenia.
+- Po zakończeniu zmiany wartości podgląd odświeża się po 450 ms. Domyślnie szybka geometria bez moletu i gwintu; zaznacz **Dokładny podgląd** aby zobaczyć również te szczegóły. Obliczenia CAD odbywają się w głównym wątku FreeCAD i złożone wzory mogą na chwilę zajmować interfejs.
+- Z listy nad podglądem wybierz cały statyw lub kategorię części. Polecenie ogranicza formularz do nastaw związanych z wybraną kategorią i pokazuje jej bryłę. Wymiary pasowań nadal są współdzielone; trzy nogi pozostają identyczne (nie ma niezależnej geometrii każdej z trzech nóg).
+- **Cofnij/Ponów**: do 50 migawek ustawień w otwartym oknie. Podgląd nie zmienia dokumentu, Anuluj pozostawia go bez zmian. Po zatwierdzeniu FreeCAD otrzymuje jedną transakcję.
+- Formularze przewijają się na małych ekranach; podgląd i formularz mają ruchomy separator.
+
+## Generator uchwytów telefonicznych (0.8.0)
+
+Polecenia **Nowy uchwyt telefonu**, **Zmień uchwyt telefonu** oraz **Uchwyt telefonu – osobne stoły i 3MF**. Można tworzyć uchwyt samodzielnie lub wybrać istniejący statyw, mocowanie G 1/2 i potwierdzić wspólne złożenie. Uchwyt ma własne właściwości FreeCAD, podgląd z telefonem lub bez, wybór detalu, symulację kinematyczną otwarcia suwaka (bez deformacji sprężyn) i historię nastaw.
+
+- Wymiary z etui: szerokość 55–105 mm, długość 100–190 mm, grubość 6–22 mm. Domyślnie 76 × 155 × 11 mm. Regulacja luzu prowadnicy, otwarcia 6–18 mm, grubości TPU i ramion sprężyn. Dwie dolne podpory portretowe pozostawiają 16 mm szczelinę na przewód.
+- **Śruba M5:** suwak na prowadnicy, długa śruba / pręt M5 z nakrętką uwięzioną w korpusie. Dobierz długość rzeczywistego okucia z raportu, użyj podkładki i odpowiedniego łba/pokrętła.
+- **Sprężyny rozciągane:** dwa ucha po bokach z otworami M3. Dobierz rzeczywiste metalowe sprężyny, hak i siłę na podstawie prób. Metalowe elementy służą wyłącznie jako obwiednie w podglądzie.
+- **Sprężyna ściskana:** prowadnik z pręta M5; sprężyna zewnętrzna między suwakiem i podkładką z kontrnakrętkami. Dobierz średnicę, długość, skok i siłę odpowiednio do pręta i telefonu.
+- **Sprężyny drukowane:** dwie oddzielne płaskie sprężyny meandrowe (domyślnie PA). Stan swobodny ma rozstaw oczek o 2 mm krótszy niż położenie nominalne; w złożeniu pokazano geometrię nominalną. To eksperymentalna geometria, bez obliczeń siły, odkształcenia, trwałości lub pełzania. Nie używaj bez prób.
+- Wszystkie warianty mają mechaniczny ogranicznik: śruba M3×6 od spodu w otworze pilotowym wchodząca w podłużną szczelinę suwaka. Naciąć gwint, dopasować głębokość śruby i sprawdzić, czy suwak nie haczy. Nakładki TPU są osobnymi elementami do przyklejenia cienką taśmą.
+- Mocowania: G 1/2 gwint żeński z metalowym nyplem dwustronnym (geometria gwintu jak statyw), 1/4-20 z kieszenią na metalową nakrętkę fotograficzną, płytka z dwoma otworami M5 lub bez adaptera. Adapter jest przykręcany dwoma M4 do pleców korpusu; użyć niskich łbów i odpowiednich nakrętek. W modelu wspólnym przyjęto 8 mm odstępu na nypel, dopasuj do rzeczywistej długości okucia. Statyw i uchwyt mają osobne dokumenty produkcyjne i eksporty.
+- Oddzielny eksport 3MF grup materiałowych/kolorów i STL, z możliwością wyboru części. Domyślnie PETG dla korpusu, suwaka i adaptera, TPU dla nakładek, PA dla drukowanych sprężyn. Telefon i metalowe okucia nie są eksportowane. Wydruk wymaga doboru orientacji i ewentualnych podpór (szczególnie kanał suwaka i ranty); optymalizacja FDM statywu nie obejmuje jeszcze uchwytu.
+
+**Uwaga:** nie potwierdzono nośności, siły zacisku, trwałości sprężyn, dopasowania rzeczywistych śrub/nakrętek i gwintów ani stabilności całego statywu z telefonem. Próbę przeprowadź z atrapą telefonu, nad miękkim podłożem, i stosuj dodatkowe zabezpieczenie telefonu przed upadkiem. Nie stosować na pojazdach lub nad ludźmi bez odrębnej walidacji.
 
 ## Profile i budowa nóg (0.7.0)
 

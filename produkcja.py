@@ -87,8 +87,11 @@ def pakuj(grupa, szer, dl, odstep):
     return [e for e,_ in stoly]
 
 def stoly(p, o, cz):
+    return stoly_czesci(p,o,czesci(p,o,cz))
+
+def stoly_czesci(p, o, elementy):
     grupy = {}
-    for c in czesci(p,o,cz):
+    for c in elementy:
         klucz = {'Według materiału': c.material, 'Według koloru': kod_koloru(c.kolor),
                  'Według materiału i koloru': c.material+'_'+kod_koloru(c.kolor),
                  'Wspólny stół': 'wspolny'}[o['Grupowanie']]
@@ -164,12 +167,12 @@ def wybierz_czesci(plan, wybrane):
             wynik.append((nazwa,detale))
     return wynik
 
-def nowy_folder_eksportu(folder):
+def nowy_folder_eksportu(folder,prefiks='Statyw'):
     """Nowa sesja eksportu nie miesza plików z poprzednim grupowaniem."""
     from statywy_wymiary import WERSJA
     katalog = Path(folder)
     for i in range(1,10000):
-        cel = katalog/f'Statyw-{WERSJA}-{i:03d}'
+        cel = katalog/f'{prefiks}-{WERSJA}-{i:03d}'
         try:
             cel.mkdir()
             return cel
@@ -177,7 +180,7 @@ def nowy_folder_eksportu(folder):
             continue
     raise RuntimeError('Brak wolnej nazwy katalogu eksportu.')
 
-def eksportuj_plan(plan, folder, osobne_stl=True, osobne_3mf=False):
+def eksportuj_plan(plan, folder, osobne_stl=True, osobne_3mf=False,prefiks='Statyw'):
     """Jeden 3MF na każdą niepustą grupę; dodatkowe pliki detali w podkatalogach."""
     from statywy_wymiary import WERSJA
     if not plan or not any(g for _,g in plan):
@@ -194,7 +197,7 @@ def eksportuj_plan(plan, folder, osobne_stl=True, osobne_3mf=False):
     for nazwa, grupa in plan:
         if not grupa:
             continue
-        plik = folder/f'Statyw_{nazwa}-{WERSJA}.3mf'
+        plik = folder/f'{prefiks}_{nazwa}-{WERSJA}.3mf'
         zapisz_3mf(grupa,plik)
         pliki.append(str(plik))
         for c in grupa:

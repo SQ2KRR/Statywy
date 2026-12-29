@@ -1,5 +1,12 @@
 # Historia zmian
 
+## 0.8.0 — 29.12.2026
+
+- Podgląd BREP w oknie ustawień, obracanie, wybór części, szybki i dokładny rzut, filtrowanie nastaw oraz historia Cofnij/Ponów.
+- Nowy parametryczny uchwyt telefonu: śruba M5, sprężyny rozciągane, ściskana i drukowane; dolne podpory, TPU, ogranicznik skoku.
+- Adaptery G 1/2 (metalowy nypel), 1/4-20 (nakrętka), płytka M5 lub samodzielny uchwyt. Wspólne złożenie ze statywem i niezależny eksport produkcyjny.
+- Testy geometrii, drożności i skoku prowadnicy, złożenia, dokumentu i eksportu. Sprężyny i nośność wymagają prób fizycznych.
+
 ## 0.7.0 — 29.12.2026
 
 - Zakładka Nogi, cztery przekroje, przebieg prosty lub zwężany, cztery warianty budowy.

@@ -4,16 +4,16 @@ import FreeCAD as App
 from produkcja import Czesc, kod_koloru, obwiednia
 from nawisy import Ocena
 
-def utworz_dokumenty(plan, czerwone=False):
+def utworz_dokumenty(plan, czerwone=False,prefiks='Statyw'):
     dokumenty = []
     biezacy = App.ActiveDocument
     try:
         for nazwa, grupa in plan:
             if not grupa:
                 continue
-            doc = App.newDocument('Statyw_'+nazwa)
+            doc = App.newDocument(prefiks+'_'+nazwa)
             dokumenty.append(doc)
-            doc.Label = 'Statyw – '+nazwa
+            doc.Label = prefiks+' – '+nazwa
             stol = doc.addObject('App::DocumentObjectGroup','StolStatywu')
             stol.Label = 'Stół '+nazwa
             stol.addProperty('App::PropertyString','NazwaStoluStatywy','Druk')
