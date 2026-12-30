@@ -1,4 +1,4 @@
-# Stan 1.9
+# Stan 2.0
 
 ## Wersja 1.9 (30.12.2026)
 
@@ -9,9 +9,11 @@
 - Wzory z dodatku Wzory Powierzchni nie są używane: autor zrezygnował z mostu między dodatkami, żeby Statywy działały bez instalowania czegokolwiek obok.
 - Nie sprawdzono: żadnego wydruku z TPU; czy czasze faktycznie trzymają podciśnienie; przyczepności któregokolwiek bieżnika.
 
-## Znany błąd
+## Gwinty w wersji 2.0
 
-W FreeCAD 26.3 ustawienie **Luźny – 0,30 mm** z prawdziwym gwintem kończy się błędem `Invalid input shape for boolean CUT`. Luzy 0,10 i 0,20 mm działają. Błąd był już w wersji 1.7; wykrywa go `tests/test_luz_gwintu.py`. W FreeCAD 26.3.0 z conda-forge, na którym liczono testy wersji 1.9, ten test przechodzi, więc błąd zależy od instalacji.
+`Part.makeHelix` w FreeCAD 26.3 daje dla niektórych długości narzędzie, które wygląda poprawnie, ale przy wycinaniu nic nie zabiera. Skutek: gładki otwór zamiast gwintu (np. G 1/2 o głębokości 18 mm) i gładkie długie śruby ścisków. Tu był też stary błąd luzu 0,30 mm. Od 2.0 zwoje liczy `helisa()` na `Part.makeLongHelix` z kątem 0, a program po cięciu sprawdza ubytek objętości i zgłasza błąd, gdy zwojów brak. Pilnuje tego `tests/test_luz_gwintu.py`.
+
+Zwykłe `BoundBox` zawyża bryły z gwintem o prawie 1 mm. Do układania na stole służy `obwiednia()`.
 
 ## Wersja 1.7 (30.12.2026)
 

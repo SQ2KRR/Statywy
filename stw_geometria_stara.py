@@ -3,32 +3,33 @@
 import math
 import FreeCAD as App
 import Part
+from stw_jezyk import T
 V = App.Vector
 PARAMETRY = [
- ('Srednica',50.,'Średnica podstawy'),('Plyta',4.5,'Grubość podstawy'),
- ('Mufa',30.,'Średnica mufy'),('Gwint',15.,'Długość gwintu G 1/2'),
- ('Kompensacja',0.2,'Promieniowy luz gwintu'),('Dlugosc',40.,'Długość nogi ze stopką'),
- ('Szerokosc',18.,'Szerokość nogi'),('Grubosc',10.,'Grubość nogi'),
- ('Jezyk',12.,'Szerokość języka'),('Ucho',5.,'Grubość ucha'),('Luz',0.25,'Luz boczny'),
- ('Otwor',3.2,'Otwór osi'),('Stopka',6.,'Długość stopki'),('SciankaTPU',1.5,'Ścianka stopki'),
- ('Podzialka',2.5,'Podziałka moletu'),('Relief',0.6,'Wysokość moletu'),('Ramka',1.5,'Gładka ramka'),
- ('Kat',65.,'Kąt od pionu')]
+ ('Srednica',50.,T('Średnica podstawy')),('Plyta',4.5,T('Grubość podstawy')),
+ ('Mufa',30.,T('Średnica mufy')),('Gwint',15.,T('Długość gwintu G 1/2')),
+ ('Kompensacja',0.2,T('Promieniowy luz gwintu')),('Dlugosc',40.,T('Długość nogi ze stopką')),
+ ('Szerokosc',18.,T('Szerokość nogi')),('Grubosc',10.,T('Grubość nogi')),
+ ('Jezyk',12.,T('Szerokość języka')),('Ucho',5.,T('Grubość ucha')),('Luz',0.25,T('Luz boczny')),
+ ('Otwor',3.2,T('Otwór osi')),('Stopka',6.,T('Długość stopki')),('SciankaTPU',1.5,T('Ścianka stopki')),
+ ('Podzialka',2.5,T('Podziałka moletu')),('Relief',0.6,T('Wysokość moletu')),('Ramka',1.5,T('Gładka ramka')),
+ ('Kat',65.,T('Kąt od pionu'))]
 
 def sprawdz(p):
     if any(not math.isfinite(p[k]) or p[k]<=0 for k,_,_ in PARAMETRY):
-        raise ValueError('Wymiary muszą być dodatnie i skończone.')
+        raise ValueError(T('Wymiary muszą być dodatnie i skończone.'))
     if not 15 <= p['Kat'] <= 80 or p['Jezyk'] > p['Szerokosc'] or p['Grubosc'] < p['Otwor']+3:
-        raise ValueError('Nieprawidłowe proporcje zawiasu lub kąt.')
+        raise ValueError(T('Nieprawidłowe proporcje zawiasu lub kąt.'))
     if p['Mufa'] < 20.955+2*p['Kompensacja']+4 or p['Mufa'] > p['Srednica']:
-        raise ValueError('Mufa ma zbyt cienką ściankę lub wystaje poza podstawę.')
+        raise ValueError(T('Mufa ma zbyt cienką ściankę lub wystaje poza podstawę.'))
     if p['Dlugosc'] < p['Grubosc']*1.5+p['Stopka']+2*p['Ramka'] or p['Stopka'] <= p['SciankaTPU']+1:
-        raise ValueError('Za krótka noga lub stopka.')
+        raise ValueError(T('Za krótka noga lub stopka.'))
     if min(p['Szerokosc'],p['Grubosc']) <= 2*p['SciankaTPU']+2 or p['Szerokosc'] <= 2*p['Ramka']:
-        raise ValueError('Brak miejsca na stopkę lub molet.')
+        raise ValueError(T('Brak miejsca na stopkę lub molet.'))
     if p['Podzialka'] < 0.8 or p['Relief'] > p['Podzialka']/2:
-        raise ValueError('Nieprawidłowa podziałka lub wysokość moletu.')
+        raise ValueError(T('Nieprawidłowa podziałka lub wysokość moletu.'))
     if p['Jezyk']+2*p['Luz']+2*p['Ucho'] > p['Srednica']*0.65:
-        raise ValueError('Zawiasy są za szerokie względem podstawy.')
+        raise ValueError(T('Zawiasy są za szerokie względem podstawy.'))
 
 def walec(r,h,x=0,y=0,z=0,kierunek=V(0,0,1)):
     return Part.makeCylinder(r,h,V(x,y,z),kierunek)
@@ -39,7 +40,7 @@ def pudlo(x,y,z,a,b,c):
 def bryla(s,nazwa):
     s=s.removeSplitter()
     if s.isNull() or not s.isValid() or len(s.Solids)!=1:
-        raise ValueError('Niepoprawna bryła: '+nazwa)
+        raise ValueError(T('Niepoprawna bryła: ')+nazwa)
     return s
 
 def podstawa(p,gwint):
@@ -123,8 +124,8 @@ class Model:
                         s.rotate(V(),V(0,1,0),90-kat); s.translate(V(p['Srednica']/2-p['Grubosc']/2,0,-p['Grubosc']/2-1)); s.rotate(V(),V(0,0,1),az); czesci.append(s); kolory.append(c)
             obj.Shape=Part.makeCompound(czesci)
             if App.GuiUp: obj.ViewObject.DiffuseColor=[c for s,c in zip(czesci,kolory) for _ in s.Faces]
-            obj.Stan='Bryły poprawne; kolizje złożenia wymagają kontroli.'
+            obj.Stan=T('Bryły poprawne; kolizje złożenia wymagają kontroli.')
         except Exception as e:
-            obj.Stan=str(e); App.Console.PrintError('Statywy: '+str(e)+'\n'); raise
+            obj.Stan=str(e); App.Console.PrintError(T('Statywy: ')+str(e)+'\n'); raise
     def dumps(self): return None
     def loads(self,state): pass

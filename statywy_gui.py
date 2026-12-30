@@ -2,6 +2,7 @@
 """Polecenia i okno wymiarów statywu."""
 import FreeCAD as App
 import FreeCADGui as Gui
+from stw_jezyk import T, Lista
 
 try:
     from PySide import QtCore, QtWidgets, QtGui
@@ -24,7 +25,7 @@ PODSTAWOWE = {'Srednica', 'Dlugosc', 'Kat', 'Podzialka', 'Relief', 'DlugoscGora'
               'MaterialKonstrukcji', 'MaterialPokretel', 'MaterialPodeszew', 'Grupowanie', 'Stol', 'StolDl', 'OdstepDruku'}
 ZAKRESY_POL = {**ZAKRESY, 'SrubaGora': (3, 4), 'SrubaDol': (3, 4), 'KatStopki': (-45, 75), 'Relief': (.2, 4),
                'Mufa': (20, 200), 'StopkaSzer': (6, 200), 'MotylekSzer': (10, 100), 'MotylekSzerDol': (10, 100)}
-GWINT_PODPOWIEDZ = 'Wycina gwint G 1/2. Bez niego zostaje gładki otwór i podgląd liczy się szybciej.'
+GWINT_PODPOWIEDZ = T('Wycina gwint G 1/2. Bez niego zostaje gładki otwór i podgląd liczy się szybciej.')
 
 # Współdzielone wymiary są widoczne w każdej części, której dotyczą.
 POLA_CZESCI = {
@@ -55,11 +56,11 @@ class OknoStatywu(QtWidgets.QDialog):
 
     def __init__(self, wymiary, opcje, gwint, tytul):
         super().__init__(Gui.getMainWindow())
-        self.setWindowTitle(f'Statywy {WERSJA} – {tytul}')
+        self.setWindowTitle(T("Statywy {0} – {1}").format(WERSJA, tytul))
         self.pola, self.wybory, self.wiersze = {}, {}, {}
-        self.wszystkie = QtWidgets.QCheckBox('Pokaż wszystkie wymiary')
-        self.wszystkie.setToolTip('Odsłania wymiary zawiasów, śrub, stopek i pasowań.')
-        self.gwint = QtWidgets.QCheckBox('Gwint G 1/2')
+        self.wszystkie = QtWidgets.QCheckBox(T('Pokaż wszystkie wymiary'))
+        self.wszystkie.setToolTip(T('Odsłania wymiary zawiasów, śrub, stopek i pasowań.'))
+        self.gwint = QtWidgets.QCheckBox(T('Gwint G 1/2'))
         self.gwint.setToolTip(GWINT_PODPOWIEDZ)
         self.gwint.setChecked(gwint)
         self.wynik = QtWidgets.QPlainTextEdit()
@@ -107,19 +108,19 @@ class OknoStatywu(QtWidgets.QDialog):
             przewijanie.setWidget(panel)
             zakladki.addTab(przewijanie,nazwa)
             return formularz
-        formularz = strona('Konstrukcja')
+        formularz = strona(T('Konstrukcja'))
         # Wersja uproszczona: jeden wybór ustawia wszystkie wymiary, dalej można je poprawiać ręcznie.
-        self.wariant = QtWidgets.QComboBox()
-        self.wariant.addItem('Własne wymiary')
+        self.wariant = Lista()
+        self.wariant.addItem(T('Własne wymiary'))
         self.wariant.addItems(list(WARIANTY))
-        podpowiedz = 'Gotowy zestaw wymiarów. Wpisuje wartości w pola poniżej; każdą możesz potem zmienić.\n'+'\n'.join(f'{k}: {v}' for k, v in OPIS_WARIANTOW.items())
-        etykieta = QtWidgets.QLabel('Wariant statywu')
+        podpowiedz = T('Gotowy zestaw wymiarów. Wpisuje wartości w pola poniżej; każdą możesz potem zmienić.\n')+'\n'.join(f'{T(k)}: {v}' for k, v in OPIS_WARIANTOW.items())
+        etykieta = QtWidgets.QLabel(T('Wariant statywu'))
         etykieta.setToolTip(podpowiedz); self.wariant.setToolTip(podpowiedz)
         formularz.addRow(etykieta, self.wariant)
         self.wariant.currentTextChanged.connect(self.ustaw_wariant)
-        nogi = strona('Nogi')
-        druk = strona('Druk i materiały')
-        czesci = strona('Ustawienia części')
+        nogi = strona(T('Nogi'))
+        druk = strona(T('Druk i materiały'))
+        czesci = strona(T('Ustawienia części'))
         for k in OPCJE:
             if k in ('ProfilNogi','BudowaNogi','PrzebiegNogi','Wzor'):
                 cel = nogi
@@ -135,29 +136,29 @@ class OknoStatywu(QtWidgets.QDialog):
             self.dodaj_pole(cel,k,wymiary.get(k,v),opis,podpowiedz)
         formularz.addRow(self.gwint)
         przyciski = QtWidgets.QDialogButtonBox(QtWidgets.QDialogButtonBox.Ok | QtWidgets.QDialogButtonBox.Cancel)
-        przyciski.button(QtWidgets.QDialogButtonBox.Ok).setText('Zatwierdź')
-        przyciski.button(QtWidgets.QDialogButtonBox.Cancel).setText('Anuluj')
+        przyciski.button(QtWidgets.QDialogButtonBox.Ok).setText(T('Zatwierdź'))
+        przyciski.button(QtWidgets.QDialogButtonBox.Cancel).setText(T('Anuluj'))
         przyciski.accepted.connect(self.accept)
         przyciski.rejected.connect(self.reject)
         self.zakladki = zakladki
-        self.wybor_czesci = QtWidgets.QComboBox()
-        self.wybor_czesci.addItem('Cały statyw', '')
+        self.wybor_czesci = Lista()
+        self.wybor_czesci.addItem(T('Cały statyw'), '')
         for k,(nazwa,_) in CZESCI.items():
             self.wybor_czesci.addItem(nazwa,k)
-        self.wybor_czesci.setToolTip('Pokazuje cały statyw albo jedną część i tylko te wymiary, które jej dotyczą.')
+        self.wybor_czesci.setToolTip(T('Pokazuje cały statyw albo jedną część i tylko te wymiary, które jej dotyczą.'))
         self.wybor_czesci.currentIndexChanged.connect(self.zmien_czesc)
-        self.cofnij = QtWidgets.QPushButton('Cofnij')
-        self.ponow = QtWidgets.QPushButton('Ponów')
-        self.cofnij.setToolTip('Wraca do poprzednich nastaw w tym oknie. Dokument zmienia się dopiero po zatwierdzeniu.')
-        self.ponow.setToolTip('Przywraca cofnięte nastawy.')
+        self.cofnij = QtWidgets.QPushButton(T('Cofnij'))
+        self.ponow = QtWidgets.QPushButton(T('Ponów'))
+        self.cofnij.setToolTip(T('Wraca do poprzednich nastaw w tym oknie. Dokument zmienia się dopiero po zatwierdzeniu.'))
+        self.ponow.setToolTip(T('Przywraca cofnięte nastawy.'))
         self.cofnij.clicked.connect(lambda: self.krok(-1))
         self.ponow.clicked.connect(lambda: self.krok(1))
         self.cofnij.setEnabled(False);self.ponow.setEnabled(False)
         self.rysunek = Rysunek()
-        self.szczegolowy = QtWidgets.QCheckBox('Dokładny podgląd (gwint i molet)')
-        self.szczegolowy.setToolTip('Rysuje prawdziwy gwint i molet. Liczy się wyraźnie dłużej.')
+        self.szczegolowy = QtWidgets.QCheckBox(T('Dokładny podgląd (gwint i molet)'))
+        self.szczegolowy.setToolTip(T('Rysuje prawdziwy gwint i molet. Liczy się wyraźnie dłużej.'))
         self.szczegolowy.toggled.connect(self.odswiez)
-        self.status_podgladu = QtWidgets.QLabel('Podgląd uproszczony: gładki otwór i powierzchnia.')
+        self.status_podgladu = QtWidgets.QLabel(T('Podgląd uproszczony: gładki otwór i powierzchnia.'))
         self.status_podgladu.setWordWrap(True)
         self.czas = QtCore.QTimer(self)
         self.czas.setSingleShot(True)
@@ -169,8 +170,8 @@ class OknoStatywu(QtWidgets.QDialog):
         r = QtWidgets.QVBoxLayout(prawa)
         r.addWidget(self.wybor_czesci);r.addWidget(self.rysunek,1)
         przyc = QtWidgets.QHBoxLayout()
-        for tekst, az,el in [('Izometria',-40,28),('Przód',-90,0),('Góra',-90,89)]:
-            b=QtWidgets.QPushButton(tekst);b.setToolTip('Ustawia podgląd: '+tekst.lower()+'.');b.clicked.connect(lambda _,a=az,e=el:self.rysunek.widok(a,e));przyc.addWidget(b)
+        for tekst, az,el in [(T('Izometria'),-40,28),(T('Przód'),-90,0),(T('Góra'),-90,89)]:
+            b=QtWidgets.QPushButton(tekst);b.setToolTip(T('Ustawia podgląd: ')+tekst.lower()+'.');b.clicked.connect(lambda _,a=az,e=el:self.rysunek.widok(a,e));przyc.addWidget(b)
         r.addLayout(przyc);r.addWidget(self.szczegolowy);r.addWidget(self.status_podgladu)
         dzielnik=QtWidgets.QSplitter();dzielnik.addWidget(lewa);dzielnik.addWidget(prawa);dzielnik.setSizes([590,450])
         uklad = QtWidgets.QVBoxLayout(self)
@@ -214,7 +215,7 @@ class OknoStatywu(QtWidgets.QDialog):
         self.dodaj_wiersz(formularz, klucz, opis, pole, podpowiedz)
 
     def dodaj_wybor(self, formularz, klucz, wartosc):
-        pole = QtWidgets.QComboBox()
+        pole = Lista()
         pole.addItems(OPCJE[klucz])
         pole.setSizeAdjustPolicy(QtWidgets.QComboBox.AdjustToMinimumContentsLengthWithIcon)
         pole.setMinimumContentsLength(12)
@@ -265,7 +266,7 @@ class OknoStatywu(QtWidgets.QDialog):
 
     def odswiez(self,*_):
         if hasattr(self,'czas'):
-            self.status_podgladu.setText('Oczekiwanie na przeliczenie geometrii…')
+            self.status_podgladu.setText(T('Oczekiwanie na przeliczenie geometrii…'))
             self.czas.start(450)
 
     def rysuj(self):
@@ -291,16 +292,16 @@ class OknoStatywu(QtWidgets.QDialog):
             else:
                 bryly=zlozenie(p,generuj(p,podglad,gwint),o['Widok'],o)
             self.rysunek.ustaw(bryly)
-            self.status_podgladu.setText('Rzeczywista geometria CAD. Przeciągnij, aby obrócić.' if szczeg else 'Szybki podgląd CAD: bez gwintu i moletu. Przeciągnij, aby obrócić.')
+            self.status_podgladu.setText(T('Rzeczywista geometria CAD. Przeciągnij, aby obrócić.') if szczeg else T('Szybki podgląd CAD: bez gwintu i moletu. Przeciągnij, aby obrócić.'))
             # Drugi krok tylko wtedy, gdy wybrana część ma coś do dodania: molet nogi albo gwint podstawy.
             dodaje = (k=='Nogi' and o['Wzor'] in MOLETY) or (k=='Podstawa' and self.gwint.isChecked())
             if k and not szczeg and dodaje:
-                self.status_podgladu.setText('Szybki podgląd; dokładam molet i gwint tej części…')
+                self.status_podgladu.setText(T('Szybki podgląd; dokładam molet i gwint tej części…'))
                 numer=self.numer_rysunku
                 QtCore.QTimer.singleShot(60, lambda: self.dorysuj_szczegoly(numer))
         except Exception as blad:
-            self.rysunek.blad('Nie udało się przeliczyć: '+str(blad))
-            self.status_podgladu.setText('Podgląd nieaktualny; popraw nastawy.')
+            self.rysunek.blad(T('Nie udało się przeliczyć: ')+str(blad))
+            self.status_podgladu.setText(T('Podgląd nieaktualny; popraw nastawy.'))
 
     def dorysuj_szczegoly(self, numer):
         """Drugi krok podglądu części; pomijany, jeśli w międzyczasie zmieniły się nastawy albo wybór."""
@@ -314,9 +315,9 @@ class OknoStatywu(QtWidgets.QDialog):
             s=generuj_czesc(k,p,o,self.gwint.isChecked())
             if numer == self.numer_rysunku and s is not None:
                 self.rysunek.ustaw([(s,kolor_czesci(o,k))])
-                self.status_podgladu.setText('Rzeczywista geometria tej części: z moletem i gwintem. Przeciągnij, aby obrócić.')
+                self.status_podgladu.setText(T('Rzeczywista geometria tej części: z moletem i gwintem. Przeciągnij, aby obrócić.'))
         except Exception as blad:
-            self.status_podgladu.setText('Szybki podgląd; szczegółów nie udało się zbudować: '+str(blad))
+            self.status_podgladu.setText(T('Szybki podgląd; szczegółów nie udało się zbudować: ')+str(blad))
 
     def dane(self):
         """Poprawione wymiary, opcje i lista poprawek."""
@@ -334,13 +335,13 @@ class OknoStatywu(QtWidgets.QDialog):
         self.odswiez()
         try:
             q, opcje, uwagi = self.dane()
-            wiersze = opis_statywu(q, wylicz(q, opcje))+(['', 'Program dopasuje:']+uwagi if uwagi else [])
+            wiersze = opis_statywu(q, wylicz(q, opcje))+(['', T('Program dopasuje:')]+uwagi if uwagi else [])
             if opcje['Wzor'] != wzor_nogi(opcje):
-                wiersze.append('Molet jest dostępny dla prostego wycinka walca; nowe profile są gładkie.')
+                wiersze.append(T('Molet jest dostępny dla prostego wycinka walca; nowe profile są gładkie.'))
             if opcje['BudowaNogi'] != KONSTRUKCJE[0]:
-                wiersze.append('Wzmocnienie/odciążenie geometryczne, bez potwierdzonej nośności.')
+                wiersze.append(T('Wzmocnienie/odciążenie geometryczne, bez potwierdzonej nośności.'))
             if opcje.get('OrientacjaDruku') == 'Szukaj mniejszych nawisów':
-                wiersze.append('Uwaga: zmiana orientacji może zmienić wytrzymałość w kierunku warstw.')
+                wiersze.append(T('Uwaga: zmiana orientacji może zmienić wytrzymałość w kierunku warstw.'))
         except ValueError as blad:
             wiersze = [str(blad)]
         self.wynik.setPlainText('\n'.join(wiersze))
@@ -370,19 +371,19 @@ def wykonaj(doc, nazwa, dzialanie):
         obj = dzialanie()
         doc.recompute()
         if obj.Shape.isNull():
-            raise RuntimeError(obj.Stan or 'Nie utworzono geometrii.')
+            raise RuntimeError(obj.Stan or T('Nie utworzono geometrii.'))
         doc.commitTransaction()
     except Exception as blad:
         doc.abortTransaction()
-        App.Console.PrintError(f'Statywy: {blad}\n')
-        QtWidgets.QMessageBox.critical(Gui.getMainWindow(), 'Błąd generatora', str(blad))
+        App.Console.PrintError(T("Statywy: {0}\n").format(blad))
+        QtWidgets.QMessageBox.critical(Gui.getMainWindow(), T('Błąd generatora'), str(blad))
         return None
     return obj
 
 
 def nowy_statyw(doc, dane):
     obj = doc.addObject('Part::FeaturePython', 'MiniQFH')
-    obj.Label = 'Mini QFH – statyw antenowy'
+    obj.Label = T('Mini QFH – statyw antenowy')
     Model(obj)
     obj.ViewObject.Proxy = 0
     ustaw(obj, dane)
@@ -391,19 +392,19 @@ def nowy_statyw(doc, dane):
 
 class Polecenie:
     def GetResources(self):
-        return {'MenuText': 'Nowy statyw', 'ToolTip': 'Tworzy składany statyw do anteny z gwintem G 1/2'}
+        return {'MenuText': T('Nowy statyw'), 'ToolTip': T('Tworzy składany statyw do anteny z gwintem G 1/2')}
 
     def IsActive(self):
         return True
 
     def Activated(self):
-        dane = zapytaj({k: v for k, v, *_ in PARAMETRY}, DOMYSLNE, True, 'nowy statyw')
+        dane = zapytaj({k: v for k, v, *_ in PARAMETRY}, DOMYSLNE, True, T('nowy statyw'))
         if not dane:
             return
         doc = App.ActiveDocument
         if doc is None or grupy_dokumentu(doc):
             doc = App.newDocument('Statywy')
-        obj = wykonaj(doc, 'Utwórz statyw Mini QFH', lambda: nowy_statyw(doc, dane))
+        obj = wykonaj(doc, T('Utwórz statyw Mini QFH'), lambda: nowy_statyw(doc, dane))
         if not obj:
             return
         Gui.Selection.clearSelection()   # zaznaczenie zakrywa kolory części
@@ -414,7 +415,7 @@ class Polecenie:
 
 class PolecenieZmien:
     def GetResources(self):
-        return {'MenuText': 'Zmień wymiary', 'ToolTip': 'Otwiera okno wymiarów zaznaczonego statywu'}
+        return {'MenuText': T('Zmień wymiary'), 'ToolTip': T('Otwiera okno wymiarów zaznaczonego statywu')}
 
     def IsActive(self):
         return wybrany_statyw() is not None
@@ -422,9 +423,9 @@ class PolecenieZmien:
     def Activated(self):
         obj = wybrany_statyw()
         wymiary, opcje, _ = odczytaj(obj)
-        dane = zapytaj(wymiary, opcje, obj.GwintRzeczywisty, 'zmiana wymiarów')
+        dane = zapytaj(wymiary, opcje, obj.GwintRzeczywisty, T('zmiana wymiarów'))
         if dane:
-            wynik = wykonaj(obj.Document, 'Zmień wymiary statywu', lambda: (ustaw(obj, dane), obj)[1])
+            wynik = wykonaj(obj.Document, T('Zmień wymiary statywu'), lambda: (ustaw(obj, dane), obj)[1])
             if wynik is not None and dane[1]['Widok'] == 'Do druku':
                 przygotuj_stoly(obj)
 
@@ -433,32 +434,32 @@ class OknoEksportu(QtWidgets.QDialog):
     """Jawny wybór stołów i pojedynczych detali. Nie tworzy wspólnej bryły."""
     def __init__(self, plan, opis, zaznaczone=None):
         super().__init__(Gui.getMainWindow())
-        self.setWindowTitle(f'Statywy {WERSJA} – wybór plików do druku')
+        self.setWindowTitle(T("Statywy {0} – wybór plików do druku").format(WERSJA))
         self.plan = plan
         self.elementy = {}
         self.drzewo = QtWidgets.QTreeWidget()
-        self.drzewo.setHeaderLabels(['Stół / część','Materiał','Kolor'])
+        self.drzewo.setHeaderLabels([T('Stół / część'),T('Materiał'),T('Kolor')])
         self.drzewo.setAlternatingRowColors(True)
         self.drzewo.header().setSectionResizeMode(0,QtWidgets.QHeaderView.Stretch)
         self.drzewo.header().setSectionResizeMode(1,QtWidgets.QHeaderView.ResizeToContents)
         self.drzewo.header().setSectionResizeMode(2,QtWidgets.QHeaderView.ResizeToContents)
-        self.stl = QtWidgets.QCheckBox('Dodatkowo osobne STL')
+        self.stl = QtWidgets.QCheckBox(T('Dodatkowo osobne STL'))
         self.stl.setChecked(True)
-        self.stl.setToolTip('Zapisuje też każdą część jako osobny STL w podkatalogu STL.')
-        self.pojedyncze_3mf = QtWidgets.QCheckBox('Dodatkowo jeden 3MF na każdą część (podkatalog Osobne_3MF)')
-        self.pojedyncze_3mf.setToolTip('Przydatne, gdy każdą część chcesz ułożyć w slicerze samodzielnie.')
+        self.stl.setToolTip(T('Zapisuje też każdą część jako osobny STL w podkatalogu STL.'))
+        self.pojedyncze_3mf = QtWidgets.QCheckBox(T('Dodatkowo jeden 3MF na każdą część (podkatalog Osobne_3MF)'))
+        self.pojedyncze_3mf.setToolTip(T('Przydatne, gdy każdą część chcesz ułożyć w slicerze samodzielnie.'))
         self.podsumowanie = QtWidgets.QLabel()
         self.podsumowanie.setWordWrap(True)
-        instrukcja = QtWidgets.QLabel(opis+'\nZaznacz stoły lub konkretne części. Każdy zaznaczony stół zostanie osobnym plikiem 3MF.')
+        instrukcja = QtWidgets.QLabel(opis+T('\nZaznacz stoły lub konkretne części. Każdy zaznaczony stół zostanie osobnym plikiem 3MF.'))
         instrukcja.setWordWrap(True)
         uklad = QtWidgets.QVBoxLayout(self)
         uklad.addWidget(instrukcja)
         uklad.addWidget(self.drzewo)
         akcje = QtWidgets.QHBoxLayout()
-        wszystkie = QtWidgets.QPushButton('Zaznacz wszystko')
-        zadna = QtWidgets.QPushButton('Odznacz wszystko')
-        wszystkie.setToolTip('Zaznacza wszystkie stoły i części do eksportu.')
-        zadna.setToolTip('Czyści wybór.')
+        wszystkie = QtWidgets.QPushButton(T('Zaznacz wszystko'))
+        zadna = QtWidgets.QPushButton(T('Odznacz wszystko'))
+        wszystkie.setToolTip(T('Zaznacza wszystkie stoły i części do eksportu.'))
+        zadna.setToolTip(T('Czyści wybór.'))
         wszystkie.clicked.connect(lambda: self.zaznacz(True))
         zadna.clicked.connect(lambda: self.zaznacz(False))
         akcje.addWidget(wszystkie); akcje.addWidget(zadna)
@@ -468,12 +469,12 @@ class OknoEksportu(QtWidgets.QDialog):
         uklad.addWidget(self.podsumowanie)
         przyciski = QtWidgets.QDialogButtonBox(QtWidgets.QDialogButtonBox.Save | QtWidgets.QDialogButtonBox.Cancel)
         self.zapisz = przyciski.button(QtWidgets.QDialogButtonBox.Save)
-        self.zapisz.setText('Zapisz oddzielne pliki 3MF')
+        self.zapisz.setText(T('Zapisz oddzielne pliki 3MF'))
         przyciski.accepted.connect(self.accept)
         przyciski.rejected.connect(self.reject)
         uklad.addWidget(przyciski)
         for nazwa, grupa in plan:
-            g = QtWidgets.QTreeWidgetItem(self.drzewo,[f'{nazwa} – {len(grupa)} części'])
+            g = QtWidgets.QTreeWidgetItem(self.drzewo,[T("{0} – {1} części").format(nazwa, len(grupa))])
             g.setFlags(g.flags() | QtCore.Qt.ItemIsUserCheckable | QtCore.Qt.ItemIsAutoTristate)
             for c in grupa:
                 e = QtWidgets.QTreeWidgetItem(g,[c.nazwa,c.material,'#'+kod_koloru(c.kolor)])
@@ -506,16 +507,16 @@ class OknoEksportu(QtWidgets.QDialog):
         dopisek = f' + {n} STL' if self.stl.isChecked() else ''
         if self.pojedyncze_3mf.isChecked():
             dopisek += f' + {n} pojedynczych 3MF w podkatalogu'
-        self.podsumowanie.setText(f'Do zapisu – pliki grupowe 3MF: {len(plan)}, części: {n}{dopisek}.')
+        self.podsumowanie.setText(T("Do zapisu – pliki grupowe 3MF: {0}, części: {1}{2}.").format(len(plan), n, dopisek))
         self.zapisz.setEnabled(n>0)
 
 def wykonaj_eksport(plan, opis, zaznaczone=None, prefiks='Statyw'):
     if not plan:
-        raise ValueError('Brak części do druku.')
+        raise ValueError(T('Brak części do druku.'))
     okno = OknoEksportu(plan,opis,zaznaczone)
     if not (okno.exec() if hasattr(okno,'exec') else okno.exec_()):
         return
-    folder = QtWidgets.QFileDialog.getExistingDirectory(Gui.getMainWindow(),'Wybierz katalog dla plików 3MF')
+    folder = QtWidgets.QFileDialog.getExistingDirectory(Gui.getMainWindow(),T('Wybierz katalog dla plików 3MF'))
     if not folder:
         return
     wybrane = okno.wybrany_plan()
@@ -524,11 +525,11 @@ def wykonaj_eksport(plan, opis, zaznaczone=None, prefiks='Statyw'):
     from pathlib import Path
     glowne = [Path(f).name for f in pliki if Path(f).parent==cel and f.endswith('.3mf')]
     informacja = QtWidgets.QMessageBox(Gui.getMainWindow())
-    informacja.setWindowTitle('Zapisano oddzielne pliki 3MF')
-    informacja.setText(f'Zapisano {len(glowne)} oddzielnych plików grupowych 3MF w:\n{cel}')
+    informacja.setWindowTitle(T('Zapisano oddzielne pliki 3MF'))
+    informacja.setText(T("Zapisano {0} oddzielnych plików grupowych 3MF w:\n{1}").format(len(glowne), cel))
     informacja.setInformativeText('\n'.join(glowne))
     informacja.setDetailedText('\n'.join(pliki))
-    otworz = informacja.addButton('Otwórz katalog',QtWidgets.QMessageBox.ActionRole)
+    otworz = informacja.addButton(T('Otwórz katalog'),QtWidgets.QMessageBox.ActionRole)
     informacja.addButton(QtWidgets.QMessageBox.Ok)
     informacja.exec() if hasattr(informacja,'exec') else informacja.exec_()
     if informacja.clickedButton()==otworz:
@@ -548,15 +549,15 @@ def przygotuj_stoly(obj):
         if dokumenty:
             App.setActiveDocument(dokumenty[0].Name)
         Gui.Selection.clearSelection()
-        wykonaj_eksport(plan,'Grupowanie: '+o['Grupowanie']+'. Każdy stół ma osobny dokument FreeCAD.')
+        wykonaj_eksport(plan,T('Grupowanie: ')+T(o['Grupowanie'])+T('. Każdy stół ma osobny dokument FreeCAD.'))
     except Exception as blad:
-        App.Console.PrintError(f'Statywy: {blad}\n')
-        QtWidgets.QMessageBox.critical(Gui.getMainWindow(),'Błąd przygotowania druku',str(blad))
+        App.Console.PrintError(T("Statywy: {0}\n").format(blad))
+        QtWidgets.QMessageBox.critical(Gui.getMainWindow(),T('Błąd przygotowania druku'),str(blad))
 
 class PolecenieZapisz3MF:
     def GetResources(self):
-        return {'MenuText': 'Eksportuj oddzielne 3MF (wybierz części)',
-                'ToolTip': 'Każdy stół jako osobny 3MF. Zaznacz grupy lub pojedyncze części.'}
+        return {'MenuText': T('Eksportuj oddzielne 3MF (wybierz części)'),
+                'ToolTip': T('Każdy stół jako osobny 3MF. Zaznacz grupy lub pojedyncze części.')}
 
     def IsActive(self):
         return wybrany_statyw() is not None or bool(grupy_dokumentu(App.ActiveDocument))
@@ -567,7 +568,7 @@ class PolecenieZapisz3MF:
             if obj:
                 p,o,_ = odczytaj(obj)
                 plan = stoly(p,o,generuj(p,o,obj.GwintRzeczywisty))
-                wykonaj_eksport(plan,'Grupowanie: '+o['Grupowanie'])
+                wykonaj_eksport(plan,T('Grupowanie: ')+T(o['Grupowanie']))
             else:
                 plan = plan_z_dokumentu(App.ActiveDocument)
                 zaznaczenie = Gui.Selection.getSelection()
@@ -576,15 +577,15 @@ class PolecenieZapisz3MF:
                     for d in g.Group:
                         if d in zaznaczenie or g in zaznaczenie:
                             klucze.add((nazwa,getattr(d,'NazwaCzesciStatywy',d.Name)))
-                wykonaj_eksport(plan,'Eksport z aktywnego dokumentu produkcyjnego.',klucze or None)
+                wykonaj_eksport(plan,T('Eksport z aktywnego dokumentu produkcyjnego.'),klucze or None)
         except Exception as blad:
-            App.Console.PrintError(f'Statywy: {blad}\n')
-            QtWidgets.QMessageBox.critical(Gui.getMainWindow(),'Nie zapisano plików',str(blad))
+            App.Console.PrintError(T("Statywy: {0}\n").format(blad))
+            QtWidgets.QMessageBox.critical(Gui.getMainWindow(),T('Nie zapisano plików'),str(blad))
 
 class PolecenieProdukcja:
     def GetResources(self):
-        return {'MenuText': 'Przygotuj osobne stoły i 3MF',
-                'ToolTip': 'Otwiera osobny dokument dla każdego stołu i wybór części do eksportu.'}
+        return {'MenuText': T('Przygotuj osobne stoły i 3MF'),
+                'ToolTip': T('Otwiera osobny dokument dla każdego stołu i wybór części do eksportu.')}
 
     def IsActive(self):
         return wybrany_statyw() is not None

@@ -7,22 +7,23 @@ from stw_uchwyty import (PODPOWIEDZI_TEL, PARAMETRY_TELEFONU, OPCJE_TELEFONU, DO
                      generuj_uchwyt, plan_uchwytu, odczytaj_uchwyt, ustaw_uchwyt, opis, MOCOWANIA, sprawdz, polozenie_na_statywie)
 from stw_dokumenty_produkcji import utworz_dokumenty
 from statywy_wymiary import WERSJA
+from stw_jezyk import T, Lista
 
-ETYKIETY={'ZaciskTel':'Mechanizm zacisku','MocowanieTel':'Mocowanie uchwytu','LuzGwintuTel':'Luz gwintu',
-          'MaterialTel':'Materiał korpusu','MaterialGumyTel':'Materiał nakładek',
-          'MaterialSprezynyTel':'Materiał sprężyny drukowanej','GrupowanieTel':'Grupowanie druku'}
+ETYKIETY={'ZaciskTel':T('Mechanizm zacisku'),'MocowanieTel':T('Mocowanie uchwytu'),'LuzGwintuTel':T('Luz gwintu'),
+          'MaterialTel':T('Materiał korpusu'),'MaterialGumyTel':T('Materiał nakładek'),
+          'MaterialSprezynyTel':T('Materiał sprężyny drukowanej'),'GrupowanieTel':T('Grupowanie druku')}
 
 class OknoUchwytu(QtWidgets.QDialog):
     def __init__(self,p):
         super().__init__(Gui.getMainWindow())
-        self.setWindowTitle('Statywy '+WERSJA+' – uchwyt telefonu')
+        self.setWindowTitle('Statywy '+WERSJA+T(' – uchwyt telefonu'))
         self.pola={};self.wybory={};self.odtwarzanie=False
         p=sprawdz(p)
         l=QtWidgets.QFormLayout()
         l.setRowWrapPolicy(QtWidgets.QFormLayout.WrapLongRows)
         l.setFieldGrowthPolicy(QtWidgets.QFormLayout.AllNonFixedFieldsGrow)
         for k,opcje in OPCJE_TELEFONU.items():
-            w=QtWidgets.QComboBox();w.addItems(opcje);w.setCurrentText(p[k]);self.wybory[k]=w
+            w=Lista();w.addItems(opcje);w.setCurrentText(p[k]);self.wybory[k]=w
             w.setSizeAdjustPolicy(QtWidgets.QComboBox.AdjustToMinimumContentsLengthWithIcon);w.setMinimumContentsLength(12)
             et=QtWidgets.QLabel(ETYKIETY[k]);et.setWordWrap(True);l.addRow(et,w)
             for x in (w,et): x.setToolTip(PODPOWIEDZI_TEL[k])
@@ -32,20 +33,20 @@ class OknoUchwytu(QtWidgets.QDialog):
             et=QtWidgets.QLabel(tekst);et.setWordWrap(True);l.addRow(et,w)
             for x in (w,et): x.setToolTip(PODPOWIEDZI_TEL[k])
         self.historia=Historia(self.dane())
-        self.cofnij=QtWidgets.QPushButton('Cofnij');self.ponow=QtWidgets.QPushButton('Ponów')
-        self.cofnij.setToolTip('Wraca do poprzednich nastaw w tym oknie.');self.ponow.setToolTip('Przywraca cofnięte nastawy.')
+        self.cofnij=QtWidgets.QPushButton(T('Cofnij'));self.ponow=QtWidgets.QPushButton(T('Ponów'))
+        self.cofnij.setToolTip(T('Wraca do poprzednich nastaw w tym oknie.'));self.ponow.setToolTip(T('Przywraca cofnięte nastawy.'))
         self.cofnij.clicked.connect(lambda:self.krok(-1));self.ponow.clicked.connect(lambda:self.krok(1))
         self.rysunek=Rysunek();self.rysunek.widok(-65,55)
-        self.detale=QtWidgets.QComboBox()
-        self.detale.addItem('Złożenie z telefonem','CALOSC')
-        self.detale.addItem('Złożenie bez telefonu','CZESCI')
+        self.detale=Lista()
+        self.detale.addItem(T('Złożenie z telefonem'),'CALOSC')
+        self.detale.addItem(T('Złożenie bez telefonu'),'CZESCI')
         for k in ('Korpus','Suwak','Nakladka_lewa','Nakladka_prawa','Sprezyna_1','Sprezyna_3','Adapter'):
             self.detale.addItem(k.replace('_',' '),k)
-        self.detale.setToolTip('Pokazuje całość albo jedną część i tylko te wymiary, które jej dotyczą.')
+        self.detale.setToolTip(T('Pokazuje całość albo jedną część i tylko te wymiary, które jej dotyczą.'))
         self.detale.currentIndexChanged.connect(self.wybrano_detal)
         self.otwarcie=QtWidgets.QSlider(QtCore.Qt.Horizontal);self.otwarcie.setRange(0,round(p['SkokTel']*10));self.otwarcie.valueChanged.connect(self.odswiez)
-        self.otwarcie.setToolTip('Rozsuwa suwak w podglądzie. Nie zmienia części.')
-        self.tekst_otwarcia=QtWidgets.QLabel('Otwarcie podglądu: 0 mm')
+        self.otwarcie.setToolTip(T('Rozsuwa suwak w podglądzie. Nie zmienia części.'))
+        self.tekst_otwarcia=QtWidgets.QLabel(T('Otwarcie podglądu: 0 mm'))
         self.info=QtWidgets.QPlainTextEdit();self.info.setReadOnly(True)
         self.info.setMinimumHeight(72);self.info.setMaximumHeight(135)
         self.timer=QtCore.QTimer(self);self.timer.setSingleShot(True);self.timer.timeout.connect(self.rysuj)
@@ -56,10 +57,10 @@ class OknoUchwytu(QtWidgets.QDialog):
         scroll=QtWidgets.QScrollArea();scroll.setWidgetResizable(True);scroll.setWidget(panel)
         prawa=QtWidgets.QWidget();r=QtWidgets.QVBoxLayout(prawa)
         r.addWidget(self.detale);r.addWidget(self.rysunek,1);r.addWidget(self.tekst_otwarcia);r.addWidget(self.otwarcie)
-        r.addWidget(QtWidgets.QLabel('Obracaj myszą. Podgląd bez rzeczywistego gwintu.'))
+        r.addWidget(QtWidgets.QLabel(T('Obracaj myszą. Podgląd bez rzeczywistego gwintu.')))
         split=QtWidgets.QSplitter();split.addWidget(scroll);split.addWidget(prawa);split.setSizes([480,500])
         buttons=QtWidgets.QDialogButtonBox(QtWidgets.QDialogButtonBox.Ok|QtWidgets.QDialogButtonBox.Cancel)
-        buttons.button(QtWidgets.QDialogButtonBox.Ok).setText('Zatwierdź');buttons.button(QtWidgets.QDialogButtonBox.Cancel).setText('Anuluj')
+        buttons.button(QtWidgets.QDialogButtonBox.Ok).setText(T('Zatwierdź'));buttons.button(QtWidgets.QDialogButtonBox.Cancel).setText(T('Anuluj'))
         buttons.accepted.connect(self.accept);buttons.rejected.connect(self.reject)
         b=QtWidgets.QHBoxLayout();b.addWidget(self.cofnij);b.addWidget(self.ponow);b.addStretch();b.addWidget(buttons)
         layout=QtWidgets.QVBoxLayout(self);layout.addWidget(split,1);layout.addWidget(self.info);layout.addLayout(b)
@@ -112,7 +113,7 @@ class OknoUchwytu(QtWidgets.QDialog):
         self.odswiez()
 
     def odswiez(self,*_):
-        self.tekst_otwarcia.setText(f'Otwarcie podglądu: {self.otwarcie.value()/10:g} mm')
+        self.tekst_otwarcia.setText(T("Otwarcie podglądu: {0:g} mm").format(self.otwarcie.value()/10))
         self.timer.start(350)
 
     def rysuj(self):
@@ -131,9 +132,9 @@ class OknoUchwytu(QtWidgets.QDialog):
                 if sk and c.nazwa.startswith('Sprezyna_'): continue
                 br.append((s,c.kolor))
             if k=='CALOSC': br += [(t,(.16,.19,.23))]+(m if not sk else [])
-            self.rysunek.ustaw(br);self.info.setPlainText(opis(p,dl)+' Sprężyny i nośność wymagają prób.'+(' Podgląd otwarcia: okucia i sprężyny ukryte.' if sk else ''))
+            self.rysunek.ustaw(br);self.info.setPlainText(opis(p,dl)+T(' Sprężyny i nośność wymagają prób.')+(T(' Podgląd otwarcia: okucia i sprężyny ukryte.') if sk else ''))
         except Exception as e:
-            self.rysunek.blad(str(e));self.info.setPlainText('Błąd geometrii: '+str(e))
+            self.rysunek.blad(str(e));self.info.setPlainText(T('Błąd geometrii: ')+str(e))
 
 def wybrany_uchwyt():
     doc=App.ActiveDocument
@@ -158,7 +159,7 @@ def nowy_uchwyt(doc,p):
 
 class PolecenieUchwyt:
     def GetResources(self):
-        return {'MenuText':'Nowy uchwyt telefonu','ToolTip':'Generator czterech mechanizmów zacisku i trzech mocowań.'}
+        return {'MenuText':T('Nowy uchwyt telefonu'),'ToolTip':T('Generator czterech mechanizmów zacisku i trzech mocowań.')}
     def IsActive(self):return True
     def Activated(self):
         from statywy_gui import wykonaj, wybrany_statyw
@@ -169,8 +170,8 @@ class PolecenieUchwyt:
         # użytkownik może świadomie uzyskać wspólny widok złożeniowy.
         razem=False
         if statyw is not None and p['MocowanieTel']==MOCOWANIA[0] and str(statyw.Widok)!='Do druku':
-            razem=QtWidgets.QMessageBox.question(Gui.getMainWindow(),'Mocowanie',
-                 'Dodać uchwyt na wybranym statywie? Połączenie wymaga metalowego nypla G 1/2.',
+            razem=QtWidgets.QMessageBox.question(Gui.getMainWindow(),T('Mocowanie'),
+                 T('Dodać uchwyt na wybranym statywie? Połączenie wymaga metalowego nypla G 1/2.'),
                  QtWidgets.QMessageBox.Yes|QtWidgets.QMessageBox.No)==QtWidgets.QMessageBox.Yes
         doc=statyw.Document if razem else App.newDocument('UchwytTelefonu')
         def utworz():
@@ -179,11 +180,11 @@ class PolecenieUchwyt:
                 obj.Placement=polozenie_na_statywie(statyw,p)
                 obj.StatywReferencyjny=statyw
             return obj
-        if wykonaj(doc,'Utwórz uchwyt telefonu',utworz):
+        if wykonaj(doc,T('Utwórz uchwyt telefonu'),utworz):
             Gui.activeDocument().activeView().viewAxonometric();Gui.activeDocument().activeView().fitAll()
 
 class PolecenieZmienUchwyt:
-    def GetResources(self):return {'MenuText':'Zmień uchwyt telefonu','ToolTip':'Edytuj parametry z podglądem i historią.'}
+    def GetResources(self):return {'MenuText':T('Zmień uchwyt telefonu'),'ToolTip':T('Edytuj parametry z podglądem i historią.')}
     def IsActive(self):return wybrany_uchwyt() is not None
     def Activated(self):
         from statywy_gui import wykonaj
@@ -199,18 +200,18 @@ class PolecenieZmienUchwyt:
                     else:
                         obj.StatywReferencyjny=None
                 return obj
-            wykonaj(obj.Document,'Zmień uchwyt telefonu',zmien)
+            wykonaj(obj.Document,T('Zmień uchwyt telefonu'),zmien)
 
 class PolecenieDrukUchwytu:
-    def GetResources(self):return {'MenuText':'Uchwyt telefonu – osobne stoły i 3MF','ToolTip':'Eksportuj niezależne części uchwytu, bez telefonu i okuć.'}
+    def GetResources(self):return {'MenuText':T('Uchwyt telefonu – osobne stoły i 3MF'),'ToolTip':T('Eksportuj niezależne części uchwytu, bez telefonu i okuć.')}
     def IsActive(self):return wybrany_uchwyt() is not None
     def Activated(self):
         from statywy_gui import wykonaj_eksport
         try:
             p=odczytaj_uchwyt(wybrany_uchwyt());plan=plan_uchwytu(p)
-            docs=utworz_dokumenty(plan,prefiks='Uchwyt')
+            docs=utworz_dokumenty(plan,prefiks=T('Uchwyt'))
             for doc in docs:
                 App.setActiveDocument(doc.Name);Gui.activeDocument().activeView().viewTop();Gui.activeDocument().activeView().fitAll()
-            wykonaj_eksport(plan,'Uchwyt telefonu: niezależne części i grupy materiałów.',prefiks='Uchwyt')
+            wykonaj_eksport(plan,T('Uchwyt telefonu: niezależne części i grupy materiałów.'),prefiks=T('Uchwyt'))
         except Exception as e:
             QtWidgets.QMessageBox.critical(Gui.getMainWindow(),'Uchwyt telefonu',str(e))

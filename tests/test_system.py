@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 import FreeCAD as App
 import stw_system as s
+from statywy import obwiednia
 from stw_produkcja import eksportuj_plan, siatka
 
 V = App.Vector
@@ -132,10 +133,10 @@ class DrukIDokument(unittest.TestCase):
                 plan = s.plan_systemu({'RodzajSys': rodzaj})
                 for _, grupa in plan:
                     for c in grupa:
-                        self.assertAlmostEqual(c.bryla.BoundBox.ZMin, 0, delta=.02, msg=c.nazwa)
+                        self.assertAlmostEqual(obwiednia(c.bryla).ZMin, 0, delta=.02, msg=c.nazwa)
                         self.assertTrue(siatka(c).isSolid(), c.nazwa)
                         # Każda część leży na stole sporą powierzchnią, nie krawędzią.
-                        b = c.bryla.BoundBox
+                        b = obwiednia(c.bryla)
                         dol = c.bryla.common(s.pudlo(b.XMin-1, b.YMin-1, -.1, b.XLength+2, b.YLength+2, .3))
                         self.assertGreater(dol.Volume, 20, c.nazwa)
         with tempfile.TemporaryDirectory() as d:
@@ -246,8 +247,8 @@ class Zacisk(unittest.TestCase):
                 plan = s.plan_systemu(self.dane(SrubaZacisku=sruba))
                 czesci = {c.nazwa: c.bryla for _, grupa in plan for c in grupa}
                 # Rama leży na boku (wysokość druku = szerokość ramy), śruba stoi na główce.
-                self.assertAlmostEqual(czesci['Zacisk'].BoundBox.ZLength, s.SZER_ZACISKU, delta=.01)
+                self.assertAlmostEqual(obwiednia(czesci['Zacisk']).ZLength, s.SZER_ZACISKU, delta=.01)
                 for nazwa, bryla in czesci.items():
-                    self.assertAlmostEqual(bryla.BoundBox.ZMin, 0, delta=.02, msg=nazwa)
+                    self.assertAlmostEqual(obwiednia(bryla).ZMin, 0, delta=.02, msg=nazwa)
                 if 'Sruba' in czesci:
                     self.assertAlmostEqual(czesci['Sruba'].BoundBox.XLength, 32, delta=.5)

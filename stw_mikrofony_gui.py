@@ -10,26 +10,27 @@ from stw_mikrofony import (STYLE_MIK, PARAMETRY_MIK, OPCJE_MIK, ETYKIETY_MIK, PO
                        opis_mikrofonu, sprawdz_mikrofon)
 from stw_dokumenty_produkcji import utworz_dokumenty
 from statywy_wymiary import WERSJA
+from stw_jezyk import T, Lista
 
 # Wersja uproszczona: te pola widać od razu, reszta po zaznaczeniu „Pokaż wszystkie wymiary”.
 PODSTAWOWE_MIK = {'StylMik', 'RodzajWkladkiMik', 'UstawienieMik', 'MocowanieMik', 'SrednicaMik', 'DlugoscMik', 'KoszMik'}
-WIDOKI = [('Cały mikrofon', 'CALOSC'), ('Przekrój', 'PRZEKROJ')]
+WIDOKI = [(T('Cały mikrofon'), 'CALOSC'), (T('Przekrój'), 'PRZEKROJ')]
 # Nazwy części w plikach nie mają ogonków; w oknie pokazujemy je po polsku.
-NAZWY_CZESCI = {'Uchwyt_wkladki': 'Uchwyt wkładki', 'Korpus_dolny': 'Korpus dolny', 'Korpus_gorny': 'Korpus górny',
-                'Lacznik': 'Łącznik', 'Glowica': 'Głowica', 'Siatka': 'Siatka przednia'}
+NAZWY_CZESCI = {'Uchwyt_wkladki': T('Uchwyt wkładki'), 'Korpus_dolny': T('Korpus dolny'), 'Korpus_gorny': T('Korpus górny'),
+                'Lacznik': T('Łącznik'), 'Glowica': T('Głowica'), 'Siatka': T('Siatka przednia')}
 
 
 class OknoMikrofonu(QtWidgets.QDialog):
     def __init__(self, p):
         super().__init__(Gui.getMainWindow())
-        self.setWindowTitle(f'Statywy {WERSJA} – obudowa mikrofonu')
+        self.setWindowTitle(T("Statywy {0} – obudowa mikrofonu").format(WERSJA))
         self.pola, self.wybory, self.odtwarzanie = {}, {}, False
         p, _ = sprawdz_mikrofon(p)
         formularz = QtWidgets.QFormLayout()
         formularz.setRowWrapPolicy(QtWidgets.QFormLayout.WrapLongRows)
         formularz.setFieldGrowthPolicy(QtWidgets.QFormLayout.AllNonFixedFieldsGrow)
         for k, opcje in OPCJE_MIK.items():
-            pole = QtWidgets.QComboBox()
+            pole = Lista()
             pole.addItems(opcje)
             pole.setCurrentText(p[k])
             pole.setSizeAdjustPolicy(QtWidgets.QComboBox.AdjustToMinimumContentsLengthWithIcon)
@@ -47,19 +48,19 @@ class OknoMikrofonu(QtWidgets.QDialog):
             self.pola[k] = pole
             self.dodaj(formularz, k, opis, pole)
         self.formularz = formularz
-        self.wszystkie = QtWidgets.QCheckBox('Pokaż wszystkie wymiary')
-        self.wszystkie.setToolTip('Odsłania ścianki, luzy, szczeliny kosza, materiały i pole druku.')
+        self.wszystkie = QtWidgets.QCheckBox(T('Pokaż wszystkie wymiary'))
+        self.wszystkie.setToolTip(T('Odsłania ścianki, luzy, szczeliny kosza, materiały i pole druku.'))
         self.wszystkie.toggled.connect(self.pokaz_wiersze)
         self.historia = Historia(self.dane())
-        self.cofnij, self.ponow = QtWidgets.QPushButton('Cofnij'), QtWidgets.QPushButton('Ponów')
-        self.cofnij.setToolTip('Wraca do poprzednich nastaw w tym oknie.')
-        self.ponow.setToolTip('Przywraca cofnięte nastawy.')
+        self.cofnij, self.ponow = QtWidgets.QPushButton(T('Cofnij')), QtWidgets.QPushButton(T('Ponów'))
+        self.cofnij.setToolTip(T('Wraca do poprzednich nastaw w tym oknie.'))
+        self.ponow.setToolTip(T('Przywraca cofnięte nastawy.'))
         self.cofnij.clicked.connect(lambda: self.krok(-1))
         self.ponow.clicked.connect(lambda: self.krok(1))
         self.rysunek = Rysunek()
         self.rysunek.widok(-60, 15)
-        self.widok = QtWidgets.QComboBox()
-        self.widok.setToolTip('Pokazuje całość, przekrój z wkładką albo jedną część.')
+        self.widok = Lista()
+        self.widok.setToolTip(T('Pokazuje całość, przekrój z wkładką albo jedną część.'))
         self.czesci_w_widoku = None
         self.ustaw_widoki(['Korpus', 'Kosz', 'Uchwyt_wkladki'])
         self.widok.currentIndexChanged.connect(self.odswiez)
@@ -87,14 +88,14 @@ class OknoMikrofonu(QtWidgets.QDialog):
         r = QtWidgets.QVBoxLayout(prawa)
         r.addWidget(self.widok)
         r.addWidget(self.rysunek, 1)
-        r.addWidget(QtWidgets.QLabel('Obracaj myszą. Podgląd bez rzeczywistego gwintu.'))
+        r.addWidget(QtWidgets.QLabel(T('Obracaj myszą. Podgląd bez rzeczywistego gwintu.')))
         dzielnik = QtWidgets.QSplitter()
         dzielnik.addWidget(lewa)
         dzielnik.addWidget(prawa)
         dzielnik.setSizes([470, 480])
         przyciski = QtWidgets.QDialogButtonBox(QtWidgets.QDialogButtonBox.Ok | QtWidgets.QDialogButtonBox.Cancel)
-        przyciski.button(QtWidgets.QDialogButtonBox.Ok).setText('Zatwierdź')
-        przyciski.button(QtWidgets.QDialogButtonBox.Cancel).setText('Anuluj')
+        przyciski.button(QtWidgets.QDialogButtonBox.Ok).setText(T('Zatwierdź'))
+        przyciski.button(QtWidgets.QDialogButtonBox.Cancel).setText(T('Anuluj'))
         przyciski.accepted.connect(self.accept)
         przyciski.rejected.connect(self.reject)
         dol = QtWidgets.QHBoxLayout()
@@ -195,7 +196,7 @@ class OknoMikrofonu(QtWidgets.QDialog):
             self.info.setPlainText('\n'.join(opis_mikrofonu(p)))
         except Exception as blad:
             self.rysunek.blad(str(blad))
-            self.info.setPlainText('Błąd geometrii: '+str(blad))
+            self.info.setPlainText(T('Błąd geometrii: ')+str(blad))
 
 
 def wybrany_mikrofon():
@@ -217,8 +218,8 @@ def zapytaj(p):
 
 
 def nowy_mikrofon(doc, p):
-    obj = doc.addObject('Part::FeaturePython', 'Mikrofon')
-    obj.Label = 'Obudowa mikrofonu'
+    obj = doc.addObject('Part::FeaturePython', T('Mikrofon'))
+    obj.Label = T('Obudowa mikrofonu')
     ModelMikrofonu(obj)
     obj.ViewObject.Proxy = 0
     ustaw_mikrofon(obj, p)
@@ -227,8 +228,8 @@ def nowy_mikrofon(doc, p):
 
 class PolecenieMikrofon:
     def GetResources(self):
-        return {'MenuText': 'Nowa obudowa mikrofonu',
-                'ToolTip': 'Obudowa na gotową wkładkę w stylu studyjnym albo jako butelka z okrągłą głowicą; mocowanie G 1/2, 1/4-20 albo płaskie dno.'}
+        return {'MenuText': T('Nowa obudowa mikrofonu'),
+                'ToolTip': T('Obudowa na gotową wkładkę w stylu studyjnym albo jako butelka z okrągłą głowicą; mocowanie G 1/2, 1/4-20 albo płaskie dno.')}
 
     def IsActive(self):
         return True
@@ -238,15 +239,15 @@ class PolecenieMikrofon:
         p = zapytaj(DOMYSLNE_MIK)
         if p is None:
             return
-        doc = App.newDocument('Mikrofon')
-        if wykonaj(doc, 'Utwórz obudowę mikrofonu', lambda: nowy_mikrofon(doc, p)):
+        doc = App.newDocument(T('Mikrofon'))
+        if wykonaj(doc, T('Utwórz obudowę mikrofonu'), lambda: nowy_mikrofon(doc, p)):
             Gui.activeDocument().activeView().viewAxonometric()
             Gui.activeDocument().activeView().fitAll()
 
 
 class PolecenieZmienMikrofon:
     def GetResources(self):
-        return {'MenuText': 'Zmień obudowę mikrofonu', 'ToolTip': 'Otwiera okno wymiarów zaznaczonego mikrofonu.'}
+        return {'MenuText': T('Zmień obudowę mikrofonu'), 'ToolTip': T('Otwiera okno wymiarów zaznaczonego mikrofonu.')}
 
     def IsActive(self):
         return wybrany_mikrofon() is not None
@@ -256,13 +257,13 @@ class PolecenieZmienMikrofon:
         obj = wybrany_mikrofon()
         p = zapytaj(odczytaj_mikrofon(obj))
         if p is not None:
-            wykonaj(obj.Document, 'Zmień obudowę mikrofonu', lambda: ustaw_mikrofon(obj, p) or obj)
+            wykonaj(obj.Document, T('Zmień obudowę mikrofonu'), lambda: ustaw_mikrofon(obj, p) or obj)
 
 
 class PolecenieDrukMikrofonu:
     def GetResources(self):
-        return {'MenuText': 'Mikrofon – osobne stoły i 3MF',
-                'ToolTip': 'Układa części mikrofonu do druku i eksportuje je bez wkładki.'}
+        return {'MenuText': T('Mikrofon – osobne stoły i 3MF'),
+                'ToolTip': T('Układa części mikrofonu do druku i eksportuje je bez wkładki.')}
 
     def IsActive(self):
         return wybrany_mikrofon() is not None
@@ -271,10 +272,10 @@ class PolecenieDrukMikrofonu:
         from statywy_gui import wykonaj_eksport
         try:
             plan = plan_mikrofonu(odczytaj_mikrofon(wybrany_mikrofon()))
-            for doc in utworz_dokumenty(plan, prefiks='Mikrofon'):
+            for doc in utworz_dokumenty(plan, prefiks=T('Mikrofon')):
                 App.setActiveDocument(doc.Name)
                 Gui.activeDocument().activeView().viewTop()
                 Gui.activeDocument().activeView().fitAll()
-            wykonaj_eksport(plan, 'Mikrofon: niezależne części i grupy materiałów.', prefiks='Mikrofon')
+            wykonaj_eksport(plan, T('Mikrofon: niezależne części i grupy materiałów.'), prefiks=T('Mikrofon'))
         except Exception as blad:
             QtWidgets.QMessageBox.warning(Gui.getMainWindow(), 'Statywy', str(blad))

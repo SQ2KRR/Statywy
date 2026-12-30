@@ -1,23 +1,27 @@
 # SPDX-License-Identifier: MIT
 import FreeCAD as App
 import FreeCADGui as Gui
+from stw_jezyk import T
 
 
 # FreeCAD wykonuje InitGui.py w swoim kontekście, bez gwarancji __file__.
 class StatywyWorkbench(Gui.Workbench):
     MenuText = 'Statywy'
-    ToolTip = 'Składane statywy, wysięgniki, uchwyty telefonu oraz obudowy i kosze mikrofonów'
 
     def __init__(self):
         from pathlib import Path
         import statywy_wymiary
+        from stw_jezyk import T
+        self.__class__.ToolTip = T('Składane statywy, wysięgniki, uchwyty telefonu oraz obudowy i kosze mikrofonów')
         self.__class__.Icon = str(Path(statywy_wymiary.__file__).with_name('ikony') / 'statywy.svg')
 
     def Initialize(self):
         import statywy_gui
+        from stw_jezyk import dodaj_menu_jezyka
         polecenia = statywy_gui.zarejestruj()
         self.appendToolbar('Statywy', polecenia)
         self.appendMenu('Statywy', polecenia)
+        dodaj_menu_jezyka(self, 'Statywy')
 
     def Activated(self):
         # Pierwsze wejście otwiera ustawienia; anulowanie niczego nie tworzy.
@@ -41,4 +45,4 @@ class StatywyWorkbench(Gui.Workbench):
 
 Gui.addWorkbench(StatywyWorkbench())
 from statywy_wymiary import WERSJA
-App.Console.PrintMessage(f'Statywy {WERSJA}: zarejestrowano środowisko.\n')
+App.Console.PrintMessage(T("Statywy {0}: zarejestrowano środowisko.\n").format(WERSJA))

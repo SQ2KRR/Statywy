@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 import FreeCAD as App
 import stw_mikrofony as m
+from statywy import obwiednia
 from stw_produkcja import eksportuj_plan, siatka
 
 
@@ -68,7 +69,7 @@ class Mikrofony(unittest.TestCase):
                 self.assertEqual(len(plan), 2)
                 for _, grupa in plan:
                     for c in grupa:
-                        self.assertAlmostEqual(c.bryla.BoundBox.ZMin, 0, delta=.02)
+                        self.assertAlmostEqual(obwiednia(c.bryla).ZMin, 0, delta=.02)
                         self.assertTrue(siatka(c).isSolid())
         with tempfile.TemporaryDirectory() as d:
             pliki = eksportuj_plan(plan, d, prefiks='Mikrofon')
@@ -137,7 +138,7 @@ class Butelka(unittest.TestCase):
         self.assertEqual({n: len(g) for n, g in plan}, {'PETG_01': 4, 'TPU_01': 1})
         for _, grupa in plan:
             for c in grupa:
-                b = c.bryla.BoundBox
+                b = obwiednia(c.bryla)   # zwykłe BoundBox zawyża bryły z gwintem
                 self.assertAlmostEqual(b.ZMin, 0, delta=.02)
                 self.assertTrue(siatka(c).isSolid())
                 if c.nazwa in ('Glowica', 'Siatka'):

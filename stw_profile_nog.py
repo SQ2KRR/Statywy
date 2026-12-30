@@ -3,6 +3,7 @@
 import math
 import FreeCAD as App
 import Part
+from stw_jezyk import T
 
 V = App.Vector
 
@@ -145,5 +146,5 @@ def kieszenie(trzon, w, p, o):
         return trzon,0,0.
     wynik = trzon.cut(Part.Compound(wyciecia)).removeSplitter()
     if not wynik.isValid() or len(wynik.Solids) != 1:
-        raise ValueError('Kieszenie naruszyły ciągłość nogi. Zwiększ ściankę lub zmień profil.')
+        raise ValueError(T('Kieszenie naruszyły ciągłość nogi. Zwiększ ściankę lub zmień profil.'))
     return wynik, len(wyciecia), trzon.Volume-wynik.Volume

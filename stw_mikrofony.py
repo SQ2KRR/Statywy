@@ -17,6 +17,7 @@ from stw_geometria_stara import bryla
 from stw_produkcja import Czesc, stoly_czesci
 from statywy import wytnij_gwint, obrocony, GWINT_DZ
 from statywy_wymiary import MATERIALY, OPCJE, SCIANKA_MUFY, LUZY_GWINTU, OPIS_LUZU_GWINTU, luz_gwintu
+from stw_jezyk import T
 
 V = App.Vector
 OS_X, OS_Y, OS_Z = V(1, 0, 0), V(0, 1, 0), V(0, 0, 1)
@@ -28,34 +29,34 @@ USTAWIENIA = ['Z boku – mikrofon stoi pionowo', 'Z góry – mikrofon celuje w
 MOCOWANIA_MIK = ['G 1/2 – łącznik metalowy', '1/4-20 – nakrętka metalowa', 'Bez – płaskie dno']
 # Klucz: (wartość, najmniej, najwięcej, opis, podpowiedź)
 PARAMETRY_MIK = {
-    'SrednicaMik': (46., 30., 90., 'Średnica obudowy', 'Zewnętrzna średnica korpusu i kosza.'),
-    'DlugoscMik': (110., 40., 220., 'Długość korpusu', 'Część pod koszem albo pod szyjką butelki. W środku mieści się przewód i mała płytka.'),
-    'KoszMik': (45., 25., 100., 'Wysokość kosza / średnica głowicy', 'Studyjny: wysokość ażurowego kosza. Butelka: średnica okrągłej głowicy. Program powiększy ją, jeśli wkładka się nie zmieści.'),
-    'SciankaMik': (2.4, 1.6, 4., 'Grubość ścianki', 'Ścianka korpusu. Kosz ma zawsze 1,6 mm.'),
-    'WkladkaMik': (9.7, 4., 40., 'Średnica własnej wkładki', 'Używana tylko przy wyborze „Własna średnica”. Zmierz wkładkę suwmiarką.'),
-    'GniazdoMik': (6., 3., 15., 'Głębokość gniazda wkładki', 'Jak długi odcinek wkładki obejmuje uchwyt.'),
-    'KabelMik': (6., 3., 12., 'Otwór na przewód', 'Średnica otworu z tyłu korpusu, tuż nad dnem.'),
-    'SzczelinaMik': (2.2, 1.2, 4., 'Szerokość szczelin kosza', 'Węższe szczeliny lepiej chronią wkładkę, szersze mniej tłumią dźwięk.'),
-    'GwintMik': (.2, 0., .6, 'Luz promieniowy gwintu', 'Działa przy wyborze „Własny” w polu „Luz gwintu”. Dotyczy gwintu G 1/2 w dnie.'),
-    'LuzMik': (.15, 0., .5, 'Luz pasowania', 'Luz na stronę między uchwytem a korpusem i koszem. Dla uchwytu z TPU ustaw 0.'),
-    'StolMik': (220., 100., 500., 'Szerokość stołu', 'Szerokość pola druku do rozmieszczenia części.'),
-    'StolDlMik': (220., 100., 500., 'Długość stołu', 'Długość pola druku do rozmieszczenia części.'),
+    'SrednicaMik': (46., 30., 90., T('Średnica obudowy'), T('Zewnętrzna średnica korpusu i kosza.')),
+    'DlugoscMik': (110., 40., 220., T('Długość korpusu'), T('Część pod koszem albo pod szyjką butelki. W środku mieści się przewód i mała płytka.')),
+    'KoszMik': (45., 25., 100., T('Wysokość kosza / średnica głowicy'), T('Studyjny: wysokość ażurowego kosza. Butelka: średnica okrągłej głowicy. Program powiększy ją, jeśli wkładka się nie zmieści.')),
+    'SciankaMik': (2.4, 1.6, 4., T('Grubość ścianki'), T('Ścianka korpusu. Kosz ma zawsze 1,6 mm.')),
+    'WkladkaMik': (9.7, 4., 40., T('Średnica własnej wkładki'), T('Używana tylko przy wyborze „Własna średnica”. Zmierz wkładkę suwmiarką.')),
+    'GniazdoMik': (6., 3., 15., T('Głębokość gniazda wkładki'), T('Jak długi odcinek wkładki obejmuje uchwyt.')),
+    'KabelMik': (6., 3., 12., T('Otwór na przewód'), T('Średnica otworu z tyłu korpusu, tuż nad dnem.')),
+    'SzczelinaMik': (2.2, 1.2, 4., T('Szerokość szczelin kosza'), T('Węższe szczeliny lepiej chronią wkładkę, szersze mniej tłumią dźwięk.')),
+    'GwintMik': (.2, 0., .6, T('Luz promieniowy gwintu'), T('Działa przy wyborze „Własny” w polu „Luz gwintu”. Dotyczy gwintu G 1/2 w dnie.')),
+    'LuzMik': (.15, 0., .5, T('Luz pasowania'), T('Luz na stronę między uchwytem a korpusem i koszem. Dla uchwytu z TPU ustaw 0.')),
+    'StolMik': (220., 100., 500., T('Szerokość stołu'), T('Szerokość pola druku do rozmieszczenia części.')),
+    'StolDlMik': (220., 100., 500., T('Długość stołu'), T('Długość pola druku do rozmieszczenia części.')),
 }
 OPCJE_MIK = {'StylMik': STYLE_MIK, 'RodzajWkladkiMik': list(WKLADKI), 'UstawienieMik': USTAWIENIA, 'MocowanieMik': MOCOWANIA_MIK, 'LuzGwintuMik': list(LUZY_GWINTU),
              'MaterialMik': MATERIALY, 'MaterialUchwytuMik': MATERIALY, 'GrupowanieMik': OPCJE['Grupowanie']}
-ETYKIETY_MIK = {'StylMik': 'Styl obudowy', 'RodzajWkladkiMik': 'Wkładka', 'UstawienieMik': 'Ustawienie wkładki', 'MocowanieMik': 'Mocowanie', 'LuzGwintuMik': 'Luz gwintu',
-                'MaterialMik': 'Materiał obudowy', 'MaterialUchwytuMik': 'Materiał uchwytu wkładki',
-                'GrupowanieMik': 'Grupowanie druku'}
+ETYKIETY_MIK = {'StylMik': T('Styl obudowy'), 'RodzajWkladkiMik': T('Wkładka'), 'UstawienieMik': T('Ustawienie wkładki'), 'MocowanieMik': T('Mocowanie'), 'LuzGwintuMik': T('Luz gwintu'),
+                'MaterialMik': T('Materiał obudowy'), 'MaterialUchwytuMik': T('Materiał uchwytu wkładki'),
+                'GrupowanieMik': T('Grupowanie druku')}
 PODPOWIEDZI_MIK = {
     **{k: v[4] for k, v in PARAMETRY_MIK.items()},
-    'StylMik': 'Studyjny: prosta rura z ażurowym koszem. Butelka: obły korpus z dwóch skorup, szyjka i okrągła głowica z siatkami po obu stronach.',
-    'RodzajWkladkiMik': 'Typowa średnica gotowej wkładki. Elektret 9,7 mm jest najtańszy i wystarcza do rozmów.',
-    'UstawienieMik': 'Z boku: mikrofon stoi pionowo na statywie i mówi się do jego boku. Z góry: mówi się w czubek kosza. W butelce wkładka zawsze patrzy w bok.',
-    'MocowanieMik': 'G 1/2 łączy się ze statywem metalowym nyplem, 1/4-20 pasuje do statywów foto, płaskie dno stoi samo.',
+    'StylMik': T('Studyjny: prosta rura z ażurowym koszem. Butelka: obły korpus z dwóch skorup, szyjka i okrągła głowica z siatkami po obu stronach.'),
+    'RodzajWkladkiMik': T('Typowa średnica gotowej wkładki. Elektret 9,7 mm jest najtańszy i wystarcza do rozmów.'),
+    'UstawienieMik': T('Z boku: mikrofon stoi pionowo na statywie i mówi się do jego boku. Z góry: mówi się w czubek kosza. W butelce wkładka zawsze patrzy w bok.'),
+    'MocowanieMik': T('G 1/2 łączy się ze statywem metalowym nyplem, 1/4-20 pasuje do statywów foto, płaskie dno stoi samo.'),
     'LuzGwintuMik': OPIS_LUZU_GWINTU,
-    'MaterialMik': 'Materiał korpusu i kosza.',
-    'MaterialUchwytuMik': 'Materiał uchwytu wkładki, a w butelce łącznika skorup. TPU tłumi stuki przenoszone przez biurko; sztywny materiał wymaga luzu pasowania.',
-    'GrupowanieMik': 'Jak rozdzielić części na stoły i pliki 3MF.',
+    'MaterialMik': T('Materiał korpusu i kosza.'),
+    'MaterialUchwytuMik': T('Materiał uchwytu wkładki, a w butelce łącznika skorup. TPU tłumi stuki przenoszone przez biurko; sztywny materiał wymaga luzu pasowania.'),
+    'GrupowanieMik': T('Jak rozdzielić części na stoły i pliki 3MF.'),
 }
 DOMYSLNE_MIK = {**{k: v[0] for k, v in PARAMETRY_MIK.items()}, **{k: v[0] for k, v in OPCJE_MIK.items()},
                 'MaterialUchwytuMik': 'TPU'}
@@ -81,14 +82,14 @@ def sprawdz_mikrofon(p):
     uwagi = []
     for k, (_, dol, gora, opis, _) in PARAMETRY_MIK.items():
         if not math.isfinite(p[k]):
-            raise ValueError(f'{opis}: wpisz liczbę.')
+            raise ValueError(T("{0}: wpisz liczbę.").format(opis))
         nowa = min(gora, max(dol, p[k]))
         if nowa != p[k]:
             uwagi.append(f'{opis}: {p[k]:g} → {nowa:g}')
             p[k] = nowa
     for k, v in OPCJE_MIK.items():
         if p[k] not in v:
-            raise ValueError('Nieznana opcja: '+k)
+            raise ValueError(T('Nieznana opcja: ')+k)
 
     def podnies(k, minimum, powod):
         minimum = math.ceil(minimum*10-1e-6)/10
@@ -98,15 +99,15 @@ def sprawdz_mikrofon(p):
 
     rc = srednica_wkladki(p)/2+p['LuzMik']
     # Wkładka z 4 mm ścianką gniazda musi przejść przez środek łącznika.
-    podnies('SrednicaMik', 2*(rc+4+PIERSCIEN+p['LuzMik']+p['SciankaMik']), 'miejsce na wkładkę')
+    podnies('SrednicaMik', 2*(rc+4+PIERSCIEN+p['LuzMik']+p['SciankaMik']), T('miejsce na wkładkę'))
     if p['MocowanieMik'] == MOCOWANIA_MIK[0]:
-        podnies('SrednicaMik', GWINT_DZ+.4+2*SCIANKA_MUFY+2, 'ścianka przy gwincie G 1/2')
+        podnies('SrednicaMik', GWINT_DZ+.4+2*SCIANKA_MUFY+2, T('ścianka przy gwincie G 1/2'))
     if p['StylMik'] == STYLE_MIK[1]:
         R = p['SrednicaMik']/2
-        podnies('KoszMik', 2*(rc+1.6+3+SCIANKA_GLOWICY), 'wkładka w głowicy')
-        podnies('DlugoscMik', 4+(R-promien_stopy(p))+(R-SZYJKA_DOL)+2*(WPUST+2*PROG+4)+grubosc_dna(p)*.5, 'miejsce na łącznik skorup')
+        podnies('KoszMik', 2*(rc+1.6+3+SCIANKA_GLOWICY), T('wkładka w głowicy'))
+        podnies('DlugoscMik', 4+(R-promien_stopy(p))+(R-SZYJKA_DOL)+2*(WPUST+2*PROG+4)+grubosc_dna(p)*.5, T('miejsce na łącznik skorup'))
     elif p['UstawienieMik'] == USTAWIENIA[0]:
-        podnies('KoszMik', 2*(rc+WPUST/2+DNO_KOSZA+2), 'wkładka w środku kosza')
+        podnies('KoszMik', 2*(rc+WPUST/2+DNO_KOSZA+2), T('wkładka w środku kosza'))
     return p, uwagi
 
 
@@ -181,7 +182,7 @@ def butelka_dol(p, dokladny):
     rk = p['KabelMik']/2
     # Przewód wychodzi z tyłu (głowica patrzy w stronę −Y).
     s = s.cut(walec(rk, R, 0, 1, max(dno, w['zc1'])+rk+2, OS_Y))
-    return bryla(s, 'dolna skorupa')
+    return bryla(s, T('dolna skorupa'))
 
 
 def butelka_gora(p):
@@ -192,13 +193,13 @@ def butelka_gora(p):
     s = obrotowa([(rl, szew), (R, szew), (R, zc2), (SZYJKA_DOL, L), (SZYJKA_GORA, w['zk']), (PRZEWOD, w['zk']),
                   (PRZEWOD, z_kanalu), (ri, zc2-.42*t), (ri, szew+WPUST+1+ri-rl), (rl, szew+WPUST+1)])
     czop = Part.makeBox(CZOP, CZOP, CZOP_WYS+1, V(-CZOP/2, -CZOP/2, w['zk']-1)).cut(walec(PRZEWOD, CZOP_WYS+3, z=w['zk']-2))
-    return bryla(s.fuse(czop), 'górna skorupa')
+    return bryla(s.fuse(czop), T('górna skorupa'))
 
 
 def lacznik(p):
     w, luz = wymiary_butelki(p), p['LuzMik']
     rz = w['rl']-luz
-    return bryla(walec(rz, 2*WPUST, z=w['szew']-WPUST).cut(walec(rz-PIERSCIEN, 2*WPUST+2, z=w['szew']-WPUST-1)), 'łącznik skorup')
+    return bryla(walec(rz, 2*WPUST, z=w['szew']-WPUST).cut(walec(rz-PIERSCIEN, 2*WPUST+2, z=w['szew']-WPUST-1)), T('łącznik skorup'))
 
 
 def otwory_siatki(r, z, wys):
@@ -236,14 +237,14 @@ def glowica(p):
     kolnierz = kolnierz.cut(Part.makeBox(2*bok, CZOP_WYS+.5, 2*bok, V(-bok, yk, gl/2-bok)))
     s = s.fuse([gniazdo, kolnierz]).cut(walec(PRZEWOD, 14, 0, yk+CZOP_WYS, gl/2, OS_Y))
     s = s.cut(walec(rw+.8, SIATKA+1, z=gl-SIATKA))   # wytoczenie na siatkę także w kołnierzu
-    return ustaw_glowice(bryla(s, 'głowica'), w)
+    return ustaw_glowice(bryla(s, T('głowica')), w)
 
 
 def siatka_przednia(p):
     w = wymiary_butelki(p)
     r = w['rh']-SCIANKA_GLOWICY+.8-p['LuzMik']
     s = walec(r, SIATKA, z=w['gl']-SIATKA).cut(otwory_siatki(r-1, w['gl']-SIATKA-1, SIATKA+2))
-    return ustaw_glowice(bryla(s, 'siatka przednia'), w)
+    return ustaw_glowice(bryla(s, T('siatka przednia')), w)
 
 
 def korpus(p, dokladny):
@@ -256,7 +257,7 @@ def korpus(p, dokladny):
     # Przewód wychodzi z tyłu, nad dnem, żeby nie kolidował z mocowaniem.
     rk = p['KabelMik']/2
     s = s.cut(walec(rk, R, 0, -R-1, dno+rk+2, OS_Y))
-    return bryla(s, 'korpus mikrofonu')
+    return bryla(s, T('korpus mikrofonu'))
 
 
 def kosz(p):
@@ -277,7 +278,7 @@ def kosz(p):
     m = max(6, int(2*math.pi*R*.55/5.5))
     otwory += [walec(1.5, 4, R*.55*math.cos(i*2*math.pi/m), R*.55*math.sin(i*2*math.pi/m), z1-3) for i in range(m)]
     otwory.append(walec(2., 4, z=z1-3))
-    return bryla(s.cut(Part.Compound(otwory)), 'kosz mikrofonu')
+    return bryla(s.cut(Part.Compound(otwory)), T('kosz mikrofonu'))
 
 
 def uchwyt_wkladki(p):
@@ -304,7 +305,7 @@ def uchwyt_wkladki(p):
             tarcza = tarcza.cut(Part.Compound([walec(ro, g+2, rs*math.cos(a), rs*math.sin(a), z1-g-1)
                                                for a in (math.pi/4, 3*math.pi/4, 5*math.pi/4, 7*math.pi/4)]))
         s = s.fuse(tarcza)
-    return bryla(s, 'uchwyt wkładki')
+    return bryla(s, T('uchwyt wkładki'))
 
 
 @lru_cache(maxsize=8)
@@ -355,19 +356,19 @@ def plan_mikrofonu(p, dokladny=True):
 def opis_mikrofonu(p):
     p, uwagi = sprawdz_mikrofon(p)
     d = srednica_wkladki(p)
-    mocowanie = {MOCOWANIA_MIK[0]: 'Do statywu: metalowy nypel dwustronny G 1/2.',
-                 MOCOWANIA_MIK[1]: 'Do statywu foto: nakrętka 1/4-20 wkładana od środka w dno.',
-                 MOCOWANIA_MIK[2]: 'Stoi na płaskim dnie.'}[p['MocowanieMik']]
+    mocowanie = {MOCOWANIA_MIK[0]: T('Do statywu: metalowy nypel dwustronny G 1/2.'),
+                 MOCOWANIA_MIK[1]: T('Do statywu foto: nakrętka 1/4-20 wkładana od środka w dno.'),
+                 MOCOWANIA_MIK[2]: T('Stoi na płaskim dnie.')}[p['MocowanieMik']]
     butelka = p['StylMik'] == STYLE_MIK[1]
     wysokosc = wymiary_butelki(p)['zg']+p['KoszMik']/2 if butelka else p['DlugoscMik']+p['KoszMik']
-    wiersze = [f"Mikrofon Ø{p['SrednicaMik']:g} × {wysokosc:.0f} mm na wkładkę Ø{d:g} mm.",
+    wiersze = [T("Mikrofon Ø{0:g} × {1:.0f} mm na wkładkę Ø{2:g} mm.").format(p['SrednicaMik'], wysokosc, d),
                mocowanie,
-               ('Skorupy korpusu łączy pierścień na wcisk, głowica wchodzi kołnierzem na kwadratowy czop szyjki, siatka przednia w wytoczenie głowicy. '
-                'Przewód biegnie przez szyjkę; wkładkę owiń paskiem taśmy piankowej, żeby siedziała ciasno.') if butelka else
-               'Części łączą się na wcisk: uchwyt wkładki na próg w korpusie, na niego kosz.',
-               'Plastik nie ekranuje: użyj przewodu ekranowanego, a przy przydźwięku wyklej korpus taśmą miedzianą połączoną z masą.',
-               'Do kosza włóż krążek gąbki lub cienkiej tkaniny jako osłonę przed podmuchem.']
-    return wiersze+(['Program dopasował: '+', '.join(uwagi)] if uwagi else [])
+               (T('Skorupy korpusu łączy pierścień na wcisk, głowica wchodzi kołnierzem na kwadratowy czop szyjki, siatka przednia w wytoczenie głowicy. '
+                'Przewód biegnie przez szyjkę; wkładkę owiń paskiem taśmy piankowej, żeby siedziała ciasno.')) if butelka else
+               T('Części łączą się na wcisk: uchwyt wkładki na próg w korpusie, na niego kosz.'),
+               T('Plastik nie ekranuje: użyj przewodu ekranowanego, a przy przydźwięku wyklej korpus taśmą miedzianą połączoną z masą.'),
+               T('Do kosza włóż krążek gąbki lub cienkiej tkaniny jako osłonę przed podmuchem.')]
+    return wiersze+([T('Program dopasował: ')+', '.join(uwagi)] if uwagi else [])
 
 
 def uzupelnij_wlasciwosci(obj, grupa, parametry, opcje, domyslne, etykiety, podpowiedzi, calkowite=()):
@@ -388,17 +389,17 @@ class ModelMikrofonu:
     def __init__(self, obj):
         obj.Proxy = self
         for k, (wartosc, _, _, opis, podpowiedz) in PARAMETRY_MIK.items():
-            obj.addProperty('App::PropertyLength', k, 'Mikrofon', f'{opis}. {podpowiedz}')
+            obj.addProperty('App::PropertyLength', k, T('Mikrofon'), f'{opis}. {podpowiedz}')
             setattr(obj, k, wartosc)
         for k, opcje in OPCJE_MIK.items():
-            obj.addProperty('App::PropertyEnumeration', k, 'Mikrofon', f'{ETYKIETY_MIK[k]}. {PODPOWIEDZI_MIK[k]}')
+            obj.addProperty('App::PropertyEnumeration', k, T('Mikrofon'), f'{ETYKIETY_MIK[k]}. {PODPOWIEDZI_MIK[k]}')
             setattr(obj, k, opcje)
             setattr(obj, k, DOMYSLNE_MIK[k])
-        obj.addProperty('App::PropertyString', 'Stan', 'Diagnostyka', 'Wymiary, mocowanie i uwagi montażowe')
+        obj.addProperty('App::PropertyString', 'Stan', 'Diagnostyka', T('Wymiary, mocowanie i uwagi montażowe'))
         obj.setEditorMode('Stan', 1)
 
     def onDocumentRestored(self, obj):
-        uzupelnij_wlasciwosci(obj, 'Mikrofon', PARAMETRY_MIK, OPCJE_MIK, DOMYSLNE_MIK, ETYKIETY_MIK, PODPOWIEDZI_MIK)
+        uzupelnij_wlasciwosci(obj, T('Mikrofon'), PARAMETRY_MIK, OPCJE_MIK, DOMYSLNE_MIK, ETYKIETY_MIK, PODPOWIEDZI_MIK)
 
     def execute(self, obj):
         p = odczytaj_mikrofon(obj)

@@ -2,6 +2,7 @@
 """Luz gwintu G 1/2: trzy stopnie i wartość własna, we wszystkich częściach z tym gwintem."""
 import unittest
 import FreeCAD as App
+import Part
 import stw_mikrofony as m
 import statywy
 import stw_system as s
@@ -57,6 +58,16 @@ class LuzGwintu(unittest.TestCase):
         # Luźniejszy gwint to więcej wybranego materiału.
         self.assertGreater(objetosci[0], objetosci[1])
         self.assertGreater(objetosci[1], objetosci[2])
+
+    def test_zwoje_sa_naprawde_wyciete(self):
+        """FreeCAD 26.3 potrafił po cichu pominąć bruzdę; poprawna bryła nie wystarcza za dowód."""
+        for dlugosc in (12., 15., 18., 24.):
+            with self.subTest(dlugosc=dlugosc):
+                walec = Part.makeCylinder(14, dlugosc)
+                gwintowany = statywy.wytnij_gwint(walec, .2, 0, dlugosc)
+                rdzen = Part.makeCylinder(GWINT_DZ/2+.2-.640327*statywy.GWINT_SKOK, dlugosc)
+                ubytek = walec.cut(rdzen).Volume-gwintowany.Volume
+                self.assertGreater(ubytek/dlugosc, 33)   # sama bruzda to ok. 36 mm³ na mm długości
 
     def test_mikrofon_podstawa_i_uchwyt(self):
         for wybor, wlasny in ((NORMALNY, .5), (CIASNY, .5), (LUZNY, .5), (LUZ_WLASNY, .45)):

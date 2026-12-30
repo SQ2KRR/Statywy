@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Obliczenia połączeń, niezależne od FreeCAD. Wymiary w mm."""
 import math
+from stw_jezyk import T
 
 # Średnica śruby: skok, klucz, wysokość nakrętki zwykłej (ISO 4032), wysokość samohamownej (DIN 985).
 NAKRETKI = {3: (.5, 5.5, 2.4, 4.), 4: (.7, 7., 3.2, 5.)}
@@ -22,7 +23,7 @@ def dobierz(m, dl, jezyk, ucho, luz, podkladka, samohamowna=False, leb=0., podkl
     Domyślne `leb` i `podkladki` odtwarzają obliczenia wersji 0.2 dla starych dokumentów.
     """
     if m not in NAKRETKI or not all(math.isfinite(x) and x >= 0 for x in (dl, jezyk, ucho, luz, podkladka)):
-        raise ValueError('Nieprawidłowe dane śruby.')
+        raise ValueError(T('Nieprawidłowe dane śruby.'))
     skok, klucz, zwykla, hamowna = NAKRETKI[m]
     nak = hamowna if samohamowna else zwykla
     minimum = najmniejsze_ucho(m)
@@ -31,7 +32,7 @@ def dobierz(m, dl, jezyk, ucho, luz, podkladka, samohamowna=False, leb=0., podkl
     u = min(ucho, (zapas+zaglebienie-jezyk-2*luz)/2)
     if u < minimum:
         potrzeba = jezyk+2*luz+2*minimum+nak+podkladki*podkladka+2*skok
-        raise ValueError(f'M{m} × {dl:g}: za krótka śruba; potrzeba co najmniej {potrzeba:.1f} mm.')
+        raise ValueError(T("M{0} × {1:g}: za krótka śruba; potrzeba co najmniej {2:.1f} mm.").format(m, dl, potrzeba))
     # Pod łbem musi zostać dno, inaczej śruba wyrwie ucho.
     zaglebienie = max(0., min(zaglebienie, u-DNO_GNIAZDA))
     pakiet = jezyk+2*luz+2*u
@@ -48,4 +49,4 @@ def najkrotsza(m, **dane):
         except ValueError:
             continue
         return float(dl)
-    raise ValueError(f'M{m}: połączenie za szerokie dla śrub do {DLUGOSCI[-1]} mm.')
+    raise ValueError(T("M{0}: połączenie za szerokie dla śrub do {1} mm.").format(m, DLUGOSCI[-1]))

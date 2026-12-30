@@ -1,5 +1,13 @@
 # Historia zmian
 
+## 2.0 — 30.12.2026
+
+- Cały program po angielsku i rosyjsku. Język zmienisz w menu „Język / Language”; domyślnie jest taki jak we FreeCAD.
+- Naprawione gwinty: przy niektórych długościach program po cichu oddawał gładki otwór G 1/2 albo gładką śrubę ścisku. Jeśli drukowałeś te części, wygeneruj je jeszcze raz i obejrzyj zwoje.
+- Luz gwintu „Luźny – 0,30 mm” nie kończy się już błędem.
+- Śruby ścisku: gwint zaczyna się stożkiem albo wprost z kołnierza, a siatka do druku jest zawsze zamknięta.
+- Po cięciu gwintu program sprawdza, czy zwoje naprawdę powstały.
+
 ## 1.9 — 30.12.2026
 
 - Cztery nowe bieżniki podeszwy: romby maksymalnego chwytu, przyssawki, agresywna głęboka jodełka i agresywne klocki. Razem jest ich dziewięć.

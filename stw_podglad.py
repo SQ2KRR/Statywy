@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Lekki podgląd rzeczywistych brył CAD, bez ingerencji w dokument FreeCAD."""
 import math
+from stw_jezyk import T
 try:
     import numpy as np
 except ImportError:
@@ -42,7 +43,7 @@ class Rysunek(QtWidgets.QWidget):
         self.trojkaty = []
         self.azymut, self.elewacja = -40., 28.
         self.punkt = None
-        self.tekst = 'Oczekiwanie na geometrię…'
+        self.tekst = T('Oczekiwanie na geometrię…')
         self.obraz = None
         self.klucz_obrazu = None
 
@@ -55,7 +56,7 @@ class Rysunek(QtWidgets.QWidget):
                 wynik.append((pts[a],pts[b],pts[c],kolor))
         self.trojkaty = wynik
         self.obraz = None
-        self.tekst = 'Brak geometrii' if not wynik else ''
+        self.tekst = T('Brak geometrii') if not wynik else ''
         self.update()
 
     def blad(self, tekst):

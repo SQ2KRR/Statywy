@@ -5,22 +5,23 @@ import FreeCAD as App
 import Part
 from stw_geometria_stara import walec,pudlo,bryla,podstawa as stara_podstawa
 from stw_zlacza import dobierz
+from stw_jezyk import T
 V=App.Vector
-PARAMETRY=[('Srednica',50.,'Średnica podstawy'),('Plyta',4.5,'Grubość płyty'),('Mufa',30.,'Średnica mufy'),('Gwint',15.,'Głębokość gwintu'),('Kompensacja',.2,'Luz promieniowy gwintu'),('Dlugosc',40.,'Długość sztywnej nogi'),('Szerokosc',18.,'Szerokość nogi'),('Grubosc',10.,'Grubość nogi'),('Jezyk',12.,'Język górny'),('Ucho',5.,'Maksymalna grubość ucha górnego'),('Luz',.25,'Luz boczny'),('Podzialka',2.5,'Podziałka moletu'),('Relief',.6,'Wysokość moletu'),('Ramka',1.5,'Ramka moletu'),('Kat',65.,'Kąt od pionu'),('StopkaSzer',22.,'Szerokość stopki'),('StopkaDl',16.,'Długość stopki'),('StopkaGr',4.,'Grubość uchwytu stopki'),('TPU',3.,'Grubość TPU'),('JezykDol',8.,'Język dolny'),('UchoDol',4.,'Maksymalna grubość ucha dolnego'),('SrubaGora',3.,'Średnica śruby górnej M3/M4'),('DlugoscGora',30.,'Długość śruby górnej'),('SrubaDol',3.,'Średnica śruby dolnej M3/M4'),('DlugoscDol',25.,'Długość śruby dolnej'),('Podkladka',.5,'Grubość jednej podkładki'),('KatStopki',0.,'Odchylenie stopki od poziomu'),('LuzNakretki',.15,'Luz gniazda nakrętki'),('MotylekSzer',20.,'Rozpiętość motylka')]
+PARAMETRY=[('Srednica',50.,T('Średnica podstawy')),('Plyta',4.5,T('Grubość płyty')),('Mufa',30.,T('Średnica mufy')),('Gwint',15.,T('Głębokość gwintu')),('Kompensacja',.2,T('Luz promieniowy gwintu')),('Dlugosc',40.,T('Długość sztywnej nogi')),('Szerokosc',18.,T('Szerokość nogi')),('Grubosc',10.,T('Grubość nogi')),('Jezyk',12.,T('Język górny')),('Ucho',5.,T('Maksymalna grubość ucha górnego')),('Luz',.25,T('Luz boczny')),('Podzialka',2.5,T('Podziałka moletu')),('Relief',.6,T('Wysokość moletu')),('Ramka',1.5,T('Ramka moletu')),('Kat',65.,T('Kąt od pionu')),('StopkaSzer',22.,T('Szerokość stopki')),('StopkaDl',16.,T('Długość stopki')),('StopkaGr',4.,T('Grubość uchwytu stopki')),('TPU',3.,T('Grubość TPU')),('JezykDol',8.,T('Język dolny')),('UchoDol',4.,T('Maksymalna grubość ucha dolnego')),('SrubaGora',3.,T('Średnica śruby górnej M3/M4')),('DlugoscGora',30.,T('Długość śruby górnej')),('SrubaDol',3.,T('Średnica śruby dolnej M3/M4')),('DlugoscDol',25.,T('Długość śruby dolnej')),('Podkladka',.5,T('Grubość jednej podkładki')),('KatStopki',0.,T('Odchylenie stopki od poziomu')),('LuzNakretki',.15,T('Luz gniazda nakrętki')),('MotylekSzer',20.,T('Rozpiętość motylka'))]
 OPCJE={'Wzor':['Rombowy','Skośny','Gładki'],'Widok':['Rozłożony','Złożony','Do druku'],'TypStopki':['Płaska','Półokrągła'],'LebGora':['Sześciokątny','Imbusowy','Kulisty'],'LebDol':['Sześciokątny','Imbusowy','Kulisty'],'NakretkaGora':['Motylek','Zwykła','Samohamowna'],'NakretkaDol':['Motylek','Zwykła','Samohamowna']}
 
 def sprawdz(p,o=None):
     o=o or {k:v[0] for k,v in OPCJE.items()}
     for k,_,_ in PARAMETRY:
-        if not math.isfinite(p[k]) or (p[k]<=0 and k not in ('KatStopki','Podkladka','Kompensacja')): raise ValueError('Nieprawidłowy parametr: '+k)
-    if not 15<=p['Kat']<=80 or abs(p['KatStopki'])>60: raise ValueError('Kąt poza zakresem.')
-    if p['Mufa']<25+2*p['Kompensacja'] or p['Mufa']>p['Srednica'] or p['Gwint']<p['Plyta']: raise ValueError('Nieprawidłowa mufa.')
-    if p['Dlugosc']<3*p['Grubosc'] or p['Jezyk']>p['Szerokosc'] or p['JezykDol']>p['Szerokosc'] or p['Grubosc']<max(p['SrubaGora'],p['SrubaDol'])+4: raise ValueError('Nieprawidłowe proporcje nogi.')
-    if p['Podzialka']<1 or p['Relief']>p['Podzialka']/2 or p['Ramka']*2>=p['Szerokosc']: raise ValueError('Nieprawidłowy molet.')
+        if not math.isfinite(p[k]) or (p[k]<=0 and k not in ('KatStopki','Podkladka','Kompensacja')): raise ValueError(T('Nieprawidłowy parametr: ')+k)
+    if not 15<=p['Kat']<=80 or abs(p['KatStopki'])>60: raise ValueError(T('Kąt poza zakresem.'))
+    if p['Mufa']<25+2*p['Kompensacja'] or p['Mufa']>p['Srednica'] or p['Gwint']<p['Plyta']: raise ValueError(T('Nieprawidłowa mufa.'))
+    if p['Dlugosc']<3*p['Grubosc'] or p['Jezyk']>p['Szerokosc'] or p['JezykDol']>p['Szerokosc'] or p['Grubosc']<max(p['SrubaGora'],p['SrubaDol'])+4: raise ValueError(T('Nieprawidłowe proporcje nogi.'))
+    if p['Podzialka']<1 or p['Relief']>p['Podzialka']/2 or p['Ramka']*2>=p['Szerokosc']: raise ValueError(T('Nieprawidłowy molet.'))
     g=dobierz(p['SrubaGora'],p['DlugoscGora']-(2 if o['NakretkaGora']=='Motylek' else 0),p['Jezyk'],p['Ucho'],p['Luz'],p['Podkladka'],o['NakretkaGora']=='Samohamowna')
     d=dobierz(p['SrubaDol'],p['DlugoscDol']-(2 if o['NakretkaDol']=='Motylek' else 0),p['JezykDol'],p['UchoDol'],p['Luz'],p['Podkladka'],o['NakretkaDol']=='Samohamowna')
-    if g['pakiet']>p['Srednica']*.65 or d['pakiet']>p['StopkaSzer']: raise ValueError('Zawias za szeroki względem podstawy lub stopki.')
-    if p['StopkaDl']<p['Grubosc']+2 or p['StopkaGr']<2 or p['TPU']<2: raise ValueError('Stopka za mała.')
+    if g['pakiet']>p['Srednica']*.65 or d['pakiet']>p['StopkaSzer']: raise ValueError(T('Zawias za szeroki względem podstawy lub stopki.'))
+    if p['StopkaDl']<p['Grubosc']+2 or p['StopkaGr']<2 or p['TPU']<2: raise ValueError(T('Stopka za mała.'))
     return g,d
 
 def zaokragl(s,r):
@@ -39,7 +40,7 @@ def noga(p,g,d,wzor):
     # Wypukłe romby o stałej podziałce, bez przecinania ramki.
     krok=p['Podzialka']; r=krok*.44; x0=a+p['Ramka']; x1=l-a-p['Ramka']; y1=w/2-p['Ramka']
     if wzor!='Gładki':
-        if (x1-x0)*2*y1/krok**2>1000: raise ValueError('Za dużo elementów moletu.')
+        if (x1-x0)*2*y1/krok**2>1000: raise ValueError(T('Za dużo elementów moletu.'))
         for i in range(math.ceil((x0+r)/krok),math.floor((x1-r)/krok)+1):
             for j2 in range(math.ceil((-y1+r)/krok),math.floor((y1-r)/krok)+1):
                 x=i*krok;y=j2*krok
@@ -69,7 +70,7 @@ def stopka(p,d,typ):
     # Bieżnik nacinany od dołu; nie przecina gniazd kołków.
     for i in range(-int(l/4),int(l/4)+1):
         q=q.cut(pudlo(i*2-.3,-w/2-1,sp-gum-.1,.6,w+2,.65))
-    return bryla(s,'uchwyt stopki'),bryla(q,'TPU')
+    return bryla(s,T('uchwyt stopki')),bryla(q,'TPU')
 
 def motylek(p,d):
     r=d['klucz']/math.sqrt(3)+1.5; h=d['nak']+2; w=max(p['MotylekSzer'],2*r+4)
@@ -115,8 +116,8 @@ class Model:
                             s=motylek(p,z); s.translate(V(-p['Srednica']/2-20-j*(p['MotylekSzer']+8),i*(p['MotylekSzer']+8),0)); cz.append(s); kol.append((.9,.35,.08))
             obj.Shape=Part.makeCompound(cz)
             if App.GuiUp: obj.ViewObject.DiffuseColor=[c for s,c in zip(cz,kol) for _ in s.Faces]
-            obj.Stan=f'Uszy: góra {g["ucho"]:.2f} mm, dół {d["ucho"]:.2f} mm. Wystawanie gwintu: {g["wystawanie"]:.2f}/{d["wystawanie"]:.2f} mm. Kolizje wymagają sprawdzenia.'
+            obj.Stan=T("Uszy: góra {0:.2f} mm, dół {1:.2f} mm. Wystawanie gwintu: {2:.2f}/{3:.2f} mm. Kolizje wymagają sprawdzenia.").format(g["ucho"], d["ucho"], g["wystawanie"], d["wystawanie"])
         except Exception as e:
-            obj.Stan=str(e); App.Console.PrintError('Statywy: '+str(e)+'\n'); raise
+            obj.Stan=str(e); App.Console.PrintError(T('Statywy: ')+str(e)+'\n'); raise
     def dumps(self): return None
     def loads(self,state): pass

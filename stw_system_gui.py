@@ -9,26 +9,27 @@ from stw_system import (RODZAJE, PARAMETRY_SYS, OPCJE_SYS, ETYKIETY_SYS, PODPOWI
                     sprawdz_system)
 from stw_dokumenty_produkcji import utworz_dokumenty
 from statywy_wymiary import WERSJA
+from stw_jezyk import T, Lista
 
 # Wersja uproszczona pokazuje wybór i wymiary danego elementu; luz, materiały i pole druku są pod „Pokaż wszystkie”.
 ZAAWANSOWANE = {'LuzGwintuSys', 'GwintSys', 'LuzSys', 'StolSys', 'StolDlSys', 'MaterialSys', 'MaterialPokretelSys'}
-NAZWY_CZESCI = {'Stopa': 'Stopa podstawy', 'Glowica': 'Głowica podstawy', 'Wysiegnik': 'Wysięgnik', 'Lapa': 'Łapa uchwytu',
-                'Plecy': 'Plecy uchwytu', 'Szczeka': 'Szczęka ruchoma', 'Korpus': 'Korpus uchwytu', 'Pokrywa': 'Pokrywa uchwytu', 'Kolo': 'Koło zębate', 'SzczekaZebata': 'Szczęka z listwą', 'Obrecz': 'Obręcz kosza', 'Tuleja': 'Tuleja kosza', 'Zacisk': 'Rama zacisku', 'Kostka': 'Kostka zacisku', 'Sruba': 'Śruba zacisku',
-                'Stopka': 'Stopka dociskowa', 'PokretloZacisku': 'Pokrętło zacisku',
-                'Pokretlo': 'Pokrętło M5'}
+NAZWY_CZESCI = {'Stopa': T('Stopa podstawy'), 'Glowica': T('Głowica podstawy'), 'Wysiegnik': 'Wysięgnik', 'Lapa': T('Łapa uchwytu'),
+                'Plecy': T('Plecy uchwytu'), 'Szczeka': T('Szczęka ruchoma'), 'Korpus': T('Korpus uchwytu'), 'Pokrywa': T('Pokrywa uchwytu'), 'Kolo': T('Koło zębate'), 'SzczekaZebata': T('Szczęka z listwą'), 'Obrecz': T('Obręcz kosza'), 'Tuleja': T('Tuleja kosza'), 'Zacisk': T('Rama zacisku'), 'Kostka': T('Kostka zacisku'), 'Sruba': T('Śruba zacisku'),
+                'Stopka': T('Stopka dociskowa'), 'PokretloZacisku': T('Pokrętło zacisku'),
+                'Pokretlo': T('Pokrętło M5')}
 
 
 class OknoSystemu(QtWidgets.QDialog):
     def __init__(self, p):
         super().__init__(Gui.getMainWindow())
-        self.setWindowTitle(f'Statywy {WERSJA} – elementy systemowe')
+        self.setWindowTitle(T("Statywy {0} – elementy systemowe").format(WERSJA))
         self.pola, self.wybory, self.odtwarzanie = {}, {}, False
         p, _ = sprawdz_system(p)
         formularz = QtWidgets.QFormLayout()
         formularz.setRowWrapPolicy(QtWidgets.QFormLayout.WrapLongRows)
         formularz.setFieldGrowthPolicy(QtWidgets.QFormLayout.AllNonFixedFieldsGrow)
         for k, opcje in OPCJE_SYS.items():
-            pole = QtWidgets.QComboBox()
+            pole = Lista()
             pole.addItems(opcje)
             pole.setCurrentText(p[k])
             pole.setSizeAdjustPolicy(QtWidgets.QComboBox.AdjustToMinimumContentsLengthWithIcon)
@@ -47,19 +48,19 @@ class OknoSystemu(QtWidgets.QDialog):
             self.pola[k] = pole
             self.dodaj(formularz, k, opis, pole)
         self.formularz = formularz
-        self.wszystkie = QtWidgets.QCheckBox('Pokaż wszystkie wymiary')
-        self.wszystkie.setToolTip('Odsłania luz złączy, materiały i pole druku.')
+        self.wszystkie = QtWidgets.QCheckBox(T('Pokaż wszystkie wymiary'))
+        self.wszystkie.setToolTip(T('Odsłania luz złączy, materiały i pole druku.'))
         self.wszystkie.toggled.connect(self.pokaz_wiersze)
         self.historia = Historia(self.dane())
-        self.cofnij, self.ponow = QtWidgets.QPushButton('Cofnij'), QtWidgets.QPushButton('Ponów')
-        self.cofnij.setToolTip('Wraca do poprzednich nastaw w tym oknie.')
-        self.ponow.setToolTip('Przywraca cofnięte nastawy.')
+        self.cofnij, self.ponow = QtWidgets.QPushButton(T('Cofnij')), QtWidgets.QPushButton(T('Ponów'))
+        self.cofnij.setToolTip(T('Wraca do poprzednich nastaw w tym oknie.'))
+        self.ponow.setToolTip(T('Przywraca cofnięte nastawy.'))
         self.cofnij.clicked.connect(lambda: self.krok(-1))
         self.ponow.clicked.connect(lambda: self.krok(1))
         self.rysunek = Rysunek()
         self.rysunek.widok(-65, 18)
-        self.widok = QtWidgets.QComboBox()
-        self.widok.setToolTip('Pokazuje całość albo jedną część.')
+        self.widok = Lista()
+        self.widok.setToolTip(T('Pokazuje całość albo jedną część.'))
         self.czesci_w_widoku = None
         self.widok.currentIndexChanged.connect(self.odswiez)
         self.info = QtWidgets.QPlainTextEdit()
@@ -86,14 +87,14 @@ class OknoSystemu(QtWidgets.QDialog):
         r = QtWidgets.QVBoxLayout(prawa)
         r.addWidget(self.widok)
         r.addWidget(self.rysunek, 1)
-        r.addWidget(QtWidgets.QLabel('Obracaj myszą. Podgląd bez rzeczywistego gwintu; pokrętła i śruby pominięte.'))
+        r.addWidget(QtWidgets.QLabel(T('Obracaj myszą. Podgląd bez rzeczywistego gwintu; pokrętła i śruby pominięte.')))
         dzielnik = QtWidgets.QSplitter()
         dzielnik.addWidget(lewa)
         dzielnik.addWidget(prawa)
         dzielnik.setSizes([470, 480])
         przyciski = QtWidgets.QDialogButtonBox(QtWidgets.QDialogButtonBox.Ok | QtWidgets.QDialogButtonBox.Cancel)
-        przyciski.button(QtWidgets.QDialogButtonBox.Ok).setText('Zatwierdź')
-        przyciski.button(QtWidgets.QDialogButtonBox.Cancel).setText('Anuluj')
+        przyciski.button(QtWidgets.QDialogButtonBox.Ok).setText(T('Zatwierdź'))
+        przyciski.button(QtWidgets.QDialogButtonBox.Cancel).setText(T('Anuluj'))
         przyciski.accepted.connect(self.accept)
         przyciski.rejected.connect(self.reject)
         dol = QtWidgets.QHBoxLayout()
@@ -123,10 +124,10 @@ class OknoSystemu(QtWidgets.QDialog):
         wybrany = self.widok.currentData()
         self.widok.blockSignals(True)
         self.widok.clear()
-        self.widok.addItem('Całość', 'CALOSC')
+        self.widok.addItem(T('Całość'), 'CALOSC')
         for n in nazwy:
             rdzen, _, numer = n.partition('_')
-            self.widok.addItem((NAZWY_CZESCI.get(rdzen, rdzen)+' '+numer).strip(), n)
+            self.widok.addItem((T(NAZWY_CZESCI.get(rdzen, rdzen))+' '+numer).strip(), n)
         self.widok.setCurrentIndex(max(0, self.widok.findData(wybrany)))
         self.widok.blockSignals(False)
 
@@ -189,7 +190,7 @@ class OknoSystemu(QtWidgets.QDialog):
             self.info.setPlainText('\n'.join(opis_systemu(p)))
         except Exception as blad:
             self.rysunek.blad(str(blad))
-            self.info.setPlainText('Błąd geometrii: '+str(blad))
+            self.info.setPlainText(T('Błąd geometrii: ')+str(blad))
 
 
 def wybrany_system():
@@ -212,7 +213,7 @@ def zapytaj(p):
 
 def nowy_system(doc, p):
     obj = doc.addObject('Part::FeaturePython', 'ElementySystemowe')
-    obj.Label = p['RodzajSys']
+    obj.Label = T(p['RodzajSys'])
     ModelSystemu(obj)
     obj.ViewObject.Proxy = 0
     ustaw_system(obj, p)
@@ -221,8 +222,8 @@ def nowy_system(doc, p):
 
 class PolecenieSystem:
     def GetResources(self):
-        return {'MenuText': 'Nowe elementy systemowe',
-                'ToolTip': 'Zacisk stołowy, podstawa obrotowa, wysięgniki, uchwyt telefonu i kosz mikrofonu ze wspólnym złączem na śrubę M5.'}
+        return {'MenuText': T('Nowe elementy systemowe'),
+                'ToolTip': T('Zacisk stołowy, podstawa obrotowa, wysięgniki, uchwyt telefonu i kosz mikrofonu ze wspólnym złączem na śrubę M5.')}
 
     def IsActive(self):
         return True
@@ -233,14 +234,14 @@ class PolecenieSystem:
         if p is None:
             return
         doc = App.newDocument('ElementySystemowe')
-        if wykonaj(doc, 'Utwórz elementy systemowe', lambda: nowy_system(doc, p)):
+        if wykonaj(doc, T('Utwórz elementy systemowe'), lambda: nowy_system(doc, p)):
             Gui.activeDocument().activeView().viewAxonometric()
             Gui.activeDocument().activeView().fitAll()
 
 
 class PolecenieZmienSystem:
     def GetResources(self):
-        return {'MenuText': 'Zmień elementy systemowe', 'ToolTip': 'Otwiera okno wymiarów zaznaczonych elementów systemowych.'}
+        return {'MenuText': T('Zmień elementy systemowe'), 'ToolTip': T('Otwiera okno wymiarów zaznaczonych elementów systemowych.')}
 
     def IsActive(self):
         return wybrany_system() is not None
@@ -250,13 +251,13 @@ class PolecenieZmienSystem:
         obj = wybrany_system()
         p = zapytaj(odczytaj_system(obj))
         if p is not None:
-            wykonaj(obj.Document, 'Zmień elementy systemowe', lambda: ustaw_system(obj, p) or obj)
+            wykonaj(obj.Document, T('Zmień elementy systemowe'), lambda: ustaw_system(obj, p) or obj)
 
 
 class PolecenieDrukSystemu:
     def GetResources(self):
-        return {'MenuText': 'Elementy systemowe – osobne stoły i 3MF',
-                'ToolTip': 'Układa każdą część na płasko do druku bez podpór i eksportuje ją.'}
+        return {'MenuText': T('Elementy systemowe – osobne stoły i 3MF'),
+                'ToolTip': T('Układa każdą część na płasko do druku bez podpór i eksportuje ją.')}
 
     def IsActive(self):
         return wybrany_system() is not None
@@ -269,6 +270,6 @@ class PolecenieDrukSystemu:
                 App.setActiveDocument(doc.Name)
                 Gui.activeDocument().activeView().viewTop()
                 Gui.activeDocument().activeView().fitAll()
-            wykonaj_eksport(plan, 'Elementy systemowe: niezależne części i grupy materiałów.', prefiks='System')
+            wykonaj_eksport(plan, T('Elementy systemowe: niezależne części i grupy materiałów.'), prefiks='System')
         except Exception as blad:
             QtWidgets.QMessageBox.warning(Gui.getMainWindow(), 'Statywy', str(blad))

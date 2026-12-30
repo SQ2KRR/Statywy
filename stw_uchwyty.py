@@ -12,22 +12,23 @@ from stw_geometria_stara import bryla
 from statywy import narzedzia_gwintu, obrocony
 from statywy_wymiary import MATERIALY, OPCJE, LUZY_GWINTU, OPIS_LUZU_GWINTU, luz_gwintu
 from stw_produkcja import Czesc, stoly_czesci
+from stw_jezyk import T
 
 V=App.Vector
 X,Y,Z=V(1,0,0),V(0,1,0),V(0,0,1)
 ZACISKI=['Śruba M5','Sprężyny rozciągane','Sprężyna ściskana','Sprężyny drukowane']
 MOCOWANIA=['G 1/2 – łącznik metalowy','1/4-20 – nakrętka metalowa','Płytka 2 × M5','Bez adaptera']
 PARAMETRY_TELEFONU={
- 'SzerokoscTel':(76.,55.,105.,'Szerokość telefonu z etui'),
- 'DlugoscTel':(155.,100.,190.,'Długość telefonu z etui'),
- 'GruboscTel':(11.,6.,22.,'Grubość telefonu z etui'),
- 'SkokTel':(12.,6.,18.,'Zapas otwarcia suwaka'),
- 'LuzTel':(.35,.15,.65,'Luz prowadnicy na stronę'),
- 'GumaTel':(1.5,1.,3.,'Grubość nakładek TPU'),
- 'SprezynaTel':(2.,1.4,3.,'Grubość ramion sprężyny drukowanej'),
- 'GwintTel':(.2,0.,.6,'Luz promieniowy gwintu'),
- 'StolTel':(220.,100.,500.,'Szerokość stołu'),
- 'StolDlTel':(220.,100.,500.,'Długość stołu'),
+ 'SzerokoscTel':(76.,55.,105.,T('Szerokość telefonu z etui')),
+ 'DlugoscTel':(155.,100.,190.,T('Długość telefonu z etui')),
+ 'GruboscTel':(11.,6.,22.,T('Grubość telefonu z etui')),
+ 'SkokTel':(12.,6.,18.,T('Zapas otwarcia suwaka')),
+ 'LuzTel':(.35,.15,.65,T('Luz prowadnicy na stronę')),
+ 'GumaTel':(1.5,1.,3.,T('Grubość nakładek TPU')),
+ 'SprezynaTel':(2.,1.4,3.,T('Grubość ramion sprężyny drukowanej')),
+ 'GwintTel':(.2,0.,.6,T('Luz promieniowy gwintu')),
+ 'StolTel':(220.,100.,500.,T('Szerokość stołu')),
+ 'StolDlTel':(220.,100.,500.,T('Długość stołu')),
 }
 OPCJE_TELEFONU={'ZaciskTel':ZACISKI,'MocowanieTel':MOCOWANIA,'LuzGwintuTel':list(LUZY_GWINTU),
                 'MaterialTel':MATERIALY,'MaterialGumyTel':MATERIALY,'MaterialSprezynyTel':MATERIALY,
@@ -36,23 +37,23 @@ DOMYSLNE_TEL={**{k:v[0] for k,v in PARAMETRY_TELEFONU.items()},**{k:v[0] for k,v
               'MaterialGumyTel':'TPU','MaterialSprezynyTel':'PA'}
 # Podpowiedzi pokazywane po najechaniu na pole w oknie i we właściwościach obiektu.
 PODPOWIEDZI_TEL={
- 'SzerokoscTel':'Zmierz telefon razem z etui w najszerszym miejscu.',
- 'DlugoscTel':'Od długości zależą dolne podpory, na których telefon stoi.',
- 'GruboscTel':'Grubość razem z etui. Szczęki są o 4 mm wyższe.',
- 'SkokTel':'O ile suwak otwiera się ponad szerokość telefonu, żeby dało się go włożyć.',
- 'LuzTel':'Szczelina między suwakiem a kanałem. Zwiększ, jeśli po wydruku suwak chodzi ciężko.',
- 'GumaTel':'Grubość miękkich nakładek na obu szczękach.',
- 'SprezynaTel':'Grubsze ramiona trzymają mocniej, ale łatwiej pękają. Dotyczy tylko sprężyn drukowanych.',
- 'GwintTel':'Działa przy wyborze „Własny” w polu „Luz gwintu”. Dotyczy gwintu G 1/2 w adapterze.',
+ 'SzerokoscTel':T('Zmierz telefon razem z etui w najszerszym miejscu.'),
+ 'DlugoscTel':T('Od długości zależą dolne podpory, na których telefon stoi.'),
+ 'GruboscTel':T('Grubość razem z etui. Szczęki są o 4 mm wyższe.'),
+ 'SkokTel':T('O ile suwak otwiera się ponad szerokość telefonu, żeby dało się go włożyć.'),
+ 'LuzTel':T('Szczelina między suwakiem a kanałem. Zwiększ, jeśli po wydruku suwak chodzi ciężko.'),
+ 'GumaTel':T('Grubość miękkich nakładek na obu szczękach.'),
+ 'SprezynaTel':T('Grubsze ramiona trzymają mocniej, ale łatwiej pękają. Dotyczy tylko sprężyn drukowanych.'),
+ 'GwintTel':T('Działa przy wyborze „Własny” w polu „Luz gwintu”. Dotyczy gwintu G 1/2 w adapterze.'),
  'LuzGwintuTel':OPIS_LUZU_GWINTU,
- 'StolTel':'Szerokość pola druku do rozmieszczenia części.',
- 'StolDlTel':'Długość pola druku do rozmieszczenia części.',
- 'ZaciskTel':'Śruba M5 trzyma najpewniej. Sprężyny pozwalają wkładać telefon jedną ręką, ale ich siłę trzeba dobrać w próbie.',
- 'MocowanieTel':'G 1/2 łączy się ze statywem metalowym nyplem, 1/4-20 pasuje do statywów foto, płytka ma dwa otwory M5.',
- 'MaterialTel':'Materiał korpusu, suwaka i adaptera.',
- 'MaterialGumyTel':'Materiał nakładek na szczęki; domyślnie miękki TPU.',
- 'MaterialSprezynyTel':'Materiał sprężyn drukowanych; PA znosi zginanie lepiej niż PLA.',
- 'GrupowanieTel':'Jak rozdzielić części na stoły i pliki 3MF.',
+ 'StolTel':T('Szerokość pola druku do rozmieszczenia części.'),
+ 'StolDlTel':T('Długość pola druku do rozmieszczenia części.'),
+ 'ZaciskTel':T('Śruba M5 trzyma najpewniej. Sprężyny pozwalają wkładać telefon jedną ręką, ale ich siłę trzeba dobrać w próbie.'),
+ 'MocowanieTel':T('G 1/2 łączy się ze statywem metalowym nyplem, 1/4-20 pasuje do statywów foto, płytka ma dwa otwory M5.'),
+ 'MaterialTel':T('Materiał korpusu, suwaka i adaptera.'),
+ 'MaterialGumyTel':T('Materiał nakładek na szczęki; domyślnie miękki TPU.'),
+ 'MaterialSprezynyTel':T('Materiał sprężyn drukowanych; PA znosi zginanie lepiej niż PLA.'),
+ 'GrupowanieTel':T('Jak rozdzielić części na stoły i pliki 3MF.'),
 }
 KOLOR=(.24,.50,.70); SUWAK=(.95,.52,.13); GUMA=(.18,.19,.20); SPREZYNA=(.36,.70,.41); STAL=(.65,.67,.69)
 
@@ -62,7 +63,7 @@ def sprawdz(p):
         if not math.isfinite(p[k]) or not d<=p[k]<=g:
             raise ValueError(f'{k}: zakres {d:g}–{g:g} mm.')
     for k,v in OPCJE_TELEFONU.items():
-        if p[k] not in v: raise ValueError('Nieznana opcja: '+k)
+        if p[k] not in v: raise ValueError(T('Nieznana opcja: ')+k)
     return p
 
 def pudlo(x,y,z,a,b,c): return Part.makeBox(a,b,c,V(x,y,z))
@@ -89,7 +90,7 @@ def ramie_sprezyste(xa,xb,y,z,t,znak):
     for x in (xa,xb): elementy.append(walec(4.5,h,x,y,z))
     s=elementy[0].fuse(elementy[1:])
     for x in (xa,xb): s=s.cut(walec(1.7,h+2,x,y,z-1))
-    return bryla(s,'sprężyna drukowana')
+    return bryla(s,T('sprężyna drukowana'))
 
 def adapter(p,dokladny):
     """Kątownik przykręcony z tyłu zacisku; podstawa prostopadła do telefonu."""
@@ -120,7 +121,7 @@ def adapter(p,dokladny):
         s=s.cut(walec(3.4,14,0,y0,-36,Y))
     else:
         for x in (-12,12): s=s.cut(walec(2.7,15,x,y0,-36,Y))
-    return bryla(s,'adapter telefonu')
+    return bryla(s,T('adapter telefonu'))
 
 @lru_cache(maxsize=8)
 def _generuj(dane,dokladny):
@@ -182,8 +183,8 @@ def _generuj(dane,dokladny):
                 elementy.append(Czesc('Sprezyna_'+str(znak+2),p['MaterialSprezynyTel'],s,SPREZYNA))
             else:
                 metal.append((walec(3,(xb-xa)-8,xa+4,y,-3,X),STAL))
-    elementy[:0]=[Czesc('Korpus',p['MaterialTel'],bryla(korpus,'korpus telefonu'),KOLOR),
-                  Czesc('Suwak',p['MaterialTel'],bryla(suwak,'suwak telefonu'),SUWAK),
+    elementy[:0]=[Czesc('Korpus',p['MaterialTel'],bryla(korpus,T('korpus telefonu')),KOLOR),
+                  Czesc('Suwak',p['MaterialTel'],bryla(suwak,T('suwak telefonu')),SUWAK),
                   Czesc('Nakladka_lewa',p['MaterialGumyTel'],pudlo(lewy,-20,6,g,40,t-.2),GUMA),
                   Czesc('Nakladka_prawa',p['MaterialGumyTel'],pudlo(prawy-g,-20,6,g,40,t-.2),GUMA)]
     ad=adapter(p,dokladny)
@@ -216,11 +217,11 @@ def plan_uchwytu(p,dokladny=True):
 def opis(p,dlugosc):
     spr=p['ZaciskTel']
     okucia=(
-      f'Śruba / pręt M5 ok. {dlugosc} mm, nakrętka M5 i podkładka.' if spr==ZACISKI[0] else
-      f'Pręt M5 ok. {dlugosc} mm, sprężyna ściskana na pręcie (dobór siły i długości), podkładki i kontrnakrętki.' if spr==ZACISKI[2] else
-      '4 × M3 z podkładkami i 2 sprężyny rozciągane (dobór siły i skoku).' if spr==ZACISKI[1] else
-      '4 × M3 z podkładkami; drukowane sprężyny eksperymentalne (2 mm wstępnego rozciągnięcia) – próba zmęczeniowa wymagana.')
-    return okucia+' Ogranicznik suwaka: M3×6 (naciąć gwint w pilocie, dopasować głębokość). Nakładki TPU mocowane cienką taśmą. Adapter: 2 × M4 z niskim łbem i nakrętkami. G 1/2 wymaga metalowego nypla dwustronnego. Podpory dolne są dostosowane do długości telefonu; pozostawiono szczelinę na przewód. Zabezpiecz telefon dodatkową linką.'
+      T("Śruba / pręt M5 ok. {0} mm, nakrętka M5 i podkładka.").format(dlugosc) if spr==ZACISKI[0] else
+      T("Pręt M5 ok. {0} mm, sprężyna ściskana na pręcie (dobór siły i długości), podkładki i kontrnakrętki.").format(dlugosc) if spr==ZACISKI[2] else
+      T('4 × M3 z podkładkami i 2 sprężyny rozciągane (dobór siły i skoku).') if spr==ZACISKI[1] else
+      T('4 × M3 z podkładkami; drukowane sprężyny eksperymentalne (2 mm wstępnego rozciągnięcia) – próba zmęczeniowa wymagana.'))
+    return okucia+T(' Ogranicznik suwaka: M3×6 (naciąć gwint w pilocie, dopasować głębokość). Nakładki TPU mocowane cienką taśmą. Adapter: 2 × M4 z niskim łbem i nakrętkami. G 1/2 wymaga metalowego nypla dwustronnego. Podpory dolne są dostosowane do długości telefonu; pozostawiono szczelinę na przewód. Zabezpiecz telefon dodatkową linką.')
 
 class ModelUchwytu:
     def __init__(self,obj):
@@ -229,8 +230,8 @@ class ModelUchwytu:
             obj.addProperty('App::PropertyLength',k,'Uchwyt telefonu',opis+'. '+PODPOWIEDZI_TEL[k]);setattr(obj,k,DOMYSLNE_TEL[k])
         for k,opcje in OPCJE_TELEFONU.items():
             obj.addProperty('App::PropertyEnumeration',k,'Uchwyt telefonu',PODPOWIEDZI_TEL[k]);setattr(obj,k,opcje);setattr(obj,k,DOMYSLNE_TEL[k])
-        obj.addProperty('App::PropertyLink','StatywReferencyjny','Mocowanie','Statyw, na którym uchwyt ma być pokazany. Działa z mocowaniem G 1/2.')
-        obj.addProperty('App::PropertyString','Stan','Diagnostyka','Lista okuć i uwagi montażowe');obj.setEditorMode('Stan',1)
+        obj.addProperty('App::PropertyLink','StatywReferencyjny',T('Mocowanie'),T('Statyw, na którym uchwyt ma być pokazany. Działa z mocowaniem G 1/2.'))
+        obj.addProperty('App::PropertyString','Stan','Diagnostyka',T('Lista okuć i uwagi montażowe'));obj.setEditorMode('Stan',1)
     def onDocumentRestored(self,obj):
         # Dokument sprzed 1.3 nie ma wyboru luzu gwintu; dostaje domyślny, czyli dotychczasowe 0,20 mm.
         for k,(_,_,_,opis) in PARAMETRY_TELEFONU.items():
@@ -249,7 +250,7 @@ class ModelUchwytu:
         statyw=getattr(obj,'StatywReferencyjny',None)
         if statyw is not None and p['MocowanieTel']==MOCOWANIA[0]:
             obj.Placement=polozenie_na_statywie(statyw,p)
-            if str(statyw.Widok)=='Do druku': obj.Stan+=' Powróć do widoku złożenia statywu, aby ocenić mocowanie.'
+            if str(statyw.Widok)=='Do druku': obj.Stan+=T(' Powróć do widoku złożenia statywu, aby ocenić mocowanie.')
     def dumps(self): return None
     def loads(self,state): pass
 

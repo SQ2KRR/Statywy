@@ -18,8 +18,9 @@ import Part
 
 from stw_geometria_stara import bryla
 from stw_produkcja import Czesc, stoly_czesci
-from statywy import wytnij_gwint, obrocony, motylek, szesciokat, GWINT_DZ
+from statywy import wytnij_gwint, helisa, obrocony, motylek, szesciokat, GWINT_DZ
 from statywy_wymiary import MATERIALY, OPCJE, KOLORY, LUZY_GWINTU, OPIS_LUZU_GWINTU, luz_gwintu
+from stw_jezyk import T
 
 V = App.Vector
 OS_X, OS_Y, OS_Z = V(1, 0, 0), V(0, 1, 0), V(0, 0, 1)
@@ -56,40 +57,40 @@ R_KOLA = MODUL*ZEBY_KOLA/2
 WYS_KANALU, GR_POKRYWY, SCIANA_KANALU = 6., 5.5, 16.3     # kanał listew, pokrywa pod telefonem, wewnętrzna ściana kanału
 # Klucz: (wartość, najmniej, najwięcej, opis, podpowiedź)
 PARAMETRY_SYS = {
-    'DlugoscWys': (120., 30., 220., 'Długość wysięgnika', 'Odległość między osiami złączy na końcach. Dłuższe ramię mocniej ugina się pod ciężarem.'),
-    'LiczbaWys': (2., 0., 4., 'Liczba wysięgników', 'Ile jednakowych wysięgników ma zestaw. Zero łączy uchwyt wprost z podstawą.'),
-    'SzerokoscTelSys': (76., 55., 110., 'Szerokość telefonu z etui', 'Zmierz telefon razem z etui. Szczęka przesuwa się 12 mm w dół i 6 mm w górę od tej wartości.'),
-    'GruboscTelSys': (11., 6., 18., 'Grubość telefonu z etui', 'Od grubości zależy rozwarcie klinowych szczęk.'),
-    'SrednicaMikSys': (46., 20., 80., 'Średnica mikrofonu', 'Średnica korpusu mikrofonu, który ma stać w koszu. Tuleja jest o 1,2 mm luźniejsza na piankę.'),
-    'WysokoscKosza': (40., 25., 80., 'Wysokość kosza', 'Wysokość zewnętrznej obręczy. Tuleja na mikrofon jest o 10 mm dłuższa.'),
-    'GwintSys': (.2, 0., .6, 'Luz promieniowy gwintu', 'Działa przy wyborze „Własny” w polu „Luz gwintu”. Dotyczy gwintu G 1/2 w stopie podstawy.'),
-    'GruboscBlatu': (40., 10., 80., 'Największa grubość blatu', 'Zacisk obejmie blat do tej grubości. Większy zakres to dłuższa śruba i wyższa rama.'),
-    'GlebokoscZacisku': (55., 45., 100., 'Głębokość zacisku', 'Jak daleko ramiona sięgają od krawędzi blatu. Głębszy trzyma pewniej, ale mocniej się odgina.'),
-    'LuzSys': (.15, .05, .4, 'Luz złączy', 'Luz na stronę między palcami złącza i w gnieździe podstawy. Zwiększ, jeśli części wchodzą za ciasno.'),
-    'StolSys': (220., 100., 500., 'Szerokość stołu', 'Szerokość pola druku do rozmieszczenia części.'),
-    'StolDlSys': (220., 100., 500., 'Długość stołu', 'Długość pola druku do rozmieszczenia części.'),
+    'DlugoscWys': (120., 30., 220., T('Długość wysięgnika'), T('Odległość między osiami złączy na końcach. Dłuższe ramię mocniej ugina się pod ciężarem.')),
+    'LiczbaWys': (2., 0., 4., T('Liczba wysięgników'), T('Ile jednakowych wysięgników ma zestaw. Zero łączy uchwyt wprost z podstawą.')),
+    'SzerokoscTelSys': (76., 55., 110., T('Szerokość telefonu z etui'), T('Zmierz telefon razem z etui. Szczęka przesuwa się 12 mm w dół i 6 mm w górę od tej wartości.')),
+    'GruboscTelSys': (11., 6., 18., T('Grubość telefonu z etui'), T('Od grubości zależy rozwarcie klinowych szczęk.')),
+    'SrednicaMikSys': (46., 20., 80., T('Średnica mikrofonu'), T('Średnica korpusu mikrofonu, który ma stać w koszu. Tuleja jest o 1,2 mm luźniejsza na piankę.')),
+    'WysokoscKosza': (40., 25., 80., T('Wysokość kosza'), T('Wysokość zewnętrznej obręczy. Tuleja na mikrofon jest o 10 mm dłuższa.')),
+    'GwintSys': (.2, 0., .6, T('Luz promieniowy gwintu'), T('Działa przy wyborze „Własny” w polu „Luz gwintu”. Dotyczy gwintu G 1/2 w stopie podstawy.')),
+    'GruboscBlatu': (40., 10., 80., T('Największa grubość blatu'), T('Zacisk obejmie blat do tej grubości. Większy zakres to dłuższa śruba i wyższa rama.')),
+    'GlebokoscZacisku': (55., 45., 100., T('Głębokość zacisku'), T('Jak daleko ramiona sięgają od krawędzi blatu. Głębszy trzyma pewniej, ale mocniej się odgina.')),
+    'LuzSys': (.15, .05, .4, T('Luz złączy'), T('Luz na stronę między palcami złącza i w gnieździe podstawy. Zwiększ, jeśli części wchodzą za ciasno.')),
+    'StolSys': (220., 100., 500., T('Szerokość stołu'), T('Szerokość pola druku do rozmieszczenia części.')),
+    'StolDlSys': (220., 100., 500., T('Długość stołu'), T('Długość pola druku do rozmieszczenia części.')),
 }
 OPCJE_SYS = {'RodzajSys': RODZAJE, 'BudowaSys': BUDOWY_SYS, 'MechanizmTelSys': MECHANIZMY_TEL, 'MocowanieSys': MOCOWANIA_SYS, 'SrubaZacisku': list(SRUBY_ZACISKU), 'LuzGwintuSys': list(LUZY_GWINTU), 'UstawienieTelSys': USTAWIENIA_TEL,
              'MaterialSys': MATERIALY, 'MaterialPokretelSys': MATERIALY, 'GrupowanieSys': OPCJE['Grupowanie'],
              'KolorSys': list(KOLORY), 'KolorRuchomychSys': list(KOLORY), 'KolorPokretelSys': list(KOLORY)}
-ETYKIETY_SYS = {'RodzajSys': 'Co zbudować', 'BudowaSys': 'Budowa', 'MechanizmTelSys': 'Mechanizm uchwytu',
-                'KolorSys': 'Kolor elementów', 'KolorRuchomychSys': 'Kolor części ruchomych', 'KolorPokretelSys': 'Kolor pokręteł', 'MocowanieSys': 'Mocowanie podstawy', 'SrubaZacisku': 'Śruba zacisku', 'LuzGwintuSys': 'Luz gwintu', 'UstawienieTelSys': 'Ustawienie telefonu',
-                'MaterialSys': 'Materiał elementów', 'MaterialPokretelSys': 'Materiał pokręteł', 'GrupowanieSys': 'Grupowanie druku'}
+ETYKIETY_SYS = {'RodzajSys': T('Co zbudować'), 'BudowaSys': T('Budowa'), 'MechanizmTelSys': T('Mechanizm uchwytu'),
+                'KolorSys': T('Kolor elementów'), 'KolorRuchomychSys': T('Kolor części ruchomych'), 'KolorPokretelSys': T('Kolor pokręteł'), 'MocowanieSys': T('Mocowanie podstawy'), 'SrubaZacisku': T('Śruba zacisku'), 'LuzGwintuSys': T('Luz gwintu'), 'UstawienieTelSys': T('Ustawienie telefonu'),
+                'MaterialSys': T('Materiał elementów'), 'MaterialPokretelSys': T('Materiał pokręteł'), 'GrupowanieSys': T('Grupowanie druku')}
 PODPOWIEDZI_SYS = {
     **{k: v[4] for k, v in PARAMETRY_SYS.items()},
-    'RodzajSys': 'Zestaw daje wszystkie części od podstawy do uchwytu i pokazuje je złożone. Pojedynczy element przydaje się do rozbudowy.',
-    'MocowanieSys': 'Zacisk stołowy trzyma się krawędzi blatu jak imadło. G 1/2 wkręca się w statyw przez metalowy nypel, 1/4-20 pasuje do statywów foto.',
-    'SrubaZacisku': 'Drukowana w całości (trapezowa albo M12) razem z gwintowaną kostką, albo zwykła stalowa M6 lub M8, do której drukujesz pokrętło, kostkę na nakrętkę i stopkę. Kostki są wymienne, rama zostaje ta sama.',
-    'LuzGwintuSys': OPIS_LUZU_GWINTU+' W drukowanym gwincie zacisku dochodzi do tego 0,1 mm, bo obie części są z druku.',
-    'UstawienieTelSys': 'Poziomo albo pionowo. Zmienia się je po poluzowaniu śruby pod telefonem.',
-    'MaterialSys': 'Materiał podstawy, wysięgników, uchwytu i kosza.',
-    'MaterialPokretelSys': 'Materiał drukowanych pokręteł.',
-    'GrupowanieSys': 'Jak rozdzielić części na stoły i pliki 3MF. „Według koloru” daje osobną planszę na każdy kolor filamentu.',
-    'BudowaSys': 'Wzmocniona ma grubsze płyty, żebra i pełne wysięgniki z grzbietem; filigranowa jest cieńsza i ażurowa. Złącza są w każdej takie same, więc elementy różnej budowy pasują do siebie.',
-    'MechanizmTelSys': 'Śruba w szczelinie: jedną szczękę przesuwa się i dokręca pokrętłem. Przekładnia: obie szczęki rozsuwają się równo dzięki kołu zębatemu i dwóm listwom, a ściska je gumka recepturka.',
-    'KolorSys': 'Kolor podstawy, zacisku, pleców i korpusu uchwytu. Od koloru zależy podział na plansze przy grupowaniu według koloru.',
-    'KolorRuchomychSys': 'Kolor wysięgników, szczęk, pokrywy, koła zębatego i stopki zacisku.',
-    'KolorPokretelSys': 'Kolor drukowanych pokręteł.',
+    'RodzajSys': T('Zestaw daje wszystkie części od podstawy do uchwytu i pokazuje je złożone. Pojedynczy element przydaje się do rozbudowy.'),
+    'MocowanieSys': T('Zacisk stołowy trzyma się krawędzi blatu jak imadło. G 1/2 wkręca się w statyw przez metalowy nypel, 1/4-20 pasuje do statywów foto.'),
+    'SrubaZacisku': T('Drukowana w całości (trapezowa albo M12) razem z gwintowaną kostką, albo zwykła stalowa M6 lub M8, do której drukujesz pokrętło, kostkę na nakrętkę i stopkę. Kostki są wymienne, rama zostaje ta sama.'),
+    'LuzGwintuSys': OPIS_LUZU_GWINTU+T(' W drukowanym gwincie zacisku dochodzi do tego 0,1 mm, bo obie części są z druku.'),
+    'UstawienieTelSys': T('Poziomo albo pionowo. Zmienia się je po poluzowaniu śruby pod telefonem.'),
+    'MaterialSys': T('Materiał podstawy, wysięgników, uchwytu i kosza.'),
+    'MaterialPokretelSys': T('Materiał drukowanych pokręteł.'),
+    'GrupowanieSys': T('Jak rozdzielić części na stoły i pliki 3MF. „Według koloru” daje osobną planszę na każdy kolor filamentu.'),
+    'BudowaSys': T('Wzmocniona ma grubsze płyty, żebra i pełne wysięgniki z grzbietem; filigranowa jest cieńsza i ażurowa. Złącza są w każdej takie same, więc elementy różnej budowy pasują do siebie.'),
+    'MechanizmTelSys': T('Śruba w szczelinie: jedną szczękę przesuwa się i dokręca pokrętłem. Przekładnia: obie szczęki rozsuwają się równo dzięki kołu zębatemu i dwóm listwom, a ściska je gumka recepturka.'),
+    'KolorSys': T('Kolor podstawy, zacisku, pleców i korpusu uchwytu. Od koloru zależy podział na plansze przy grupowaniu według koloru.'),
+    'KolorRuchomychSys': T('Kolor wysięgników, szczęk, pokrywy, koła zębatego i stopki zacisku.'),
+    'KolorPokretelSys': T('Kolor drukowanych pokręteł.'),
 }
 DOMYSLNE_SYS = {**{k: v[0] for k, v in PARAMETRY_SYS.items()}, **{k: v[0] for k, v in OPCJE_SYS.items()},
                 'MaterialPokretelSys': 'PLA', 'MocowanieSys': MOCOWANIA_SYS[2],
@@ -116,14 +117,14 @@ def sprawdz_system(p):
     uwagi = []
     for k, (_, dol, gora, opis, _) in PARAMETRY_SYS.items():
         if not math.isfinite(p[k]):
-            raise ValueError(f'{opis}: wpisz liczbę.')
+            raise ValueError(T("{0}: wpisz liczbę.").format(opis))
         nowa = min(gora, max(dol, round(p[k]) if k == 'LiczbaWys' else p[k]))
         if nowa != p[k]:
             uwagi.append(f'{opis}: {p[k]:g} → {nowa:g}')
             p[k] = nowa
     for k, v in OPCJE_SYS.items():
         if p[k] not in v:
-            raise ValueError('Nieznana opcja: '+k)
+            raise ValueError(T('Nieznana opcja: ')+k)
     return p, uwagi
 
 
@@ -199,7 +200,7 @@ def wysiegnik(p):
         a, b = ((4, 4.5), (4, 4.5), (4.4, 5.4))[budowa]
         okno = graniastoslup([V(-a, -h-1, 0), V(0, -h-1, -b), V(a, -h-1, 0), V(0, -h-1, b)], V(0, SZER+2, 0))
         s = s.cut(Part.Compound([okno.translated(V(start+i*krok, 0, 0)) for i in range(ile)]))
-    return bryla(s.cut(otwor_zlacza()).cut(otwor_zlacza(L)), 'wysięgnik')
+    return bryla(s.cut(otwor_zlacza()).cut(otwor_zlacza(L)), T('wysięgnik'))
 
 
 # ---------------------------------------------------------------- podstawa obrotowa
@@ -227,7 +228,7 @@ def stopa_podstawy(p, dokladny):
     else:
         # Na zacisk: nakrętka M6 wsuwana z boku, śruba M6×20 przychodzi od spodu górnego ramienia.
         s = s.cut(walec(3.3, 14.5, z=-.5)).cut(pudlo(-5.15, -5.15, 4, rb+6, 10.3, 5.5))
-    return bryla(s, 'stopa podstawy')
+    return bryla(s, T('stopa podstawy'))
 
 
 def glowica_podstawy(p):
@@ -243,7 +244,7 @@ def glowica_podstawy(p):
     s = s.fuse(wystep).cut(kieszen).cut(walec(OTWOR_M5, 14, rs-1, 0, zr, OS_X))
     grzebien = obrocony(palce(3, 1, luz, False), -90, OS_Y).translated(V(0, 0, zt+BAZA))
     s = s.fuse(grzebien).cut(otwor_zlacza(0, zt+BAZA))
-    return bryla(s, 'głowica podstawy')
+    return bryla(s, T('głowica podstawy'))
 
 
 # ---------------------------------------------------------------- uchwyt telefonu
@@ -297,7 +298,7 @@ def plecy_uchwytu(p):
                 for x in [w['lj']+6+i*9. for i in range(int((w['xs0']-18-w['lj'])/9)+1)] if abs(x-w['xl']) > 8.5]
         if okna:
             s = s.cut(Part.Compound(okna))
-    return bryla(s, 'plecy uchwytu')
+    return bryla(s, T('plecy uchwytu'))
 
 
 def szczeka_uchwytu(p, przesuw=0.):
@@ -313,7 +314,7 @@ def szczeka_uchwytu(p, przesuw=0.):
             s = s.cut(pudlo(x0-w['m']/2-1, y, g-.01, w['lj']+16, 4.25, 2.8))
     xb = x0+11
     s = s.cut(walec(OTWOR_M5, 8, xb, 0, g-1)).cut(szesciokat(KLUCZ_M5+.3, LEB_M5+1, g+6-LEB_M5).translated(V(xb, 0, 0)))
-    return bryla(s, 'szczęka uchwytu')
+    return bryla(s, T('szczęka uchwytu'))
 
 
 # ---------------------------------------------------------------- uchwyt telefonu z przekładnią
@@ -353,7 +354,7 @@ def kolo_zebate(p, obrot=0.):
     w = wymiary_przekladni(p)
     s = graniastoslup(zarys_kola(), V(0, 0, w['hr'])).cut(walec(OTWOR_M5+.1, w['hr']+2, z=-1))
     s.translate(V(0, 0, w['zr']))
-    return bryla(obrocony(s, obrot) if obrot else s, 'koło zębate')
+    return bryla(obrocony(s, obrot) if obrot else s, T('koło zębate'))
 
 
 def zeby_listwy(x0, x1, z0, wys):
@@ -390,7 +391,7 @@ def szczeka_zebata(p, przesuw=0.):
     s = blok.fuse(listwa).fuse(zeby_listwy(max(x_zebow, x_wew), w['koniec'], zr, hr)).removeSplitter()
     if przesuw:
         s.translate(V(-przesuw, 0, 0))
-    return bryla(s, 'szczęka z listwą')
+    return bryla(s, T('szczęka z listwą'))
 
 
 def korpus_przekladni(p):
@@ -411,7 +412,7 @@ def korpus_przekladni(p):
         okna = [walec(2.6, g+2, x, y, -1) for y in (-11.5, 11.5) for x in [(-hl+7)+i*9. for i in range(int((2*hl-14)/9)+1)]]
         if okna:
             s = s.cut(Part.Compound(okna))
-    return bryla(s, 'korpus uchwytu')
+    return bryla(s, T('korpus uchwytu'))
 
 
 def pokrywa_przekladni(p):
@@ -423,7 +424,7 @@ def pokrywa_przekladni(p):
         okna = [walec(3.2, GR_POKRYWY+2, x, y, w['zk']-1) for y in (-10.5, 10.5) for x in [(-w['hl']+7)+i*10. for i in range(int((2*w['hl']-14)/10)+1)]]
         if okna:
             s = s.cut(Part.Compound(okna))
-    return bryla(s, 'pokrywa uchwytu')
+    return bryla(s, T('pokrywa uchwytu'))
 
 
 def uchwyt_z_przekladnia(p):
@@ -443,7 +444,7 @@ def lapa_uchwytu(p):
     koniec = BAZA+SZYJKA_LAPY+GR_LAPY
     kieszen = obrocony(szesciokat(KLUCZ_M5+.3, 5.1), 90, OS_Y).translated(V(koniec-5, 0, 0))
     s = s.cut(kieszen).cut(walec(OTWOR_M5, 11, koniec-10.5, 0, 0, OS_X)).cut(otwor_zlacza())
-    return bryla(s, 'łapa uchwytu')
+    return bryla(s, T('łapa uchwytu'))
 
 
 def ustaw_plecy(s, p):
@@ -511,7 +512,7 @@ def obrecz_kosza(p):
     okna = [obrocony(okno, k*45, OS_X).translated(V(0, 0, zo)) for k in range(8) if k != 0]   # bez okna w żebrze
     if H >= 32:
         s = s.cut(Part.Compound(okna))
-    return bryla(s.cut(otwor_zlacza()), 'obręcz kosza')
+    return bryla(s.cut(otwor_zlacza()), T('obręcz kosza'))
 
 
 def tuleja_kosza(p):
@@ -525,7 +526,7 @@ def tuleja_kosza(p):
     s.translate(V(x0, 0, w['zo']))
     for x in (x0-.1, x0+dl-3-.1):
         s = s.cut(naciecia(rk-4, rk+1, x, 3.2, 0, w['zo']))
-    return bryla(s, 'tuleja kosza')
+    return bryla(s, T('tuleja kosza'))
 
 
 def kosz_mikrofonu(p):
@@ -555,10 +556,18 @@ def zwoj(r_dna, skok, h, wierzch, zbocze, dlugosc):
     """Zwój gwintu jako bryła śrubowa od z = −skok do z = dlugosc+skok, do połączenia z rdzeniem albo wycięcia."""
     pol = wierzch/2+(h+.15)*math.tan(math.radians(zbocze))
     profil = [V(r_dna-.15, 0, -pol), V(r_dna+h, 0, -wierzch/2), V(r_dna+h, 0, wierzch/2), V(r_dna-.15, 0, pol)]
-    hel = Part.makeHelix(skok, dlugosc+2*skok, r_dna)
-    bryla_zwoju = Part.Wire(hel.Edges).makePipeShell([Part.makePolygon(profil+[profil[0]])], True, True)
+    linia = helisa(skok, dlugosc+2*skok, r_dna)
+    bryla_zwoju = linia.makePipeShell([Part.makePolygon(profil+[profil[0]])], True, True)
     bryla_zwoju.translate(V(0, 0, -skok))
     return bryla_zwoju
+
+
+def objetosc_bruzdy(g, dlugosc):
+    """Ile materiału musi zniknąć z pręta na tej długości (twierdzenie Pappusa)."""
+    h, tg = g['h'], math.tan(math.radians(g['zbocze']))
+    dno, gora = max(.1, g['skok']-g['wierzch']-2*h*tg), g['skok']-g['wierzch']
+    srodek = g['d']/2-h+h*(dno+2*gora)/(3*(dno+gora))
+    return h*(dno+gora)/2*2*math.pi*srodek*dlugosc/g['skok']
 
 
 def bruzda(g, r, z0, z1):
@@ -566,10 +575,13 @@ def bruzda(g, r, z0, z1):
     h, skok = g['h'], g['skok']
     tg = math.tan(math.radians(g['zbocze']))
     dno = max(.05, skok-g['wierzch']-2*h*tg)/2            # połowa płaskiego dna bruzdy
-    wylot = (skok-g['wierzch'])/2+.2*tg                   # połowa szerokości 0,2 mm ponad wierzchołkiem
-    profil = [V(r-h, 0, -dno), V(r+.2, 0, -wylot), V(r+.2, 0, wylot), V(r-h, 0, dno)]
-    hel = Part.makeHelix(skok, z1-z0, r-h)
-    wynik = Part.Wire(hel.Edges).makePipeShell([Part.makePolygon(profil+[profil[0]])], True, True)
+    # Bruzda wystaje ponad wierzchołek, ale węziej niż skok: gdy sąsiednie zwoje bryły zachodzą na siebie,
+    # OpenCASCADE gubi się przy cięciu. Tak psuła się śruba M12 przy blacie grubszym niż 45 mm.
+    ponad = min(.2, (g['wierzch']-.06)/(2*tg))
+    wylot = (skok-g['wierzch'])/2+ponad*tg
+    profil = [V(r-h, 0, -dno), V(r+ponad, 0, -wylot), V(r+ponad, 0, wylot), V(r-h, 0, dno)]
+    linia = helisa(skok, z1-z0, r-h)
+    wynik = linia.makePipeShell([Part.makePolygon(profil+[profil[0]])], True, True)
     wynik.translate(V(0, 0, z0))
     return wynik
 
@@ -578,18 +590,18 @@ def gwint_zewnetrzny(g, dlugosc):
     """Pręt z gwintem od z = 0 do z = dlugosc; środek bruzdy na kącie 0 wypada na wysokościach k·skok.
 
     Cięcie bryłą śrubową bywa w OpenCASCADE kapryśne: przy niektórych długościach zwraca pustą bryłę.
-    Dlatego wynik jest sprawdzany (jedna poprawna bryła o objętości między rdzeniem a pełnym prętem),
+    Dlatego wynik jest sprawdzany (jedna poprawna bryła i ubytek zgodny z obliczoną objętością bruzdy),
     a w razie niepowodzenia cięcie powtarza się na dłuższym pręcie albo z promieniem przesuniętym o setne części mm.
     """
     r, skok = g['d']/2, g['skok']
-    pelny, rdzen = math.pi*r*r*dlugosc, math.pi*(r-g['h'])**2*dlugosc
+    zwoje = objetosc_bruzdy(g, dlugosc)
     for poprawka in (0., .02, -.02, .05):
         rowek = bruzda(g, r+poprawka, -skok, dlugosc+skok)
         for pret in (walec(r, dlugosc+2*skok, z=-skok), walec(r, dlugosc)):
             s = pret.cut(rowek).common(walec(r+1, dlugosc))
-            if s.isValid() and len(s.Solids) == 1 and rdzen < s.Volume < pelny:
+            if s.isValid() and len(s.Solids) == 1 and zwoje*.9 < math.pi*r*r*dlugosc-s.Volume < zwoje*1.1:
                 return s
-    raise ValueError('Nie udało się zbudować gwintu śruby.')
+    raise ValueError(T('Nie udało się zbudować gwintu śruby.'))
 
 
 def rama_zacisku(p):
@@ -610,7 +622,7 @@ def rama_zacisku(p):
     s = s.cut(przejscie)
     # Śruba M6×20 pod stopę podstawy: łeb chowa się 5 mm w spodzie ramienia i nie dotyka blatu.
     s = s.cut(walec(3.3, GR_GORNEGO+2, w['xm'], 0, z1-1)).cut(szesciokat(10.3, 5.1, z1-.1).translated(V(w['xm'], 0, 0)))
-    return bryla(s.translated(V(-w['xm'], 0, 0)), 'rama zacisku')
+    return bryla(s.translated(V(-w['xm'], 0, 0)), T('rama zacisku'))
 
 
 def kostka_zacisku(p, dokladny=True):
@@ -622,7 +634,7 @@ def kostka_zacisku(p, dokladny=True):
         r = g['d']/2+luz
         s = s.cut(walec(r-g['h'] if dokladny else r, WYS_KOSTKI+2, z=-1))
         if not dokladny:
-            return bryla(s, 'kostka zacisku')
+            return bryla(s, T('kostka zacisku'))
         s = s.cut(zwoj(r-g['h'], g['skok'], g['h'], g['wierzch'], g['zbocze'], WYS_KOSTKI))
         # Fazy ułatwiają trafienie śrubą.
         for stozek in (Part.makeCone(r+.6, r-g['h'], g['h']+.6, V(0, 0, 0)), Part.makeCone(r-g['h'], r+.6, g['h']+.6, V(0, 0, WYS_KOSTKI-g['h']-.6))):
@@ -630,16 +642,41 @@ def kostka_zacisku(p, dokladny=True):
     else:
         # Nakrętka leży w gnieździe od góry; śruba, dociskając blat, wciska ją w dno gniazda.
         s = s.cut(walec(g['d']/2+.25, WYS_KOSTKI+2, z=-1)).cut(szesciokat(g['klucz']+.3, g['nakretka']+1, WYS_KOSTKI-g['nakretka']))
-    return bryla(s, 'kostka zacisku')
+    return bryla(s, T('kostka zacisku'))
+
+
+def _nacieta_sruba(g, z0, zg, koniec, wybrania):
+    """Cała śruba z bruzdą naciętą od wysokości zg do końca albo None, gdy cięcie się nie udało."""
+    r, rd, skok = g['d']/2, g['d']/2-g['h'], g['skok']
+    # Trzon przechodzi w gwint stożkiem 45°: drukuje się bez podpór, a płaski próg zostawiał po cięciu
+    # błonę o zerowej grubości i siatka do druku nie była zamknięta. Gdy na stożek brak miejsca,
+    # gwint wychodzi wprost z kołnierza.
+    stozek = r-rd+.1
+    trzon = [(rd-.1, z0), (rd-.1, zg-stozek), (r, zg)] if zg-z0 > stozek+.2 else [(r, z0)]
+    pelna = obrotowa([(0, 0), (15, 0), (16, 1), (16, LEB_SRUBY-1), (15, LEB_SRUBY), (r+1, LEB_SRUBY), (r+1, z0),
+                      *trzon, (r, koniec), (4., koniec), (4., koniec+CZOP_STOPKI-.6), (3.4, koniec+CZOP_STOPKI),
+                      (0, koniec+CZOP_STOPKI)])
+    # Bruzda zaczyna się o zwój wcześniej, w cienkim trzonie; bliżej kołnierza nie może, bo by go nacięła.
+    start = zg-skok if zg-2*skok > z0 else zg
+    zwoje = objetosc_bruzdy(g, koniec-zg)
+    for poprawka in (0., .02, -.02):
+        try:
+            s = pelna.cut(bruzda(g, r+poprawka, start, koniec+skok))
+            ubytek = pelna.Volume-s.Volume
+            if s.isValid() and len(s.Solids) == 1 and zwoje*.9 < ubytek < zwoje*1.1:
+                return s.cut(wybrania)
+        except Exception:   # OCCError albo CADKernelError, zależnie od wydania FreeCAD
+            continue
+    return None
 
 
 @lru_cache(maxsize=16)
 def _sruba(nazwa, grubosc_blatu):
     """Buduje drukowaną śrubę i zwraca ją razem z wysokością, od której liczą się zwoje.
 
-    Główka, kołnierz, gładki trzon i czop to jedna bryła obrotowa, która zachodzi na oba końce gwintu.
-    Sklejanie z bryłą śrubową bywa w OpenCASCADE zawodne dla pojedynczych długości, więc próbujemy
-    kilku zakładek, a potem gwintu krótszego o ułamek milimetra (gładki trzon przy główce jest o tyle dłuższy).
+    Najpierw nacinamy bruzdę w gotowej śrubie obrotowej: to jedno działanie, szybkie i pewne.
+    Gdy OpenCASCADE sobie z nim nie radzi, sklejamy gwint z główką i czopem, próbując kilku zakładek
+    i gwintu krótszego o ułamek milimetra (gładki trzon przy główce jest o tyle dłuższy).
     """
     p = {'SrubaZacisku': nazwa, 'GruboscBlatu': grubosc_blatu, 'GlebokoscZacisku': 55.}
     g, w = SRUBY_ZACISKU[nazwa], wymiary_zacisku(p)
@@ -649,6 +686,10 @@ def _sruba(nazwa, grubosc_blatu):
     # Osiem wybrań w główce daje chwyt palcom; pionowe, więc bez podpór. Wycinane przed sklejeniem z gwintem,
     # bo każde dodatkowe cięcie bryły z gwintem to kolejna okazja do błędu jądra geometrii.
     wybrania = Part.Compound([walec(3.2, LEB_SRUBY+2, 17.5*math.cos(i*math.pi/4), 17.5*math.sin(i*math.pi/4), -1) for i in range(8)])
+    for skrocenie in (0., .05, .1, .2, .4):
+        s = _nacieta_sruba(g, z0, koniec-w['Lg']+skrocenie, koniec, wybrania)
+        if s is not None:
+            return s, koniec-w['Lg']+skrocenie
     for skrocenie in (0., .4, .9, 1.6, 2.5):
         zg = koniec-w['Lg']+skrocenie
         try:
@@ -667,7 +708,7 @@ def _sruba(nazwa, grubosc_blatu):
                 dobra = False
             if dobra:
                 return s, zg
-    raise ValueError('Nie udało się zbudować śruby zacisku; zmień grubość blatu o 1 mm.')
+    raise ValueError(T('Nie udało się zbudować śruby zacisku; zmień grubość blatu o 1 mm.'))
 
 
 def sruba_zacisku(p, dokladny=True):
@@ -700,7 +741,7 @@ def stopka_dociskowa(p):
     g = SRUBY_ZACISKU[p['SrubaZacisku']]
     r = (4. if 'skok' in g else g['d']/2)+p['LuzSys']
     s = obrotowa([(0, 0), (R_STOPKI-1, 0), (R_STOPKI, 1), (R_STOPKI, WYS_STOPKI-1), (R_STOPKI-1, WYS_STOPKI), (0, WYS_STOPKI)])
-    return bryla(s.cut(walec(r, CZOP_STOPKI+.2, z=WYS_STOPKI-CZOP_STOPKI-.2)), 'stopka dociskowa')
+    return bryla(s.cut(walec(r, CZOP_STOPKI+.2, z=WYS_STOPKI-CZOP_STOPKI-.2)), T('stopka dociskowa'))
 
 
 def zacisk_stolowy(p, dokladny=True):
@@ -856,40 +897,35 @@ def opis_systemu(p):
     zlacza = n+1 if zestaw else 1
     wiersze = []
     if rodzaj != RODZAJE[6]:
-        wiersze.append(f'Złącza: {zlacza} × śruba M5×25 z nakrętką i dwoma pokrętłami. Palce 3 mm, otwór 5 mm, promień 7,5 mm.')
+        wiersze.append(T("Złącza: {0} × śruba M5×25 z nakrętką i dwoma pokrętłami. Palce 3 mm, otwór 5 mm, promień 7,5 mm.").format(zlacza))
     if zestaw or rodzaj == RODZAJE[2]:
-        mocowanie = {MOCOWANIA_SYS[0]: 'do statywu metalowy nypel G 1/2.', MOCOWANIA_SYS[1]: 'nakrętka 1/4-20 wsuwana z boku stopy.',
-                     MOCOWANIA_SYS[2]: 'do zacisku śruba M6×20 od spodu górnego ramienia i nakrętka M6 wsuwana z boku stopy.'}[p['MocowanieSys']]
-        wiersze.append('Podstawa: śruba M5×20 z nakrętką wsuwaną od spodu głowicy dociska czop; '+mocowanie)
+        mocowanie = {MOCOWANIA_SYS[0]: T('do statywu metalowy nypel G 1/2.'), MOCOWANIA_SYS[1]: T('nakrętka 1/4-20 wsuwana z boku stopy.'),
+                     MOCOWANIA_SYS[2]: T('do zacisku śruba M6×20 od spodu górnego ramienia i nakrętka M6 wsuwana z boku stopy.')}[p['MocowanieSys']]
+        wiersze.append(T('Podstawa: śruba M5×20 z nakrętką wsuwaną od spodu głowicy dociska czop; ')+mocowanie)
     if rodzaj == RODZAJE[6] or (zestaw and p['MocowanieSys'] == MOCOWANIA_SYS[2]):
         g = SRUBY_ZACISKU[p['SrubaZacisku']]
         if 'skok' in g:
             wz = wymiary_zacisku(p)
-            sruba = f"śruba drukowana w całości, gwint Ø{g['d']:g} × {g['skok']:g} mm, długość gwintu {wz['Lg']:g} mm."
+            sruba = T("śruba drukowana w całości, gwint Ø{0:g} × {1:g} mm, długość gwintu {2:g} mm.").format(g['d'], g['skok'], wz['Lg'])
             if wz['L'] > wz['Lg']:
-                sruba += f" Trzon przy główce jest gładki na {wz['L']-wz['Lg']:g} mm, więc najcieńszy blat to ok. {wz['L']-wz['Lg']+WYS_STOPKI:g} mm."
+                sruba += T(" Trzon przy główce jest gładki na {0:g} mm, więc najcieńszy blat to ok. {1:g} mm.").format(wz['L']-wz['Lg'], wz['L']-wz['Lg']+WYS_STOPKI)
         else:
-            sruba = (f"śruba stalowa M{g['d']:g}×{dlugosc_sruby_stalowej(p)} z łbem sześciokątnym i nakrętka M{g['d']:g}; "
-                     'drukowane są pokrętło na łeb, kostka z gniazdem nakrętki i stopka.')
-        wiersze.append(f"Zacisk: blat do {p['GruboscBlatu']:g} mm, głębokość {p['GlebokoscZacisku']:g} mm; "+sruba
-                       + ' Pod górne ramię i stopkę podłóż filc. Siły docisku nikt nie mierzył: dokręcaj z wyczuciem.')
+            sruba = (T("śruba stalowa M{0:g}×{1} z łbem sześciokątnym i nakrętka M{2:g}; drukowane są pokrętło na łeb, kostka z gniazdem nakrętki i stopka.").format(g['d'], dlugosc_sruby_stalowej(p), g['d']))
+        wiersze.append(T("Zacisk: blat do {0:g} mm, głębokość {1:g} mm; ").format(p['GruboscBlatu'], p['GlebokoscZacisku'])+sruba
+                       + T(' Pod górne ramię i stopkę podłóż filc. Siły docisku nikt nie mierzył: dokręcaj z wyczuciem.'))
     if rodzaj in (RODZAJE[0], RODZAJE[4]):
         w = wymiary_uchwytu(p)
         if przekladnia(p):
             sruba = 'M5×20' if p['BudowaSys'] == BUDOWY_SYS[1] else 'M5×16'
-            wiersze.append(f"Uchwyt z przekładnią: telefon {w['W']-12:g}–{w['W']+6:g} mm. Jedna śruba {sruba} z łbem sześciokątnym przechodzi przez pokrywę, "
-                           'koło zębate i korpus do nakrętki w łapie. Obie szczęki to ta sama część; włóż je tak, żeby były jednakowo wysunięte. '
-                           'Ściska je gumka recepturka założona w rowki dookoła obu szczęk. Siły chwytu nikt nie mierzył. Szczęki podklej pianką lub filcem.')
+            wiersze.append(T("Uchwyt z przekładnią: telefon {0:g}–{1:g} mm. Jedna śruba {2} z łbem sześciokątnym przechodzi przez pokrywę, koło zębate i korpus do nakrętki w łapie. Obie szczęki to ta sama część; włóż je tak, żeby były jednakowo wysunięte. Ściska je gumka recepturka założona w rowki dookoła obu szczęk. Siły chwytu nikt nie mierzył. Szczęki podklej pianką lub filcem.").format(w['W']-12, w['W']+6, sruba))
         else:
-            wiersze.append(f"Uchwyt: telefon {w['W']-12:g}–{w['W']+6:g} mm; szczęka na śrubie M5×16 z pokrętłem pod płytą, "
-                           'łapa na śrubie M5×10 i nakrętce. Szczęki są gołe: podklej je pianką lub filcem.')
+            wiersze.append(T("Uchwyt: telefon {0:g}–{1:g} mm; szczęka na śrubie M5×16 z pokrętłem pod płytą, łapa na śrubie M5×10 i nakrętce. Szczęki są gołe: podklej je pianką lub filcem.").format(w['W']-12, w['W']+6))
     if rodzaj in (RODZAJE[1], RODZAJE[5]):
-        wiersze.append('Kosz: gumka okrągła 2–2,5 mm przeplatana między nacięciami obręczy i tulei, osobno u góry i u dołu. '
-                       'Mikrofon stoi na progu tulei; owiń go paskiem pianki.')
+        wiersze.append(T('Kosz: gumka okrągła 2–2,5 mm przeplatana między nacięciami obręczy i tulei, osobno u góry i u dołu. '
+                       'Mikrofon stoi na progu tulei; owiń go paskiem pianki.'))
     if zestaw and n:
-        wiersze.append(f"Wysięg {n} × {p['DlugoscWys']:g} mm. Nośności nikt nie mierzył: zacznij od krótkiego ramienia i lekkiego ładunku. "
-                       'Ładunek wysunięty w bok poza stopki przewróci statyw, więc do długich ramion bierz wariant z dużymi stopkami.')
-    return wiersze+(['Program dopasował: '+', '.join(uwagi)] if uwagi else [])
+        wiersze.append(T("Wysięg {0} × {1:g} mm. Nośności nikt nie mierzył: zacznij od krótkiego ramienia i lekkiego ładunku. Ładunek wysunięty w bok poza stopki przewróci statyw, więc do długich ramion bierz wariant z dużymi stopkami.").format(n, p['DlugoscWys']))
+    return wiersze+([T('Program dopasował: ')+', '.join(uwagi)] if uwagi else [])
 
 
 class ModelSystemu:
@@ -897,18 +933,18 @@ class ModelSystemu:
         obj.Proxy = self
         for k, (wartosc, _, _, opis, podpowiedz) in PARAMETRY_SYS.items():
             typ = 'App::PropertyInteger' if k == 'LiczbaWys' else 'App::PropertyLength'
-            obj.addProperty(typ, k, 'Elementy systemowe', f'{opis}. {podpowiedz}')
+            obj.addProperty(typ, k, T('Elementy systemowe'), f'{opis}. {podpowiedz}')
             setattr(obj, k, int(wartosc) if k == 'LiczbaWys' else wartosc)
         for k, opcje in OPCJE_SYS.items():
-            obj.addProperty('App::PropertyEnumeration', k, 'Elementy systemowe', f'{ETYKIETY_SYS[k]}. {PODPOWIEDZI_SYS[k]}')
+            obj.addProperty('App::PropertyEnumeration', k, T('Elementy systemowe'), f'{ETYKIETY_SYS[k]}. {PODPOWIEDZI_SYS[k]}')
             setattr(obj, k, opcje)
             setattr(obj, k, DOMYSLNE_SYS[k])
-        obj.addProperty('App::PropertyString', 'Stan', 'Diagnostyka', 'Lista okuć i uwagi montażowe')
+        obj.addProperty('App::PropertyString', 'Stan', 'Diagnostyka', T('Lista okuć i uwagi montażowe'))
         obj.setEditorMode('Stan', 1)
 
     def onDocumentRestored(self, obj):
         from stw_mikrofony import uzupelnij_wlasciwosci
-        uzupelnij_wlasciwosci(obj, 'Elementy systemowe', PARAMETRY_SYS, OPCJE_SYS, DOMYSLNE_SYS, ETYKIETY_SYS, PODPOWIEDZI_SYS, ('LiczbaWys',))
+        uzupelnij_wlasciwosci(obj, T('Elementy systemowe'), PARAMETRY_SYS, OPCJE_SYS, DOMYSLNE_SYS, ETYKIETY_SYS, PODPOWIEDZI_SYS, ('LiczbaWys',))
 
     def execute(self, obj):
         p = odczytaj_system(obj)

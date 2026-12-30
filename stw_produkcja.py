@@ -12,6 +12,7 @@ import MeshPart
 
 from statywy import (obrocony, obwiednia, OS_X, OS_Z,
                       POMARANCZOWY, SZARY, CZARNY)
+from stw_jezyk import T
 
 @dataclass(frozen=True)
 class Czesc:
@@ -56,7 +57,7 @@ def pakuj(grupa, szer, dl, odstep):
         warianty = [(s, obwiednia(s)) for s in (c.bryla, obrocony(c.bryla, 90, OS_Z))]
         warianty = [(s,b) for s,b in warianty if b.XLength+2*odstep <= szer+1e-7 and b.YLength+2*odstep <= dl+1e-7]
         if not warianty:
-            raise ValueError(f'{c.nazwa} nie mieści się na stole {szer:g} × {dl:g} mm. Zwiększ pole druku.')
+            raise ValueError(T("{0} nie mieści się na stole {1:g} × {2:g} mm. Zwiększ pole druku.").format(c.nazwa, szer, dl))
         przygotowane.append((c, warianty))
     przygotowane.sort(key=lambda t: -max(t[1][0][1].XLength, t[1][0][1].YLength))
     stoly = []
@@ -110,9 +111,15 @@ def podglad(stoly, p):
     return wynik
 
 def siatka(c):
-    m = MeshPart.meshFromShape(Shape=c.bryla, LinearDeflection=.03, AngularDeflection=.15)
+    # Siatkę liczymy w układzie własnym części i dopiero gotową ustawiamy na stole. Po obrocie współrzędne
+    # wspólnych wierzchołków zaokrąglają się różnie i siatka z gwintem rozchodzi się o tysięczne milimetra.
+    ksztalt = c.bryla.copy()
+    polozenie = ksztalt.Placement.toMatrix()
+    ksztalt.Placement = App.Placement()
+    m = MeshPart.meshFromShape(Shape=ksztalt, LinearDeflection=.03, AngularDeflection=.15)
+    m.transform(polozenie)
     if not m.isSolid():
-        raise ValueError(f'Siatka {c.nazwa} nie jest zamknięta.')
+        raise ValueError(T("Siatka {0} nie jest zamknięta.").format(c.nazwa))
     return m
 
 NS = 'http://schemas.microsoft.com/3dmanufacturing/core/2015/02'
@@ -178,13 +185,13 @@ def nowy_folder_eksportu(folder,prefiks='Statyw'):
             return cel
         except FileExistsError:
             continue
-    raise RuntimeError('Brak wolnej nazwy katalogu eksportu.')
+    raise RuntimeError(T('Brak wolnej nazwy katalogu eksportu.'))
 
 def eksportuj_plan(plan, folder, osobne_stl=True, osobne_3mf=False,prefiks='Statyw'):
     """Jeden 3MF na każdą niepustą grupę; dodatkowe pliki detali w podkatalogach."""
     from statywy_wymiary import WERSJA
     if not plan or not any(g for _,g in plan):
-        raise ValueError('Nie wybrano części do druku.')
+        raise ValueError(T('Nie wybrano części do druku.'))
     folder = Path(folder)
     folder.mkdir(exist_ok=True,parents=True)
     katalog_stl = folder/'STL'
@@ -220,10 +227,10 @@ def eksportuj_plan(plan, folder, osobne_stl=True, osobne_3mf=False,prefiks='Stat
         raport = folder/f'Nawisy-{WERSJA}.csv'
         with raport.open('w',encoding='utf-8-sig',newline='') as f:
             w = csv.writer(f,delimiter=';')
-            w.writerow(['Stół','Część','Materiał','Kolor','Tryb','Ryzyko nawisu [mm²]','Styk [mm²]'])
+            w.writerow([T('Stół'),T('Część'),T('Materiał'),T('Kolor'),T('Tryb'),T('Ryzyko nawisu [mm²]'),T('Styk [mm²]')])
             for nazwa,grupa in plan:
                 for c in grupa:
-                    w.writerow([nazwa,c.nazwa,c.material,kod_koloru(c.kolor),c.tryb,
+                    w.writerow([nazwa,c.nazwa,c.material,kod_koloru(c.kolor),T(c.tryb),
                                 round(c.ocena.pole_nawisow,2) if c.ocena else '',
                                 round(c.ocena.pole_styku,2) if c.ocena else ''])
         pliki.append(str(raport))

@@ -12,6 +12,7 @@ from statywy_wymiary import (DOMYSLNE, GWINT_DZ, GWINT_SKOK, OPCJE, OPIS_OPCJI, 
                              dopasuj, opis_statywu, wylicz, tryb_czesci, kolor_czesci, TRYBY, wzor_nogi, PROFILE, KONSTRUKCJE, PRZEBIEGI,
                              KSZTALTY_STOPKI, LUZ_RUCHU, LUZ_WLASNY, MOLETY, WZOR_MECH, ma_molet, pol_szerokosci_stopki, stopka_wycinek, typ_podeszwy, zasieg_taktycznej)
 from stw_profile_nog import trzon_profilowy, kieszenie
+from stw_jezyk import T
 
 V = App.Vector
 OS_X, OS_Y, OS_Z = V(1, 0, 0), V(0, 1, 0), V(0, 0, 1)
@@ -149,6 +150,16 @@ def zawias_podstawy(p, w):
     return s.common(walec(w.r_obrysu, w.zg+w.a+p['Plyta']+2, z=-w.zg-w.a-1))
 
 
+def helisa(skok, wysokosc, promien):
+    """Linia śrubowa z osobną krawędzią na każdy zwój.
+
+    `Part.makeHelix` daje jedną krawędź na całą długość. Bryła z niej wygląda poprawnie, ale przy części
+    długości cięcie w FreeCAD 26.3 po cichu niczego nie wycina. Zero na końcu to kąt stożka: bez niego
+    `makeLongHelix` zwęża się o 1°.
+    """
+    return Part.Wire(Part.makeLongHelix(skok, wysokosc, promien, 0.).Edges)
+
+
 def narzedzia_gwintu(p, dol, gora):
     """Bryły do wycięcia gniazda G 1/2: otwór, bruzda gwintu i fazy wejściowe."""
     wys = .640327*GWINT_SKOK
@@ -156,30 +167,44 @@ def narzedzia_gwintu(p, dol, gora):
     rmin = rmax-wys
     tg = math.tan(math.radians(27.5))   # Whitworth: 55°, wierzchołek i dno ścięte do P/6
     zapas = .15
-    hel = Part.makeHelix(GWINT_SKOK, gora-dol+2*GWINT_SKOK, rmin)
+    linia = helisa(GWINT_SKOK, gora-dol+2*GWINT_SKOK, rmin)
     pol_dna, pol_otwarcia = GWINT_SKOK/12, GWINT_SKOK*5/12+zapas*tg
     profil = [V(rmin-zapas, 0, -pol_otwarcia), V(rmax, 0, -pol_dna), V(rmax, 0, pol_dna), V(rmin-zapas, 0, pol_otwarcia)]
-    bruzda = Part.Wire(hel.Edges).makePipeShell([Part.makePolygon(profil+[profil[0]])], True, True)
+    bruzda = linia.makePipeShell([Part.makePolygon(profil+[profil[0]])], True, True)
     bruzda.translate(V(0, 0, dol-GWINT_SKOK))
     f = wys+.4
     fazy = [Part.makeCone(rmin+f, rmin, f, V(0, 0, gora), V(0, 0, -1)), Part.makeCone(rmin+f, rmin, f, V(0, 0, dol))]
     return [walec(rmin, 400, z=-200), bruzda]+fazy
 
 
+def _wytnij_narzedzia(s, narzedzia, ogranicznik):
+    """Wynik cięcia albo None. Część wydań FreeCAD zgłasza wyjątek tam, gdzie inne oddają wadliwą bryłę."""
+    otwor, bruzda, *fazy = [n if ogranicznik is None else n.common(ogranicznik) for n in narzedzia]
+    try:
+        gladki = s.cut(otwor)
+        wynik = gladki.cut(bruzda)
+        # Cięcie bez błędu to za mało: zwoje muszą naprawdę zniknąć z materiału.
+        if gladki.Volume-wynik.Volume < .5*gladki.common(bruzda).Volume or wynik.Volume >= gladki.Volume-1:
+            return None
+        for faza in fazy:
+            wynik = wynik.cut(faza)
+        return wynik if wynik.isValid() else None
+    except Exception:   # OCCError albo CADKernelError; klasa zależy od wydania FreeCAD
+        return None
+
+
 def wytnij_gwint(s, luz, dol, gora, ogranicznik=None):
     """Wycina gniazdo G 1/2 o zadanym luzie promieniowym.
 
     Przy niektórych wartościach luzu (np. dokładnie 0,30 mm w podstawie statywu) krawędzie fazy i bruzdy
-    wypadają w OpenCASCADE na sobie i cięcie daje niepoprawną bryłę. Wtedy luz przesuwa się o 0,004 mm,
-    czyli wielokrotnie mniej niż dokładność druku.
+    wypadają w OpenCASCADE na sobie i cięcie się nie udaje. Wtedy luz przesuwa się o kilka tysięcznych
+    milimetra, czyli wielokrotnie mniej niż dokładność druku.
     """
-    for poprawka in (0., .004, -.004):
-        t = s
-        for narzedzie in narzedzia_gwintu({'Kompensacja': luz+poprawka}, dol, gora):
-            t = t.cut(narzedzie if ogranicznik is None else narzedzie.common(ogranicznik))
-        if t.isValid():
-            break
-    return t
+    for poprawka in (0., .004, -.004, .008, -.008):
+        wynik = _wytnij_narzedzia(s, narzedzia_gwintu({'Kompensacja': luz+poprawka}, dol, gora), ogranicznik)
+        if wynik is not None:
+            return wynik
+    raise ValueError(T('Nie udało się wyciąć gwintu G 1/2. Zmień luz gwintu o 0,05 mm.'))
 
 
 def rowki_obrzeza(p, promien, z0, wys, srodek=None, pomin=()):
@@ -373,7 +398,7 @@ def noga(p, w, wzor, o):
     # Jedno wspólne scalenie zamiast setek kolejnych: kilkanaście razy szybciej.
     s = s.fuse(zeby)
     if len(s.Solids) != 1 or not s.isValid():
-        raise ValueError('Molet nie połączył się z nogą; zmień podziałkę lub wysokość.')
+        raise ValueError(T('Molet nie połączył się z nogą; zmień podziałkę lub wysokość.'))
     return s.Solids[0], len(zeby), liczba, ubytek
 
 
@@ -475,7 +500,7 @@ def stopka(p, w, typ, p_podeszwy=None):
     wpust = jaskolczy_ogon(p, w, 0)
     wpust.translate(V(0, 0, spod))
     s = otwory_zawiasu(p, w.d, s, 1).cut(wpust)
-    return bryla(s, 'uchwyt stopki'), podeszwa(p_podeszwy or p, w, typ, spod)
+    return bryla(s, T('uchwyt stopki')), podeszwa(p_podeszwy or p, w, typ, spod)
 
 
 def podeszwa(p, w, typ, spod):
@@ -797,7 +822,7 @@ def kolizje(p, cz, kat, pochylenie):
     pary = [('podstawa', cz['podstawa'], k, s) for k, s in jedna.items()]
     nazwy = list(jedna)
     pary += [(a, jedna[a], b, jedna[b]) for i, a in enumerate(nazwy) for b in nazwy[i+1:]]
-    pary += [(a, jedna[a], 'sąsiednia '+b, sasiad[b]) for a in nazwy for b in nazwy]
+    pary += [(a, jedna[a], T('sąsiednia ')+b, sasiad[b]) for a in nazwy for b in nazwy]
     return [f'{a} – {b}' for a, s, b, t in pary
             if s.BoundBox.intersect(t.BoundBox) and s.common(t).Volume > .05]
 
@@ -861,9 +886,9 @@ class Model:
             setattr(obj, k, wartosci)
             setattr(obj, k, DOMYSLNE[k])
         obj.addProperty('App::PropertyBool', 'GwintRzeczywisty', 'Wymiary',
-                        'Wycina gwint G 1/2. Bez niego zostaje gładki otwór i podgląd liczy się szybciej.')
+                        T('Wycina gwint G 1/2. Bez niego zostaje gładki otwór i podgląd liczy się szybciej.'))
         obj.GwintRzeczywisty = True
-        obj.addProperty('App::PropertyString', 'Stan', 'Diagnostyka', 'Wymiary statywu, poprawki programu i kolizje')
+        obj.addProperty('App::PropertyString', 'Stan', 'Diagnostyka', T('Wymiary statywu, poprawki programu i kolizje'))
         obj.setEditorMode('Stan', 1)
 
     @staticmethod
@@ -914,7 +939,7 @@ class Model:
             self.zbuduj(obj)
         except Exception as e:
             obj.Stan = str(e)
-            App.Console.PrintError(f'Statywy: {e}\n')
+            App.Console.PrintError(T("Statywy: {0}\n").format(e))
             raise
 
     def zbuduj(self, obj):
@@ -922,35 +947,35 @@ class Model:
         cz = generuj(p, o, obj.GwintRzeczywisty)
         stan = opis_statywu(p, cz['w'])
         if uwagi:
-            stan.append('Dopasowano: '+', '.join(uwagi))
-            App.Console.PrintWarning('Statywy dopasowały wymiary:\n  '+'\n  '.join(uwagi)+'\n')
+            stan.append(T('Dopasowano: ')+', '.join(uwagi))
+            App.Console.PrintWarning(T('Statywy dopasowały wymiary:\n  ')+'\n  '.join(uwagi)+'\n')
         if o['Wzor'] != wzor_nogi(o):
-            stan.append('Molet i pancerz działają tylko na prostym klasycznym wycinku walca; wybór wzoru zachowano')
+            stan.append(T('Molet i pancerz działają tylko na prostym klasycznym wycinku walca; wybór wzoru zachowano'))
         if o['TypStopki'] != typ_podeszwy(o):
-            stan.append('Półokrągła podeszwa działa tylko ze stopką prostokątną; pozostałe mają płaską')
+            stan.append(T('Półokrągła podeszwa działa tylko ze stopką prostokątną; pozostałe mają płaską'))
         if ma_molet(o) and not cz['zeby']:
-            stan.append('Brak miejsca na molet')
-        stan.append(f"Noga: {o['ProfilNogi']}, {o['BudowaNogi']}; objętość {cz['noga'].Volume/1000:.2f} cm³")
+            stan.append(T('Brak miejsca na molet'))
+        stan.append(T("Noga: {0}, {1}; objętość {2:.2f} cm³").format(T(o['ProfilNogi']), T(o['BudowaNogi']), cz['noga'].Volume/1000))
         if o['BudowaNogi'] in KONSTRUKCJE[2:]:
-            stan.append(f"Kieszenie: {cz['kieszenie']}, usunięto {cz['ubytek']/1000:.2f} cm³" if cz['kieszenie'] else 'Brak miejsca na kieszenie przy wybranej ściance i wymiarach')
+            stan.append(T("Kieszenie: {0}, usunięto {1:.2f} cm³").format(cz['kieszenie'], cz['ubytek']/1000) if cz['kieszenie'] else T('Brak miejsca na kieszenie przy wybranej ściance i wymiarach'))
         if o['BudowaNogi'] == KONSTRUKCJE[1] and o['ProfilNogi'] == PROFILE[0]:
-            stan.append('Klasyczny wycinek walca już wykorzystuje pełną dostępną obwiednię; heavy duty pozostawia go pełnym')
+            stan.append(T('Klasyczny wycinek walca już wykorzystuje pełną dostępną obwiednię; heavy duty pozostawia go pełnym'))
         if o['BudowaNogi'] != KONSTRUKCJE[0]:
-            stan.append('Wariant konstrukcyjny bez potwierdzonej nośności; wymaga prób obciążeniowych')
+            stan.append(T('Wariant konstrukcyjny bez potwierdzonej nośności; wymaga prób obciążeniowych'))
         if o['Widok'] == 'Do druku':
             from stw_produkcja import stoly, podglad
             plan = stoly(p,o,cz)
             czesci = podglad(plan,p)
-            stan.append(f'{len(plan)} osobnych stołów. Ten obiekt jest podglądem; do zapisu użyj Eksportuj oddzielne 3MF (wybierz części)')
+            stan.append(T("{0} osobnych stołów. Ten obiekt jest podglądem; do zapisu użyj Eksportuj oddzielne 3MF (wybierz części)").format(len(plan)))
             oceny = [c.ocena for _,grupa in plan for c in grupa if c.ocena is not None]
             if oceny:
-                stan.append(f'FDM: {len(oceny)} ocenionych części, potencjalne nawisy {sum(a.pole_nawisow for a in oceny):.1f} mm²; sprawdź mostki i podpory w slicerze')
+                stan.append(T("FDM: {0} ocenionych części, potencjalne nawisy {1:.1f} mm²; sprawdź mostki i podpory w slicerze").format(len(oceny), sum(a.pole_nawisow for a in oceny)))
             else:
-                stan.append('FDM: analiza nawisów wyłączona')
+                stan.append(T('FDM: analiza nawisów wyłączona'))
         else:
             czesci = zlozenie(p, cz, o['Widok'], o)
             zle = kolizje(p, cz, *polozenie(p, o['Widok'], cz['w']))
-            stan.append('KOLIZJA: '+', '.join(zle) if zle else 'Kolizji brak')
+            stan.append('KOLIZJA: '+', '.join(zle) if zle else T('Kolizji brak'))
         obj.Shape = Part.Compound([s for s, _ in czesci])
         if App.GuiUp:
             obj.ViewObject.DiffuseColor = [kolor for s, kolor in czesci for _ in s.Faces]
