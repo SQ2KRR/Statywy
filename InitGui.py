@@ -16,28 +16,19 @@ class StatywyWorkbench(Gui.Workbench):
         self.__class__.Icon = str(Path(statywy_wymiary.__file__).with_name('ikony') / 'statywy.svg')
 
     def Initialize(self):
-        import statywy_gui
+        import stw_polecenia
         from stw_jezyk import dodaj_menu_jezyka
-        polecenia = statywy_gui.zarejestruj()
-        self.appendToolbar('Statywy', polecenia)
-        self.appendMenu('Statywy', polecenia)
+        stw_polecenia.zarejestruj(self)
         dodaj_menu_jezyka(self, 'Statywy')
 
     def Activated(self):
-        # Pierwsze wejście otwiera ustawienia; anulowanie niczego nie tworzy.
-        if getattr(self, '_pokazano_start', False):
-            return
-        self._aktywne = True
-        from statywy_gui import QtCore
-        def otworz():
-            if getattr(self, '_aktywne', False) and not getattr(self, '_pokazano_start', False):
-                self._pokazano_start = True
-                import FreeCADGui as Gui
-                Gui.runCommand('Statywy_MiniQFH')
-        QtCore.QTimer.singleShot(0, otworz)
+        # Panel boczny jest głównym miejscem pracy, tak jak w pozostałych dodatkach SQ2KRR.
+        from stw_panel import pokaz_panel
+        pokaz_panel()
 
     def Deactivated(self):
-        self._aktywne = False
+        from stw_panel import ukryj_panel
+        ukryj_panel()
 
     def GetClassName(self):
         return 'Gui::PythonWorkbench'

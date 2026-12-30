@@ -1,8 +1,8 @@
 > Szczegółowy opis. Aktualną wersję i pobieranie podaje [strona projektu](../README.md).
 
-# Statywy 2.1 – opis szczegółowy
+# Statywy 3.0 – opis szczegółowy
 
-**Okno ustawień:** Okno ustawień otwiera się automatycznie przy pierwszym wejściu do środowiska; jest wycentrowane i dopasowane do dostępnego ekranu. Anuluj nie tworzy statywu.
+**Panel:** od wersji 3.0 cała praca odbywa się w panelu bocznym po prawej stronie. Otwiera się sam po wybraniu środowiska Statywy.
 
 Dodatek do FreeCAD-a. Generuje składany statyw z gwintem G 1/2 (antena GNSS, mikrofon, uchwyt telefonu): nogi domykają się w walec, a części drukują się płasko. Od wersji 1.0 także obudowę mikrofonu na gotową wkładkę.
 
@@ -16,10 +16,30 @@ Dodatek do FreeCAD-a. Generuje składany statyw z gwintem G 1/2 (antena GNSS, mi
 2. Rozpakuj tam nowy katalog `Statywy` i uruchom program ponownie.
 3. Wybierz środowisko **Statywy**.
 
+## Panel (3.0)
+
+| Zrzut panelu z FreeCAD 1.1.3 uruchomionego bez ekranu | |
+|---|---|
+| ![Krok 1: galeria projektów z obrazkami](../grafiki/panel-galeria-3.0.webp) | ![Krok 2: wymiary z podglądem](../grafiki/panel-wymiary-3.0.webp) |
+
+Obrazki w galerii to rendery modelu CAD z programu.
+
+- **Nagłówek:** nazwa i wersja, **?** (włącza i wyłącza podpowiedzi w panelu), **Wygląd** (jasny albo ciemny), przycisk języka z flagą i **Menu** (druk, eksport wybranych części, nowy dokument).
+- **Prosty / Zaawansowany:** prosty pokazuje najważniejsze wymiary, zaawansowany wszystkie. Wybór jest zapamiętany.
+- **Szukanie:** wpisz część nazwy opcji, np. „bieżnik”, i naciśnij Enter. Panel otworzy jej zakładkę i obrysuje pole.
+- **1. Co projektujesz:** galeria w czterech grupach: statyw (mini, heavy duty, mech, taktyczny), uchwyt telefonu (z przekładnią zębatą, ze śrubą, na statyw), mikrofon (obudowa studyjna, butelka, kosz z zaciskiem) i elementy systemowe (zacisk, wysięgnik, podstawa obrotowa, kosz). Kliknięcie obrazka zaczyna nowy projekt, a lista się zwija.
+- **2. Wymiary i opcje:** podgląd na górze, pod nim wszystkie pola. Podgląd zmienia się razem z wymiarami.
+- **Na dole:** stan projektu (● gotowe, ▲ ostrzeżenie, ■ błąd, ○ informacja), **Utwórz w dokumencie** (albo **Zapisz zmiany** dla edytowanego projektu) i **Do druku (3MF)**.
+- **Edycja:** zaznacz projekt Statywów w drzewie, a otworzy się w panelu. Dawne polecenia „Zmień…” nie są już potrzebne.
+- **Pasek i menu:** na pasku są dwie ikony, panel i druk. Menu **Statywy › Nowy** ma te same projekty co galeria, z obrazkami.
+- **Kółko myszy** przewija panel i nie zmienia liczb w polach, dopóki pole nie ma kursora.
+
+## Język interfejsu (3.0)
+
+Przycisk z flagą w nagłówku panelu albo menu **Statywy › Język / Language** daje do wyboru: Auto (jak FreeCAD), polski, angielski i rosyjski. Wybór jest wspólny dla wszystkich dodatków SQ2KRR. Po zmianie program proponuje ponowne uruchomienie FreeCAD: dopiero wtedy cały interfejs, razem z menu i opisami właściwości, jest w nowym języku. FreeCAD przed zamknięciem zapyta o niezapisane pliki.
+
 ## Obsługa
 
-- **Nowy statyw** – okno z najważniejszymi wymiarami. „Pokaż wszystkie wymiary” odsłania resztę.
-- **Zmień wymiary** – to samo okno dla istniejącego statywu. Wymiary można też zmieniać w panelu właściwości.
 - **Przygotuj osobne stoły i 3MF** – otwiera po jednym niezależnym dokumencie FreeCAD na każdy stół i okno wyboru plików. Tak samo działa wybranie „Do druku” w oknie nowego statywu lub zmiany wymiarów. Dokument produkcyjny jest migawką; po zmianie wymiarów utwórz go ponownie.
 - **Eksportuj oddzielne 3MF (wybierz części)** – zaznacz całe stoły lub konkretne części. Każdy zaznaczony stół trafia do osobnego 3MF, każde zaznaczone ciało ma lokalną siatkę i własną translację w elemencie build. Opcjonalne STL i pojedyncze 3MF trafiają do podkatalogów STL i Osobne_3MF. Zestaw nie zawiera śrub ani metalowych nakrętek.
 - **Nakrętka górna / dolna** – osobny wybór motylka tradycyjnego, dwuramiennego, trójramiennego, pięcioramiennego, moletowanego, żebrowanego lub metalowej nakrętki. Nadal działa automatyczny dobór długości śrub i gniazda nakrętki M3/M4.

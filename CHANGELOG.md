@@ -1,5 +1,15 @@
 # Historia zmian
 
+## 3.0 — 30.12.2026
+
+- Jeden panel boczny zamiast trzynastu przycisków z tekstem. Krok 1 „Co projektujesz” to galeria z obrazkami (statywy, uchwyty telefonu, mikrofony, elementy systemowe), krok 2 to wymiary i opcje z podglądem na żywo. Główny przycisk i „Do druku” są zawsze na dole.
+- Uchwyt telefonu z przekładnią zębatą ma własną kartę w galerii i pozycję w menu.
+- Zaznaczenie projektu w drzewie otwiera go w panelu do edycji. Dawne polecenia „Zmień…”, które były wyszarzone bez zaznaczenia, zniknęły z paska i menu.
+- Pasek ma dwie ikony: panel i druk. Menu: Nowy (z obrazkami), Do druku, Eksport wybranych części, Język / Language.
+- Przycisk języka z flagą w nagłówku panelu. Wybór jest wspólny dla wszystkich dodatków SQ2KRR, a program proponuje ponowne uruchomienie FreeCAD, żeby cały interfejs zmienił język naraz.
+- Panel według wspólnego standardu: tryb prosty i zaawansowany, szukanie opcji, przycisk „?” wyłączający podpowiedzi, „Wygląd”, kółko myszy nie zmienia liczb.
+- Uchwyt telefonu na statyw dostał tryb prosty.
+
 ## 2.1 — 30.12.2026
 
 - Nowy bieżnik „Szczotka – kołki w okręgach”, wzorowany na silikonowej myjce: kołki co najmniej 1,2 mm średnicy na współśrodkowych okręgach. Kołki przecięte brzegiem podeszwy są pomijane. Razem jest dziesięć bieżników.

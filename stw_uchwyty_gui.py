@@ -9,6 +9,7 @@ from stw_dokumenty_produkcji import utworz_dokumenty
 from statywy_wymiary import WERSJA
 from stw_jezyk import T, Lista
 
+PODSTAWOWE_TEL={'ZaciskTel','MocowanieTel','SzerokoscTel','DlugoscTel','GruboscTel'}
 ETYKIETY={'ZaciskTel':T('Mechanizm zacisku'),'MocowanieTel':T('Mocowanie uchwytu'),'LuzGwintuTel':T('Luz gwintu'),
           'MaterialTel':T('Materiał korpusu'),'MaterialGumyTel':T('Materiał nakładek'),
           'MaterialSprezynyTel':T('Materiał sprężyny drukowanej'),'GrupowanieTel':T('Grupowanie druku')}
@@ -53,6 +54,11 @@ class OknoUchwytu(QtWidgets.QDialog):
         for w in self.pola.values(): w.valueChanged.connect(self.zmien)
         for w in self.wybory.values(): w.currentTextChanged.connect(self.zmien)
         self.formularz=l
+        # Tryb prosty: mechanizm, mocowanie i wymiary telefonu; luzy, materiały i stół mają wartości domyślne.
+        self.wszystkie=QtWidgets.QCheckBox(T('Pokaż wszystkie wymiary'))
+        self.wszystkie.setToolTip(T('Odsłania luzy, sprężyny, materiały i pole druku.'))
+        self.wszystkie.toggled.connect(self.pokaz_wiersze)
+        self.pokaz_wiersze(False)
         panel=QtWidgets.QWidget();panel.setLayout(l)
         scroll=QtWidgets.QScrollArea();scroll.setWidgetResizable(True);scroll.setWidget(panel)
         prawa=QtWidgets.QWidget();r=QtWidgets.QVBoxLayout(prawa)
@@ -75,6 +81,13 @@ class OknoUchwytu(QtWidgets.QDialog):
 
     def done(self,r):
         self.timer.stop();super().done(r)
+
+    def pokaz_wiersze(self,wszystkie):
+        for k,w in {**self.pola,**self.wybory}.items():
+            widoczny=wszystkie or k in PODSTAWOWE_TEL
+            w.setVisible(widoczny)
+            etykieta=self.formularz.labelForField(w)
+            if etykieta is not None: etykieta.setVisible(widoczny)
 
     def dane(self):
         return {**{k:w.value() for k,w in self.pola.items()},**{k:w.currentText() for k,w in self.wybory.items()}}

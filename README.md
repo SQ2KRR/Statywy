@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Statywy.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Statywy"></p>
 
-# Statywy 2.1
+# Statywy 3.0
 
 **Polski** · [English](README.en.md) · [Русский](README.ru.md)
 
@@ -11,9 +11,9 @@ Nogi statywu domykają się w walec, a części drukują się płasko. Mocowanie
 
 | Wersja | Stan | Wymagania | Licencja |
 |:---:|:---:|:---:|:---:|
-| 2.1 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 3.0 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Pobierz wersję 2.1](https://github.com/SQ2KRR/Statywy/raw/main/wydania/Statywy-2.1.zip)
+### [⬇ Pobierz wersję 3.0](https://github.com/SQ2KRR/Statywy/raw/main/wydania/Statywy-3.0.zip)
 
 <table>
 <tr>
@@ -29,7 +29,7 @@ Nogi statywu domykają się w walec, a części drukują się płasko. Mocowanie
 - Molet na nogach, podstawie, stopkach i pokrętłach oraz dziesięć bieżników gumowej podeszwy, w tym szczotka z kołków, przyssawki i agresywne terenowe
 - Elementy na wspólnym złączu M5: zacisk stołowy, wysięgniki, uchwyt telefonu z przekładnią zębatą, kosz mikrofonu
 - Obudowy mikrofonów na gotową wkładkę, w dwóch stylach
-- Podgląd wybranej części na żywo i osobne plansze 3MF według materiału albo koloru
+- Jeden panel boczny: wybór projektu z obrazkami, wymiary z podglądem na żywo i osobne plansze 3MF według materiału albo koloru
 
 ## Instalacja
 
@@ -37,23 +37,23 @@ Nogi statywu domykają się w walec, a części drukują się płasko. Mocowanie
 
 **Ręcznie z paczki:**
 
-1. Pobierz `Statywy-2.1.zip` i rozpakuj go. W środku jest folder `Statywy`.
+1. Pobierz `Statywy-3.0.zip` i rozpakuj go. W środku jest folder `Statywy`.
 2. Usuń cały stary folder `Statywy` z katalogu `Mod` i wstaw tam nowy. Katalog danych pokaże `App.getUserAppDataDir()` w konsoli Pythona FreeCAD.
 3. Uruchom FreeCAD ponownie i wybierz środowisko **Statywy**.
 
 ## Pierwsze kroki
 
-1. Wybierz **Nowy statyw**, a w polu „Wariant statywu” gotowy zestaw wymiarów. Na pierwszy egzemplarz zostaw wymiary bez zmian.
-2. Żeby zmienić jedną część, wybierz ją z listy nad podglądem, na której pierwsza pozycja to „Cały statyw”.
-3. Naciśnij **Przygotuj osobne stoły i 3MF** i wybierz grupy części.
-4. Przygotuj śruby: wariant mini 6 × M3×25, heavy duty 6 × M4×35, a do nich nakrętki i podkładki.
-5. Wciśnij nakrętki w pokrętła, skręć nogi z podstawą i wsuń podeszwy z boku, do oporu.
+1. Wybierz środowisko **Statywy**. Z prawej strony otworzy się panel; gdy go zamkniesz, otworzy go ikona **Panel Statywów**.
+2. W kroku „1. Co projektujesz” kliknij obrazek, np. **Statyw mini** albo **Z przekładnią zębatą**. Na pierwszy egzemplarz zostaw wymiary bez zmian.
+3. W kroku „2. Wymiary i opcje” zmieniaj wymiary i patrz na podgląd. Przycisk **Zaawansowany** odsłania wszystkie opcje, a pole szukania znajduje każdą z nich.
+4. Naciśnij **Utwórz w dokumencie**, a potem **Do druku (3MF)** i wybierz grupy części.
+5. Przygotuj śruby: wariant mini 6 × M3×25, heavy duty 6 × M4×35, a do nich nakrętki i podkładki. Wciśnij nakrętki w pokrętła, skręć nogi z podstawą i wsuń podeszwy z boku, do oporu.
 
 ## Zanim użyjesz
 
-- Autor wydrukował statyw 0.8 z PLA: gwint G 1/2 pasuje i nogi składają się poprawnie, ale motylek nie mieścił się przy dolnym zawiasie, a stopki wyszły za małe. Poprawiono to w wersji 0.9. Wersji od 0.9 do 2.0 nie wydrukowano: nowe części są sprawdzone tylko w programie.
+- Autor wydrukował statyw 0.8 z PLA: gwint G 1/2 pasuje i nogi składają się poprawnie, ale motylek nie mieścił się przy dolnym zawiasie, a stopki wyszły za małe. Poprawiono to w wersji 0.9. Wersji od 0.9 do 3.0 nie wydrukowano: nowe części są sprawdzone tylko w programie.
 - Nośności i trwałości żadnego wariantu nie liczono ani nie mierzono. Uchwyt telefonu, zacisk stołowy i wysięgniki wypróbuj najpierw z atrapą nad miękkim podłożem. Nie używaj ich na pojazdach ani nad ludźmi.
-- 98 testów programu przechodzi w FreeCAD 1.1.3 i 26.3. Okna sprawdzono tylko w FreeCAD 1.1.3 bez ekranu; w 26.3 nie sprawdzono.
+- 104 testy programu przechodzą w FreeCAD 1.1.3 i 26.3. Panel sprawdzono tylko w FreeCAD 1.1.3 bez ekranu; w 26.3 i na zwykłym ekranie nie sprawdzono.
 
 ## Dokumentacja
 

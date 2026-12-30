@@ -597,7 +597,8 @@ class PolecenieProdukcja:
 POLECENIA = {'Statywy_MiniQFH': Polecenie, 'Statywy_Zmien': PolecenieZmien, 'Statywy_Zapisz3MF': PolecenieZapisz3MF, 'Statywy_Produkcja': PolecenieProdukcja}
 
 
-def zarejestruj():
+def zarejestruj(pomin=()):
+    """Polecenia druku i eksportu; `pomin` to nazwy, które od 3.0 obsługuje panel (stw_polecenia)."""
     from stw_uchwyty_gui import PolecenieUchwyt, PolecenieZmienUchwyt, PolecenieDrukUchwytu
     POLECENIA.update(Statywy_Uchwyt=PolecenieUchwyt, Statywy_ZmienUchwyt=PolecenieZmienUchwyt, Statywy_DrukUchwytu=PolecenieDrukUchwytu)
     from stw_mikrofony_gui import PolecenieMikrofon, PolecenieZmienMikrofon, PolecenieDrukMikrofonu
@@ -605,5 +606,6 @@ def zarejestruj():
     from stw_system_gui import PolecenieSystem, PolecenieZmienSystem, PolecenieDrukSystemu
     POLECENIA.update(Statywy_System=PolecenieSystem, Statywy_ZmienSystem=PolecenieZmienSystem, Statywy_DrukSystemu=PolecenieDrukSystemu)
     for nazwa, klasa in POLECENIA.items():
-        Gui.addCommand(nazwa, klasa())
+        if nazwa not in pomin:
+            Gui.addCommand(nazwa, klasa())
     return list(POLECENIA)
