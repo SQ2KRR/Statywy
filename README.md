@@ -37,10 +37,17 @@ Nogi statywu domykają się w walec, a części drukują się płasko. Mocowanie
 2. Usuń stary folder `Statywy` z katalogu `Mod` i wstaw tam nowy. Katalog danych pokaże `App.getUserAppDataDir()` w konsoli Pythona FreeCAD.
 3. Uruchom FreeCAD ponownie i wybierz środowisko **Statywy**.
 
+## Pierwsze kroki
+
+1. Wybierz **Nowy statyw**. Zostaw wymiary domyślne, jeśli budujesz pierwszy egzemplarz.
+2. Naciśnij **Przygotuj osobne stoły i 3MF** i wybierz grupy części. Autor wydrukował cały statyw z PLA.
+3. Przygotuj śruby: 3 × M3×25 na górę i 3 × M3×20 na dół, a do nich nakrętki i podkładki M3.
+4. Wciśnij nakrętki w motylki, skręć nogi z podstawą i wsuń podeszwy z boku, do oporu.
+
 ## Zanim użyjesz
 
-- Nie sprawdzono nośności, siły zacisku, trwałości ani gwintów po wydruku.
-- Uchwyt najpierw wypróbuj z atrapą telefonu nad miękkim podłożem. Nie używaj go na pojazdach ani nad ludźmi.
+- Autor wydrukował statyw 0.8 z PLA: gwint G 1/2 i śruby M3 pasują, a nogi składają się poprawnie. Nośności i trwałości nie sprawdzono.
+- Uchwytu telefonu jeszcze nie wydrukowano. Najpierw wypróbuj go z atrapą telefonu nad miękkim podłożem. Nie używaj go na pojazdach ani nad ludźmi.
 - Testy silnika wykonano w FreeCAD 1.0. Pełnego okna w FreeCAD 1.1 nie sprawdzono.
 
 ## Dokumentacja

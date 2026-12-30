@@ -37,10 +37,17 @@ The tripod legs close into a cylinder and the parts print flat. The antenna moun
 2. Replace the old `Statywy` folder in `Mod` with the new one. Run `App.getUserAppDataDir()` in the FreeCAD Python console to find the data folder.
 3. Restart FreeCAD and select the **Statywy** workbench.
 
+## First steps
+
+1. Choose **Nowy statyw** (new tripod). Keep the default dimensions for your first build.
+2. Press **Przygotuj osobne stoły i 3MF** (prepare separate beds and 3MF) and select the part groups. The author printed the whole tripod in PLA.
+3. Get the screws: 3 × M3×25 for the top hinges and 3 × M3×20 for the bottom, with M3 nuts and washers.
+4. Press the nuts into the wing knobs, screw the legs to the base and slide the soles in from the side until they stop.
+
 ## Before you use it
 
-- Load capacity, clamping force, durability and printed threads have not been tested.
-- Try the phone holder with a dummy phone over a soft surface first. Do not use it on vehicles or above people.
+- The author printed tripod 0.8 in PLA: the G 1/2 thread and M3 screws fit, and the legs fold correctly. Load capacity and durability have not been tested.
+- The phone holder has not been printed yet. Try it with a dummy phone over a soft surface first. Do not use it on vehicles or above people.
 - The engine was tested in FreeCAD 1.0. The full FreeCAD 1.1 interface has not been tested.
 
 ## Documentation
