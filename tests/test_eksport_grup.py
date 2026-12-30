@@ -1,4 +1,7 @@
 # SPDX-License-Identifier: MIT
+import os
+# Testy sprawdzają polskie komunikaty; bez tego język wziąłby się z systemu.
+os.environ.setdefault('SQ2KRR_JEZYK', 'pl')
 import math
 import tempfile
 import unittest

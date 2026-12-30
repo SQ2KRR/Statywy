@@ -1,5 +1,10 @@
 # Historia zmian
 
+## 2.1 — 30.12.2026
+
+- Nowy bieżnik „Szczotka – kołki w okręgach”, wzorowany na silikonowej myjce: kołki co najmniej 1,2 mm średnicy na współśrodkowych okręgach. Kołki przecięte brzegiem podeszwy są pomijane. Razem jest dziesięć bieżników.
+- Testy ustawiają język polski, więc ich wynik nie zależy już od języka systemu.
+
 ## 2.0 — 30.12.2026
 
 - Cały program po angielsku i rosyjsku. Język zmienisz w menu „Język / Language”; domyślnie jest taki jak we FreeCAD.

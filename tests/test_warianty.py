@@ -1,5 +1,8 @@
 # SPDX-License-Identifier: MIT
 """Gotowe warianty statywu i pancerz mecha."""
+import os
+# Testy sprawdzają polskie komunikaty; bez tego język wziąłby się z systemu.
+os.environ.setdefault('SQ2KRR_JEZYK', 'pl')
 import unittest
 import statywy
 from statywy_wymiary import (DOMYSLNE, KONSTRUKCJE, PARAMETRY, PROFILE, WARIANTY, OPIS_WARIANTOW, WZOR_MECH,

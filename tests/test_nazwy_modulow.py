@@ -1,6 +1,9 @@
 # SPDX-License-Identifier: MIT
 """Moduły dodatku nie mogą nosić nazw, które łatwo powtórzyć w innym dodatku FreeCAD-a."""
 import os
+# Testy sprawdzają polskie komunikaty; bez tego język wziąłby się z systemu.
+os.environ.setdefault('SQ2KRR_JEZYK', 'pl')
+import os
 import sys
 import tempfile
 import unittest

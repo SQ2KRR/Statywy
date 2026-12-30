@@ -1,5 +1,8 @@
 # SPDX-License-Identifier: MIT
 """Elementy systemowe: zgodność złączy, bryły, zestawy, druk i dokument."""
+import os
+# Testy sprawdzają polskie komunikaty; bez tego język wziąłby się z systemu.
+os.environ.setdefault('SQ2KRR_JEZYK', 'pl')
 import itertools
 import tempfile
 import unittest

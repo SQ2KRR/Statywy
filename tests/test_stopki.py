@@ -1,5 +1,8 @@
 # SPDX-License-Identifier: MIT
 """Stopki 0.9: wycinek, motylek na dole przy M3×25, pióro i zgodność ze stopką klasyczną."""
+import os
+# Testy sprawdzają polskie komunikaty; bez tego język wziąłby się z systemu.
+os.environ.setdefault('SQ2KRR_JEZYK', 'pl')
 import itertools
 import unittest
 import FreeCAD as App

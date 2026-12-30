@@ -2,6 +2,8 @@
 """Wersja 1.7: pokrętła, bieżnik, wzmocnienie, uchwyt z przekładnią, budowa i kolory elementów systemowych."""
 import math, os, sys, unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# Testy sprawdzają polskie komunikaty; bez tego język wziąłby się z systemu.
+os.environ.setdefault('SQ2KRR_JEZYK', 'pl')
 import statywy
 import stw_system as s
 from statywy_wymiary import PARAMETRY, DOMYSLNE, OPCJE, WARIANTY, KSZTALTY_STOPKI, dopasuj
@@ -69,6 +71,22 @@ class Bieznik(unittest.TestCase):
             ubytek[rodzaj] = gladka-statywy.generuj_czesc('Podeszwy', p, dict(o, Bieznik=rodzaj), False).Volume
         for rodzaj in ('Agresywny – głęboka jodełka', 'Agresywny – klocki'):
             self.assertGreater(ubytek[rodzaj], ubytek['Kostka terenowa'], rodzaj)
+
+    def test_szczotka_ma_kolki_do_wydruku_dysza_04(self):
+        p, o, _ = nastawy('Mini – do anteny', Wzor='Gładki', Bieznik='Szczotka – kołki w okręgach')
+        b = statywy.generuj_czesc('Podeszwy', p, o, False)
+        self.assertTrue(dobra(b))
+        spod = b.BoundBox.ZMin
+        przekroj = b.section(statywy.pudlo(-300, -300, spod+.05, 600, 600, 1e-3))
+        kolka = [k for k in przekroj.Edges if k.Curve.TypeId == 'Part::GeomCircle']
+        self.assertGreater(len(kolka), 30)
+        # Za cienki kołek drukarka z dyszą 0,4 mm zrobi jako nitkę.
+        self.assertGreaterEqual(min(k.Curve.Radius for k in kolka), .6-1e-6)
+        # Nawet przy podziałce 1 mm z pola program nie schodzi poniżej 1,2 mm.
+        p2, o2, _ = nastawy('Mini – do anteny', dict(BieznikPodzialka=1), Wzor='Gładki', Bieznik='Szczotka – kołki w okręgach')
+        b2 = statywy.generuj_czesc('Podeszwy', p2, o2, False)
+        k2 = [k for k in b2.section(statywy.pudlo(-300, -300, spod+.05, 600, 600, 1e-3)).Edges if k.Curve.TypeId == 'Part::GeomCircle']
+        self.assertGreaterEqual(min(k.Curve.Radius for k in k2), .6-1e-6)
 
     def test_przyssawki_zostawiaja_gladka_krawedz(self):
         # Czasza musi być zamknięta gładką gumą dookoła, inaczej nie trzyma powietrza.

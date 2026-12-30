@@ -2,6 +2,8 @@
 """Podgląd pojedynczej części i molet na całym statywie (wersja 1.6)."""
 import os, sys, time, unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# Testy sprawdzają polskie komunikaty; bez tego język wziąłby się z systemu.
+os.environ.setdefault('SQ2KRR_JEZYK', 'pl')
 import statywy
 from statywy_wymiary import PARAMETRY, DOMYSLNE, WARIANTY, dopasuj
 

@@ -540,6 +540,37 @@ def romby_chwytu(x0, z0, krok, glebokosc, zasieg):
     return kierunki
 
 
+def szczotka(podeszwa, z0, krok, glebokosc, guma):
+    """Kołki na współśrodkowych okręgach, jak w silikonowej myjce. Zwraca warstwę do wycięcia z otworami na kołki.
+
+    Kołek ma co najmniej 1,2 mm średnicy, czyli trzy ścieżki dyszy 0,4 mm; cieńszy drukarka FDM zrobi jako
+    nitkę albo pominie. Wysokość do dwóch średnic, bo wyższy kołek z TPU kładzie się przy druku i przy użyciu.
+    Podeszwa drukuje się spodem na stole, więc kołki rosną od stołu, a płyta nad nimi przerzuca mostki
+    o długości odstępu między kołkami.
+    """
+    obrys = podeszwa.BoundBox
+    krok = max(krok, 2.4)
+    d = max(1.2, .5*krok)
+    wys = min(glebokosc or 2*d, 2*d, .4*guma)
+    sx, sy = (obrys.XMin+obrys.XMax)/2, (obrys.YMin+obrys.YMax)/2
+    zasieg = math.hypot(obrys.XLength, obrys.YLength)/2+krok
+    srodki = [(sx, sy)]
+    for k in range(1, int(zasieg/krok)+1):
+        r = k*krok
+        ile = max(6, round(2*math.pi*r/krok))
+        # Co drugi okrąg obrócony o pół kroku, żeby kołki nie układały się w promieniste rzędy.
+        przesuniecie = (math.pi/ile) if k % 2 else 0.
+        srodki += [(sx+r*math.cos(przesuniecie+2*math.pi*i/ile), sy+r*math.sin(przesuniecie+2*math.pi*i/ile)) for i in range(ile)]
+    # Kołek przecięty brzegiem podeszwy zostawiłby skrawek węższy niż ścieżka dyszy, więc zostają tylko całe.
+    zapas = d/2+.4
+    def caly(x, y):
+        return all(podeszwa.isInside(V(x+zapas*math.cos(a), y+zapas*math.sin(a), z0+.05), 1e-4, True)
+                   for a in [i*math.pi/4 for i in range(8)])
+    kolki = [walec(d/2, wys+.2, x, y, z0-.15) for x, y in srodki if caly(x, y)]
+    warstwa = pudlo(obrys.XMin-1, obrys.YMin-1, z0-.1, obrys.XLength+2, obrys.YLength+2, .1+wys)
+    return warstwa.cut(Part.Compound(kolki))
+
+
 def czasze_przyssawek(x0, z0, krok, glebokosc, zasieg, pol):
     """Płytkie czasze w gładkim spodzie. Dociśnięta guma wypycha z nich powietrze i trzyma się gładkiego stołu."""
     d = .78*krok                                   # średnica czaszy; między czaszami zostaje gładka krawędź uszczelniająca
@@ -576,6 +607,8 @@ def bieznik(s, p, w, typ, spod, x0):
         for wiazka in romby_chwytu(x0, z0, krok, glebokosc, math.hypot(zasieg, pol)):
             s = s.cut(wiazka)
         return s
+    if rodzaj.startswith('Szczotka'):
+        return s.cut(szczotka(s, z0, p.get('BieznikPodzialka') or 2.4, p.get('BieznikGlebokosc'), guma))
     if rodzaj == 'Przyssawki':
         return s.cut(czasze_przyssawek(x0, z0, krok, glebokosc, zasieg, pol))
     if agresywny:

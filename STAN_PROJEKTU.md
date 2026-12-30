@@ -1,4 +1,11 @@
-# Stan 2.0
+# Stan 2.1
+
+## Wersja 2.1 (30.12.2026)
+
+- `szczotka()` w `statywy.py`: kołki Ø max(1,2; ½ podziałki) mm, wysokość do dwóch średnic i do 40 % gumy; podziałka co najmniej 2,4 mm. Kołek zostaje tylko wtedy, gdy mieści się w obrysie z zapasem 0,4 mm.
+- Podeszwa drukuje się spodem na stole, więc kołki rosną od stołu, a płyta nad nimi przerzuca mostki ok. 1,2 mm.
+- Testy: 98 przeszło w FreeCAD 1.1.3 i 26.3 (conda-forge). Każdy plik testów ustawia `SQ2KRR_JEZYK=pl`; bez tego w środowisku z angielskim systemem 4 testy z 2.0 nie przechodziły, bo porównują polskie komunikaty.
+- Nie sprawdzono: wydruku. Kołki z TPU 95A będą wyraźnie twardsze niż w myjce silikonowej. Przed całą podeszwą wydrukuj jedną próbną.
 
 ## Wersja 1.9 (30.12.2026)
 

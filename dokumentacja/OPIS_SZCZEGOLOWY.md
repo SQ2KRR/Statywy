@@ -1,6 +1,6 @@
 > Szczegółowy opis. Aktualną wersję i pobieranie podaje [strona projektu](../README.md).
 
-# Statywy 1.9 – opis szczegółowy
+# Statywy 2.1 – opis szczegółowy
 
 **Okno ustawień:** Okno ustawień otwiera się automatycznie przy pierwszym wejściu do środowiska; jest wycentrowane i dopasowane do dostępnego ekranu. Anuluj nie tworzy statywu.
 
@@ -51,13 +51,14 @@ Wybierz część z listy nad podglądem (pierwsza pozycja to „Cały statyw”)
 |---|---|
 | Pokrętła górne / dolne | rodzaj (motylek, 2, 3 lub 5 ramion, moletowane, żebrowane), średnica osobno dla górnych i dolnych, grubość dna, liczba i głębokość zębów |
 | Uchwyty stopek | kształt (wycinek, prostokątna, taktyczna), szerokość, długość, grubość, szerokość i wysokość pióra, molet krawędzi |
-| Podeszwy | bieżnik (dziewięć rodzajów, tabela niżej); podziałka i głębokość |
+| Podeszwy | bieżnik (dziesięć rodzajów, tabela niżej); podziałka i głębokość |
 | Podstawa | średnica, płyta, gwint, molet obrzeża, wzmocnienie |
 
 | Bieżnik | Gdzie | Jak wygląda |
 |---|---|---|
 | Gładki | gładki stół | pełna powierzchnia styku |
 | Przyssawki (1.9) | szkło, lakierowany blat, płytki | płytkie czasze Ø ok. 4 mm z gładką krawędzią dookoła |
+| Szczotka – kołki w okręgach (2.1) | stół, podłoga, lekko nierówne podłoże | kołki Ø 1,2 mm co 2,4 mm na współśrodkowych okręgach, jak w silikonowej myjce; twardsze niż silikon |
 | Maksymalny chwyt – romby (1.9) | wszystko po trochu | ostre romby z krzyżujących się rowków V, podziałka 3 mm |
 | Rowki poprzeczne, wypustki, jodełka | stół, podłoga, beton | drobny wzór do 1 mm |
 | Kostka terenowa | trawa, ziemia | klocki 6 mm |
@@ -65,6 +66,8 @@ Wybierz część z listy nad podglądem (pierwsza pozycja to „Cały statyw”)
 | Agresywny – klocki (1.9) | żwir, luźna ziemia | klocki 8 mm przesunięte w co drugim rzędzie, cięte do 40 % gumy |
 
 Przyssawki działają tylko na gładkiej, czystej powierzchni i przy dociśnięciu; to nie jest przyssawka z dźwignią. Siły żadnego bieżnika nikt nie mierzył.
+
+![Model CAD: bieżnik „Szczotka – kołki w okręgach”, wersja 2.1](../grafiki/bieznik-szczotka-2.1.webp)
 
 ![Model CAD: bieżniki dodane w 1.9 – romby, przyssawki, głęboka jodełka, klocki](../grafiki/bieznik-1.9.webp)
 
