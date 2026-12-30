@@ -17,8 +17,8 @@ The tripod legs close into a cylinder and the parts print flat. The antenna moun
 
 <table>
 <tr>
-<td width="33%" align="center"><img src="grafiki/statyw_rozlozony.webp" alt="CAD model: heavy-duty variant unfolded, version 1.7"><br><sub>CAD model: heavy-duty variant unfolded, version 1.7</sub></td>
-<td width="33%" align="center"><img src="grafiki/statyw_zlozony.webp" alt="CAD model: heavy-duty variant folded, version 1.7"><br><sub>CAD model: heavy-duty variant folded, version 1.7</sub></td>
+<td width="33%" align="center"><img src="grafiki/wydruk/odbiornik-antena-statyw.webp" alt="Printed tripod with a QFH antenna and an RTK receiver"><br><sub>Printed tripod with a QFH antenna and an RTK receiver</sub></td>
+<td width="33%" align="center"><img src="grafiki/wydruk/nogi-statywu.webp" alt="Print: legs, wing knobs and rubber soles"><br><sub>Print: legs, wing knobs and rubber soles</sub></td>
 <td width="33%" align="center"><img src="grafiki/uchwyt_przekladnia.webp" alt="CAD model: geared phone holder, version 1.7"><br><sub>CAD model: geared phone holder, version 1.7</sub></td>
 </tr>
 </table>
@@ -58,6 +58,7 @@ The tripod legs close into a cylinder and the parts print flat. The antenna moun
 ## Documentation
 
 - [Test status (Polish)](STAN_PROJEKTU.md)
+- [Print gallery (Polish)](grafiki/wydruk/README.md)
 - [Changelog (Polish)](CHANGELOG.md)
 - [Detailed description (Polish)](dokumentacja/OPIS_SZCZEGOLOWY.md)
 - [Report a problem](https://github.com/SQ2KRR/Statywy/issues)

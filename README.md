@@ -17,8 +17,8 @@ Nogi statywu domykają się w walec, a części drukują się płasko. Mocowanie
 
 <table>
 <tr>
-<td width="33%" align="center"><img src="grafiki/statyw_rozlozony.webp" alt="Model CAD: wariant heavy duty rozłożony, wersja 1.7"><br><sub>Model CAD: wariant heavy duty rozłożony, wersja 1.7</sub></td>
-<td width="33%" align="center"><img src="grafiki/statyw_zlozony.webp" alt="Model CAD: wariant heavy duty złożony, wersja 1.7"><br><sub>Model CAD: wariant heavy duty złożony, wersja 1.7</sub></td>
+<td width="33%" align="center"><img src="grafiki/wydruk/odbiornik-antena-statyw.webp" alt="Wydrukowany statyw z anteną QFH i odbiornikiem RTK"><br><sub>Wydrukowany statyw z anteną QFH i odbiornikiem RTK</sub></td>
+<td width="33%" align="center"><img src="grafiki/wydruk/nogi-statywu.webp" alt="Wydruk: nogi, motylki i gumowe podeszwy"><br><sub>Wydruk: nogi, motylki i gumowe podeszwy</sub></td>
 <td width="33%" align="center"><img src="grafiki/uchwyt_przekladnia.webp" alt="Model CAD: uchwyt telefonu z przekładnią, wersja 1.7"><br><sub>Model CAD: uchwyt telefonu z przekładnią, wersja 1.7</sub></td>
 </tr>
 </table>
@@ -58,6 +58,7 @@ Nogi statywu domykają się w walec, a części drukują się płasko. Mocowanie
 ## Dokumentacja
 
 - [Co sprawdzono](STAN_PROJEKTU.md)
+- [Galeria wydruku](grafiki/wydruk/README.md)
 - [Historia zmian](CHANGELOG.md)
 - [Szczegółowy opis](dokumentacja/OPIS_SZCZEGOLOWY.md)
 - [Zgłoś błąd](https://github.com/SQ2KRR/Statywy/issues)

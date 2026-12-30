@@ -17,8 +17,8 @@
 
 <table>
 <tr>
-<td width="33%" align="center"><img src="grafiki/statyw_rozlozony.webp" alt="CAD-модель: вариант heavy duty разложен, версия 1.7"><br><sub>CAD-модель: вариант heavy duty разложен, версия 1.7</sub></td>
-<td width="33%" align="center"><img src="grafiki/statyw_zlozony.webp" alt="CAD-модель: вариант heavy duty сложен, версия 1.7"><br><sub>CAD-модель: вариант heavy duty сложен, версия 1.7</sub></td>
+<td width="33%" align="center"><img src="grafiki/wydruk/odbiornik-antena-statyw.webp" alt="Напечатанный штатив с антенной QFH и приёмником RTK"><br><sub>Напечатанный штатив с антенной QFH и приёмником RTK</sub></td>
+<td width="33%" align="center"><img src="grafiki/wydruk/nogi-statywu.webp" alt="Печать: ножки, барашки и резиновые подошвы"><br><sub>Печать: ножки, барашки и резиновые подошвы</sub></td>
 <td width="33%" align="center"><img src="grafiki/uchwyt_przekladnia.webp" alt="CAD-модель: держатель телефона с передачей, версия 1.7"><br><sub>CAD-модель: держатель телефона с передачей, версия 1.7</sub></td>
 </tr>
 </table>
@@ -58,6 +58,7 @@
 ## Документация
 
 - [Что проверено (на польском)](STAN_PROJEKTU.md)
+- [Галерея печати (на польском)](grafiki/wydruk/README.md)
 - [История изменений (на польском)](CHANGELOG.md)
 - [Подробное описание (на польском)](dokumentacja/OPIS_SZCZEGOLOWY.md)
 - [Сообщить об ошибке](https://github.com/SQ2KRR/Statywy/issues)
