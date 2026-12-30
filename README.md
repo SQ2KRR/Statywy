@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Statywy.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Statywy"></p>
 
-# Statywy 1.7
+# Statywy 1.8
 
 **Polski** · [English](README.en.md) · [Русский](README.ru.md)
 
@@ -11,9 +11,9 @@ Nogi statywu domykają się w walec, a części drukują się płasko. Mocowanie
 
 | Wersja | Stan | Wymagania | Licencja |
 |:---:|:---:|:---:|:---:|
-| 1.7 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 1.8 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Pobierz wersję 1.7](https://github.com/SQ2KRR/Statywy/raw/main/wydania/Statywy-1.7.zip)
+### [⬇ Pobierz wersję 1.8](https://github.com/SQ2KRR/Statywy/raw/main/wydania/Statywy-1.8.zip)
 
 <table>
 <tr>
@@ -33,7 +33,11 @@ Nogi statywu domykają się w walec, a części drukują się płasko. Mocowanie
 
 ## Instalacja
 
-1. Pobierz `Statywy-1.7.zip` i rozpakuj go. W środku jest folder `Statywy`.
+**Z menedżera dodatków FreeCAD.** Usuń z katalogu `Mod` kopię zainstalowaną ręcznie. W ustawieniach menedżera, w tabeli **Custom repositories**, dodaj adres `https://github.com/SQ2KRR/Statywy` i gałąź `main`. Potem znajdź dodatek na liście i zainstaluj go.
+
+**Ręcznie z paczki:**
+
+1. Pobierz `Statywy-1.8.zip` i rozpakuj go. W środku jest folder `Statywy`.
 2. Usuń cały stary folder `Statywy` z katalogu `Mod` i wstaw tam nowy. Katalog danych pokaże `App.getUserAppDataDir()` w konsoli Pythona FreeCAD.
 3. Uruchom FreeCAD ponownie i wybierz środowisko **Statywy**.
 

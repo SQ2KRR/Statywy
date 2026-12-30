@@ -1,4 +1,8 @@
-# Stan 1.7
+# Stan 1.8
+
+## Znany błąd
+
+W FreeCAD 26.3 ustawienie **Luźny – 0,30 mm** z prawdziwym gwintem kończy się błędem `Invalid input shape for boolean CUT`. Luzy 0,10 i 0,20 mm działają. Błąd był już w wersji 1.7; wykrywa go `tests/test_luz_gwintu.py`.
 
 ## Wersja 1.7 (30.12.2026)
 

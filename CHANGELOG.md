@@ -1,5 +1,10 @@
 # Historia zmian
 
+## 1.8 — 30.12.2026
+
+- Dodatek można zainstalować i aktualizować z menedżera dodatków FreeCAD. Adres repozytorium podajesz raz w ustawieniach menedżera.
+- Środowisko ma własną ikonę.
+
 ## 1.7 — 30.12.2026
 
 - Pokrętła: osobna średnica górnych i dolnych, grubość dna, liczba i głębokość zębów albo żeber.

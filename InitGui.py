@@ -8,6 +8,11 @@ class StatywyWorkbench(Gui.Workbench):
     MenuText = 'Statywy'
     ToolTip = 'Składane statywy, wysięgniki, uchwyty telefonu oraz obudowy i kosze mikrofonów'
 
+    def __init__(self):
+        from pathlib import Path
+        import statywy_wymiary
+        self.__class__.Icon = str(Path(statywy_wymiary.__file__).with_name('ikony') / 'statywy.svg')
+
     def Initialize(self):
         import statywy_gui
         polecenia = statywy_gui.zarejestruj()
