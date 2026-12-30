@@ -43,8 +43,8 @@ The tripod legs close into a cylinder and the parts print flat. The antenna moun
 
 ## First steps
 
-1. Choose **New tripod** and pick a ready set of dimensions in “Wariant statywu” (tripod variant). Keep the dimensions unchanged for your first build.
-2. To change one part, pick it from the list above the preview, whose first entry is “Cały statyw” (whole tripod).
+1. Choose **New tripod** and pick a ready set of dimensions in “Tripod variant”. Keep the dimensions unchanged for your first build.
+2. To change one part, pick it from the list above the preview, whose first entry is “Whole tripod”.
 3. Press **Prepare separate plates and 3MF** and select the part groups.
 4. Get the screws: 6 × M3×25 for the mini variant or 6 × M4×35 for heavy duty, with nuts and washers.
 5. Press the nuts into the knobs, screw the legs to the base and slide the soles in from the side until they stop.
