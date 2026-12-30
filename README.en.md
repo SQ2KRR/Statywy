@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Statywy.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Statywy"></p>
 
-# Statywy 1.8
+# Statywy 1.9
 
 [Polski](README.md) · **English** · [Русский](README.ru.md)
 
@@ -11,9 +11,9 @@ The tripod legs close into a cylinder and the parts print flat. The antenna moun
 
 | Version | Status | Requires | Licence |
 |:---:|:---:|:---:|:---:|
-| 1.8 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 1.9 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Download version 1.8](https://github.com/SQ2KRR/Statywy/raw/main/wydania/Statywy-1.8.zip)
+### [⬇ Download version 1.9](https://github.com/SQ2KRR/Statywy/raw/main/wydania/Statywy-1.9.zip)
 
 <table>
 <tr>
@@ -26,7 +26,7 @@ The tripod legs close into a cylinder and the parts print flat. The antenna moun
 ## Features
 
 - Four tripod variants: mini, heavy duty, mech and tactical; each part is edited separately
-- Knurling on legs, base, feet and knobs, and five tread patterns for the rubber soles
+- Knurling on legs, base, feet and knobs, and nine tread patterns for the rubber soles, including suction cups and aggressive off-road ones
 - Parts on a shared M5 joint: table clamp, booms, a geared phone holder and a microphone shock mount
 - Microphone housings for a ready-made capsule, in two styles
 - Live preview of the selected part, and separate 3MF plates by material or colour
@@ -37,7 +37,7 @@ The tripod legs close into a cylinder and the parts print flat. The antenna moun
 
 **By hand from the package:**
 
-1. Download `Statywy-1.8.zip` and extract it. It contains the `Statywy` folder.
+1. Download `Statywy-1.9.zip` and extract it. It contains the `Statywy` folder.
 2. Delete the whole old `Statywy` folder from `Mod` and put the new one there. Run `App.getUserAppDataDir()` in the FreeCAD Python console to find the data folder.
 3. Restart FreeCAD and select the **Statywy** workbench.
 
@@ -51,9 +51,9 @@ The tripod legs close into a cylinder and the parts print flat. The antenna moun
 
 ## Before you use it
 
-- The author printed tripod 0.8 in PLA: the G 1/2 thread fits and the legs fold correctly, but the wing knob did not fit at the bottom hinge and the feet came out too small. This was corrected in version 0.9. Versions 0.9 to 1.7 have not been printed: the new parts have been checked only in the program.
+- The author printed tripod 0.8 in PLA: the G 1/2 thread fits and the legs fold correctly, but the wing knob did not fit at the bottom hinge and the feet came out too small. This was corrected in version 0.9. Versions 0.9 to 1.9 have not been printed: the new parts have been checked only in the program.
 - Load capacity and durability have not been calculated or measured for any variant. Try the phone holder, table clamp and booms with a dummy load over a soft surface first. Do not use them on vehicles or above people.
-- 94 program tests pass in FreeCAD 1.1.3 and 26.3. The windows were checked only in FreeCAD 1.1.3 without a display; they were not checked in 26.3.
+- 96 program tests pass in FreeCAD 1.1.3 and 26.3. The windows were checked only in FreeCAD 1.1.3 without a display; they were not checked in 26.3. Known issue: in some FreeCAD 26.3 installations the 0.30 mm thread clearance with a real thread ends with an error; 0.10 and 0.20 mm work.
 
 ## Documentation
 

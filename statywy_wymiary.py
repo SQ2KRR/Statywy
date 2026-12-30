@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 from stw_zlacza import LBY, NAKRETKI, dobierz, najkrotsza, najmniejsze_ucho
 
-WERSJA = '1.8'
+WERSJA = '1.9'
 PROFILE = ['Wycinek walca (klasyczny)', 'Okrągły / owalny', 'Trójkątny zaokrąglony', 'Prostokątny zaokrąglony']
 KONSTRUKCJE = ['Pełna', 'Heavy duty – pełna wzmocniona', 'Żebrowana – kompromis', 'Lekka – cienkościenna żebrowana']
 PRZEBIEGI = ['Prosta', 'Zwężana ku stopce']
@@ -78,7 +78,8 @@ WZOR_MECH = 'Mech – pancerz'
 MOLETY = ('Rombowy', 'Skośny', 'Prążkowany')
 OPCJE = {'LuzGwintu': list(LUZY_GWINTU), 'Wzor': ['Rombowy', 'Skośny', 'Gładki', WZOR_MECH, 'Prążkowany'],
          'MoletPodstawy': ['Nie', 'Tak'], 'MoletStopek': ['Nie', 'Tak'], 'Wzmocnienie': ['Nie', 'Tak'],
-         'Bieznik': ['Rowki poprzeczne', 'Gładki', 'Wypustki', 'Jodełka', 'Kostka terenowa'], 'Widok': ['Rozłożony', 'Złożony', 'Do druku'],
+         'Bieznik': ['Rowki poprzeczne', 'Gładki', 'Wypustki', 'Jodełka', 'Kostka terenowa',
+                     'Maksymalny chwyt – romby', 'Przyssawki', 'Agresywny – głęboka jodełka', 'Agresywny – klocki'], 'Widok': ['Rozłożony', 'Złożony', 'Do druku'],
          'TypStopki': ['Płaska', 'Półokrągła'], 'KsztaltStopki': KSZTALTY_STOPKI,
          'LebGora': ['Sześciokątny', 'Imbusowy', 'Kulisty'], 'LebDol': ['Sześciokątny', 'Imbusowy', 'Kulisty'],
          'NakretkaGora': ['Motylek', 'Zwykła', 'Samohamowna'], 'NakretkaDol': ['Motylek', 'Zwykła', 'Samohamowna']}
@@ -113,7 +114,7 @@ OPIS_OPCJI = {'LuzGwintu': ('Luz gwintu', OPIS_LUZU_GWINTU),
               'Wzor': ('Powierzchnia nogi', 'Molet rombowy, skośny albo prążkowany (krótkie listwy wzdłuż nogi), gładka noga albo pancerz mecha: płaskie płyty, linie podziału, grzbiet i nity.'),
               'MoletPodstawy': ('Molet na obrzeżu podstawy', 'Pionowe rowki na obwodzie płyty, za którą trzymasz statyw przy wkręcaniu anteny. Podziałka i głębokość jak w molecie nóg.'),
               'Wzmocnienie': ('Konstrukcja wzmocniona', 'Dodaje wsporniki u nasady uszu podstawy, czyli tam, gdzie wydruki najczęściej pękają wzdłuż warstw, i nie pozwala na płytę ani płytkę stopki cieńszą niż 6 mm.'),
-              'Bieznik': ('Bieżnik podeszwy', 'Spód gumowej podeszwy: rowki w poprzek, gładki, okrągłe wypustki, jodełka jak w bucie albo grube klocki terenowe.'),
+              'Bieznik': ('Bieżnik podeszwy', 'Spód gumowej podeszwy. Na gładki stół: przyssawki albo gładki. Na wszystko po trochu: romby maksymalnego chwytu, rowki, wypustki, jodełka. Na trawę, ziemię i żwir: kostka terenowa albo bieżniki agresywne, cięte do 40 % grubości gumy.'),
               'MoletStopek': ('Molet na krawędzi stopek', 'Takie same rowki na łukowej krawędzi stopek-wycinków, więc złożony walec jest moletowany od góry do dołu. Działa tylko ze stopką „Wycinek”.'),
               'Widok': ('Widok', 'Rozłożony, złożony albo ułożony na stole drukarki.'),
               'TypStopki': ('Podeszwa stopki', 'Płaska na równe podłoże, półokrągła na nierówne. Półokrągła działa tylko ze stopką prostokątną.'),

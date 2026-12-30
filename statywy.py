@@ -496,6 +496,34 @@ def podeszwa(p, w, typ, spod):
     return bryla(bieznik(s, p, w, typ, spod, x0), 'podeszwa TPU')
 
 
+def poprzeczne_szerokie(x0, z0, krok, b, pol, glebokosc, n):
+    return [pudlo(x0+i*krok-b, -pol, z0-.1, 2*b, 2*pol, .1+glebokosc) for i in range(-n, n+1)]
+
+
+def romby_chwytu(x0, z0, krok, glebokosc, zasieg):
+    """Krzyżujące się rowki V pod ±45°: zostają ostre romby jak w molecie, które wciskają się w nierówności podłoża."""
+    pol = min(.5*krok-.2, glebokosc)          # rowek V pod 45°: tyle samo w bok, co w głąb
+    dl = 2.1*zasieg
+    rowek = wyciagnij([V(-pol, -dl/2, z0-.1), V(pol, -dl/2, z0-.1), V(pol, -dl/2, z0), V(0, -dl/2, z0+pol), V(-pol, -dl/2, z0)], V(0, dl, 0))
+    ile = int(1.05*zasieg/krok)+1
+    kierunki = []
+    for kat in (45, -45):
+        wiazka = Part.Compound([rowek.translated(V(i*krok, 0, 0)) for i in range(-ile, ile+1)])
+        wiazka.rotate(V(), V(0, 0, 1), kat)
+        wiazka.translate(V(x0, 0, 0))
+        kierunki.append(wiazka)
+    return kierunki
+
+
+def czasze_przyssawek(x0, z0, krok, glebokosc, zasieg, pol):
+    """Płytkie czasze w gładkim spodzie. Dociśnięta guma wypycha z nich powietrze i trzyma się gładkiego stołu."""
+    d = .78*krok                                   # średnica czaszy; między czaszami zostaje gładka krawędź uszczelniająca
+    r = (d*d/4+glebokosc**2)/(2*glebokosc)
+    n, m = int(zasieg/krok)+2, int(pol/(.87*krok))+2
+    return Part.Compound([Part.makeSphere(r, V(x0+i*krok+(krok/2 if j % 2 else 0), j*.87*krok, z0-r+glebokosc))
+                          for i in range(-n, n+1) for j in range(-m, m+1)])
+
+
 def bieznik(s, p, w, typ, spod, x0):
     """Wycina wzór w spodzie podeszwy. Wszystkie wzory są wcięte, więc wysokość statywu się nie zmienia."""
     rodzaj = p.get('_bieznik', 'Rowki poprzeczne')
@@ -508,12 +536,25 @@ def bieznik(s, p, w, typ, spod, x0):
     zasieg = max(abs(obrys.XMin-x0), abs(obrys.XMax-x0))+1
     z0 = spod-guma
     # Taktyczna ma grube klocki jak gąsienica; zwykła drobny bieżnik, żeby cienka guma się nie rozdarła.
+    agresywny = rodzaj.startswith('Agresywny')
     gruby = w.taktyczna or rodzaj == 'Kostka terenowa'
-    krok = p.get('BieznikPodzialka') or {'Wypustki': 4., 'Jodełka': 4.}.get(rodzaj, 6. if gruby else 2.)
+    krok = p.get('BieznikPodzialka') or {'Wypustki': 4., 'Jodełka': 4., 'Maksymalny chwyt – romby': 3., 'Przyssawki': 5.,
+                                         'Agresywny – głęboka jodełka': 7., 'Agresywny – klocki': 8.}.get(rodzaj, 6. if gruby else 2.)
     krok = max(krok, 1.5)
-    glebokosc = min(p.get('BieznikGlebokosc') or (min(1.6, guma/3) if gruby else min(.55, guma/4) if rodzaj == 'Rowki poprzeczne' else min(1., guma/4)), .4*guma)
+    # Agresywne tną do granicy 40 % gumy: głęboki rowek wgryza się w miękkie podłoże i sam się czyści.
+    domyslna = (.4*guma if agresywny else min(1.6, guma/3) if gruby else min(.55, guma/4) if rodzaj == 'Rowki poprzeczne' else min(1., guma/4))
+    glebokosc = min(p.get('BieznikGlebokosc') or domyslna, .4*guma)
     b = min(.8 if gruby else .3 if rodzaj == 'Rowki poprzeczne' else .6, .3*krok)      # połowa szerokości rowka
     n = int(zasieg/krok)+1
+    if rodzaj == 'Maksymalny chwyt – romby':
+        # Dwa cięcia po kolei: scalanie dwóch wiązek rowków w jedno narzędzie zjadało całą pamięć.
+        for wiazka in romby_chwytu(x0, z0, krok, glebokosc, math.hypot(zasieg, pol)):
+            s = s.cut(wiazka)
+        return s
+    if rodzaj == 'Przyssawki':
+        return s.cut(czasze_przyssawek(x0, z0, krok, glebokosc, zasieg, pol))
+    if agresywny:
+        b = .24*krok        # rowek prawie tak szeroki jak klocek: błoto i trawa mają którędy wyjść
     if rodzaj == 'Rowki poprzeczne' and p.get('_tryb') == TRYBY[2] and typ == 'Płaska':
         # V-kształtne rowki zamiast poziomego stropu. Nie zmieniamy wypustu i powierzchni styku.
         h = min(glebokosc, b/math.tan(math.radians(p['KatNawisu'])))
@@ -523,10 +564,16 @@ def bieznik(s, p, w, typ, spod, x0):
     if rodzaj == 'Rowki poprzeczne':
         return s.cut(Part.Compound(poprzeczne))
     m = int(pol/krok)+1
+    if rodzaj == 'Agresywny – klocki':
+        # Klocki w co drugim rzędzie przesunięte o pół podziałki, jak w oponie terenowej: zawsze któryś zaczepia krawędzią.
+        s = s.cut(Part.Compound(poprzeczne_szerokie(x0, z0, krok, b, pol, glebokosc, n)))
+        # Odcinki wzdłużne kończą się w środku rowków poprzecznych, więc nie stykają się ze sobą.
+        return s.cut(Part.Compound([pudlo(x0+i*krok+b/2, (j+(.5 if i % 2 else 0))*krok-b, z0-.1, krok-b, 2*b, .1+glebokosc)
+                                    for i in range(-n-1, n+1) for j in range(-m-1, m+2)]))
     if rodzaj == 'Kostka terenowa':
         wzdluzne = [pudlo(x0-zasieg-krok, j*krok-b, z0-.1, 2*zasieg+2*krok, 2*b, .1+glebokosc) for j in range(-m, m+1)]
         return s.cut(Part.Compound(poprzeczne).fuse(Part.Compound(wzdluzne)))
-    if rodzaj == 'Jodełka':
+    if rodzaj.endswith('odełka'):
         # Dwa ramiona pod 35° spotykają się na osi stopki, jak w podeszwie buta.
         dlugosc = pol/math.cos(math.radians(35))+2
         para = []

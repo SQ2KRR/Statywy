@@ -1,5 +1,10 @@
 # Historia zmian
 
+## 1.9 — 30.12.2026
+
+- Cztery nowe bieżniki podeszwy: romby maksymalnego chwytu, przyssawki, agresywna głęboka jodełka i agresywne klocki. Razem jest ich dziewięć.
+- 96 testów, w tym 2 nowe.
+
 ## 1.8 — 30.12.2026
 
 - Dodatek można zainstalować i aktualizować z menedżera dodatków FreeCAD. Adres repozytorium podajesz raz w ustawieniach menedżera.

@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Statywy.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Statywy"></p>
 
-# Statywy 1.8
+# Statywy 1.9
 
 **Polski** · [English](README.en.md) · [Русский](README.ru.md)
 
@@ -11,9 +11,9 @@ Nogi statywu domykają się w walec, a części drukują się płasko. Mocowanie
 
 | Wersja | Stan | Wymagania | Licencja |
 |:---:|:---:|:---:|:---:|
-| 1.8 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 1.9 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Pobierz wersję 1.8](https://github.com/SQ2KRR/Statywy/raw/main/wydania/Statywy-1.8.zip)
+### [⬇ Pobierz wersję 1.9](https://github.com/SQ2KRR/Statywy/raw/main/wydania/Statywy-1.9.zip)
 
 <table>
 <tr>
@@ -26,7 +26,7 @@ Nogi statywu domykają się w walec, a części drukują się płasko. Mocowanie
 ## Możliwości
 
 - Cztery warianty statywu: mini, heavy duty, mech i taktyczny; każdą część edytuje się osobno
-- Molet na nogach, podstawie, stopkach i pokrętłach oraz pięć bieżników gumowej podeszwy
+- Molet na nogach, podstawie, stopkach i pokrętłach oraz dziewięć bieżników gumowej podeszwy, w tym przyssawki i agresywne terenowe
 - Elementy na wspólnym złączu M5: zacisk stołowy, wysięgniki, uchwyt telefonu z przekładnią zębatą, kosz mikrofonu
 - Obudowy mikrofonów na gotową wkładkę, w dwóch stylach
 - Podgląd wybranej części na żywo i osobne plansze 3MF według materiału albo koloru
@@ -37,7 +37,7 @@ Nogi statywu domykają się w walec, a części drukują się płasko. Mocowanie
 
 **Ręcznie z paczki:**
 
-1. Pobierz `Statywy-1.8.zip` i rozpakuj go. W środku jest folder `Statywy`.
+1. Pobierz `Statywy-1.9.zip` i rozpakuj go. W środku jest folder `Statywy`.
 2. Usuń cały stary folder `Statywy` z katalogu `Mod` i wstaw tam nowy. Katalog danych pokaże `App.getUserAppDataDir()` w konsoli Pythona FreeCAD.
 3. Uruchom FreeCAD ponownie i wybierz środowisko **Statywy**.
 
@@ -51,9 +51,9 @@ Nogi statywu domykają się w walec, a części drukują się płasko. Mocowanie
 
 ## Zanim użyjesz
 
-- Autor wydrukował statyw 0.8 z PLA: gwint G 1/2 pasuje i nogi składają się poprawnie, ale motylek nie mieścił się przy dolnym zawiasie, a stopki wyszły za małe. Poprawiono to w wersji 0.9. Wersji od 0.9 do 1.7 nie wydrukowano: nowe części są sprawdzone tylko w programie.
+- Autor wydrukował statyw 0.8 z PLA: gwint G 1/2 pasuje i nogi składają się poprawnie, ale motylek nie mieścił się przy dolnym zawiasie, a stopki wyszły za małe. Poprawiono to w wersji 0.9. Wersji od 0.9 do 1.9 nie wydrukowano: nowe części są sprawdzone tylko w programie.
 - Nośności i trwałości żadnego wariantu nie liczono ani nie mierzono. Uchwyt telefonu, zacisk stołowy i wysięgniki wypróbuj najpierw z atrapą nad miękkim podłożem. Nie używaj ich na pojazdach ani nad ludźmi.
-- 94 testy programu przechodzą w FreeCAD 1.1.3 i 26.3. Okna sprawdzono tylko w FreeCAD 1.1.3 bez ekranu; w 26.3 nie sprawdzono.
+- 96 testów programu przechodzi w FreeCAD 1.1.3 i 26.3. Okna sprawdzono tylko w FreeCAD 1.1.3 bez ekranu; w 26.3 nie sprawdzono. Znany błąd: w części instalacji FreeCAD 26.3 luz gwintu 0,30 mm z prawdziwym gwintem kończy się błędem; luzy 0,10 i 0,20 mm działają.
 
 ## Dokumentacja
 

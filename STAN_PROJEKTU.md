@@ -1,8 +1,17 @@
-# Stan 1.8
+# Stan 1.9
+
+## Wersja 1.9 (30.12.2026)
+
+- Nowe bieżniki w `bieznik()`: `romby_chwytu` (dwie wiązki rowków V cięte po kolei), `czasze_przyssawek` (czasze kuliste), głęboka jodełka i klocki z przesunięciem. Agresywne mają domyślną głębokość 40 % gumy.
+- Sprawdzone testami: każdy z dziewięciu bieżników daje jedną poprawną bryłę na stopce-wycinku, prostokątnej i taktycznej; wysokość podeszwy się nie zmienia; agresywne zabierają więcej gumy niż kostka terenowa; przyssawki zostawiają 30–80 % gładkiego spodu.
+- Zmierzone przy budowie podeszwy taktycznej (FreeCAD 1.1.3): romby 6,3 s i 600 MB pamięci, pozostałe nowe bieżniki do 1,2 s.
+- 96 testów przeszło na FreeCAD 1.1.3 i 26.3 (conda-forge) na kodzie bieżników przed nadaniem numeru 1.9; po połączeniu z ikoną i `package.xml` z 1.8 powtórzono 25 testów (`test_edycja_czesci`, `test_eksport_grup`, `test_nazwy_modulow`) na 1.1.3.
+- Wzory z dodatku Wzory Powierzchni nie są używane: autor zrezygnował z mostu między dodatkami, żeby Statywy działały bez instalowania czegokolwiek obok.
+- Nie sprawdzono: żadnego wydruku z TPU; czy czasze faktycznie trzymają podciśnienie; przyczepności któregokolwiek bieżnika.
 
 ## Znany błąd
 
-W FreeCAD 26.3 ustawienie **Luźny – 0,30 mm** z prawdziwym gwintem kończy się błędem `Invalid input shape for boolean CUT`. Luzy 0,10 i 0,20 mm działają. Błąd był już w wersji 1.7; wykrywa go `tests/test_luz_gwintu.py`.
+W FreeCAD 26.3 ustawienie **Luźny – 0,30 mm** z prawdziwym gwintem kończy się błędem `Invalid input shape for boolean CUT`. Luzy 0,10 i 0,20 mm działają. Błąd był już w wersji 1.7; wykrywa go `tests/test_luz_gwintu.py`. W FreeCAD 26.3.0 z conda-forge, na którym liczono testy wersji 1.9, ten test przechodzi, więc błąd zależy od instalacji.
 
 ## Wersja 1.7 (30.12.2026)
 

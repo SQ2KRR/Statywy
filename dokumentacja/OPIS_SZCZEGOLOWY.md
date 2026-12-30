@@ -1,6 +1,6 @@
 > Szczegółowy opis. Aktualną wersję i pobieranie podaje [strona projektu](../README.md).
 
-# Statywy 1.7 – opis szczegółowy
+# Statywy 1.9 – opis szczegółowy
 
 **Okno ustawień:** Okno ustawień otwiera się automatycznie przy pierwszym wejściu do środowiska; jest wycentrowane i dopasowane do dostępnego ekranu. Anuluj nie tworzy statywu.
 
@@ -51,8 +51,22 @@ Wybierz część z listy nad podglądem (pierwsza pozycja to „Cały statyw”)
 |---|---|
 | Pokrętła górne / dolne | rodzaj (motylek, 2, 3 lub 5 ramion, moletowane, żebrowane), średnica osobno dla górnych i dolnych, grubość dna, liczba i głębokość zębów |
 | Uchwyty stopek | kształt (wycinek, prostokątna, taktyczna), szerokość, długość, grubość, szerokość i wysokość pióra, molet krawędzi |
-| Podeszwy | bieżnik: rowki poprzeczne, gładki, wypustki, jodełka, kostka terenowa; podziałka i głębokość |
+| Podeszwy | bieżnik (dziewięć rodzajów, tabela niżej); podziałka i głębokość |
 | Podstawa | średnica, płyta, gwint, molet obrzeża, wzmocnienie |
+
+| Bieżnik | Gdzie | Jak wygląda |
+|---|---|---|
+| Gładki | gładki stół | pełna powierzchnia styku |
+| Przyssawki (1.9) | szkło, lakierowany blat, płytki | płytkie czasze Ø ok. 4 mm z gładką krawędzią dookoła |
+| Maksymalny chwyt – romby (1.9) | wszystko po trochu | ostre romby z krzyżujących się rowków V, podziałka 3 mm |
+| Rowki poprzeczne, wypustki, jodełka | stół, podłoga, beton | drobny wzór do 1 mm |
+| Kostka terenowa | trawa, ziemia | klocki 6 mm |
+| Agresywny – głęboka jodełka (1.9) | trawa, mokra ziemia | szerokie rowki w jodełkę, cięte do 40 % gumy |
+| Agresywny – klocki (1.9) | żwir, luźna ziemia | klocki 8 mm przesunięte w co drugim rzędzie, cięte do 40 % gumy |
+
+Przyssawki działają tylko na gładkiej, czystej powierzchni i przy dociśnięciu; to nie jest przyssawka z dźwignią. Siły żadnego bieżnika nikt nie mierzył.
+
+![Model CAD: bieżniki dodane w 1.9 – romby, przyssawki, głęboka jodełka, klocki](../grafiki/bieznik-1.9.webp)
 
 - Bieżnik jest zawsze wcięty w gumę, więc wysokość statywu się nie zmienia. Program nie tnie głębiej niż 40 % grubości podeszwy.
 - Grubsze dno pokrętła zabiera długość śruby. Jeśli śruba jest za krótka, program zmniejsza grubość i pisze o tym w uwagach; śruby nie zmienia.

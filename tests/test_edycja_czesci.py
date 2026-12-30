@@ -61,6 +61,26 @@ class Bieznik(unittest.TestCase):
                     # Bieżnik jest wcięty: nie zabiera więcej niż trzeciej części gumy.
                     self.assertGreater(v, .66*objetosci['Gładki'], rodzaj)
 
+    def test_agresywne_tna_glebiej_niz_zwykle(self):
+        p, o, _ = nastawy('Taktyczny', Wzor='Gładki')
+        ubytek = {}
+        gladka = statywy.generuj_czesc('Podeszwy', p, dict(o, Bieznik='Gładki'), False).Volume
+        for rodzaj in OPCJE['Bieznik']:
+            ubytek[rodzaj] = gladka-statywy.generuj_czesc('Podeszwy', p, dict(o, Bieznik=rodzaj), False).Volume
+        for rodzaj in ('Agresywny – głęboka jodełka', 'Agresywny – klocki'):
+            self.assertGreater(ubytek[rodzaj], ubytek['Kostka terenowa'], rodzaj)
+
+    def test_przyssawki_zostawiaja_gladka_krawedz(self):
+        # Czasza musi być zamknięta gładką gumą dookoła, inaczej nie trzyma powietrza.
+        p, o, _ = nastawy('Mini – do anteny', Wzor='Gładki', Bieznik='Przyssawki')
+        b = statywy.generuj_czesc('Podeszwy', p, o, False)
+        spod = b.BoundBox.ZMin
+        plaskie = sum(f.Area for f in b.Faces if abs(f.BoundBox.ZMax-spod) < 1e-6 and f.BoundBox.ZLength < 1e-6)
+        gladka = statywy.generuj_czesc('Podeszwy', p, dict(o, Bieznik='Gładki'), False)
+        calosc = sum(f.Area for f in gladka.Faces if abs(f.BoundBox.ZMax-spod) < 1e-6 and f.BoundBox.ZLength < 1e-6)
+        self.assertGreater(plaskie, .3*calosc)
+        self.assertLess(plaskie, .8*calosc)
+
     def test_bieznik_nie_zmienia_wysokosci_podeszwy(self):
         p, o, _ = nastawy('Mini – do anteny', Wzor='Gładki')
         wys = {r: statywy.generuj_czesc('Podeszwy', p, dict(o, Bieznik=r), False).BoundBox.ZLength for r in OPCJE['Bieznik']}
