@@ -51,7 +51,7 @@ Nogi statywu domykają się w walec, a części drukują się płasko. Mocowanie
 
 ## Zanim użyjesz
 
-- Autor wydrukował statyw 0.8 z PLA: gwint G 1/2 pasuje i nogi składają się poprawnie, ale motylek nie mieścił się przy dolnym zawiasie, a stopki wyszły za małe. Poprawiono to w wersji 0.9. Wersji od 0.9 do 2.0 nie wydrukowano: nowe części są sprawdzone tylko w programie.
+- Autor wydrukował statyw 0.8 z PLA: gwint G 1/2 pasuje i nogi składają się poprawnie, ale motylek nie mieścił się przy dolnym zawiasie, a stopki wyszły za małe. Poprawiono to w wersji 0.9. Mały statyw z poprawką też jest wydrukowany: motylki mieszczą się na dolnych zawiasach (zdjęcia w galerii wydruku). Pozostałe warianty, uchwyty, wysięgniki i obudowy mikrofonów sprawdzono tylko w programie.
 - Nośności i trwałości żadnego wariantu nie liczono ani nie mierzono. Uchwyt telefonu, zacisk stołowy i wysięgniki wypróbuj najpierw z atrapą nad miękkim podłożem. Nie używaj ich na pojazdach ani nad ludźmi.
 - 98 testów programu przechodzi w FreeCAD 1.1.3 i 26.3. Okna sprawdzono tylko w FreeCAD 1.1.3 bez ekranu; w 26.3 nie sprawdzono.
 

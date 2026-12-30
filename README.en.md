@@ -51,7 +51,7 @@ The tripod legs close into a cylinder and the parts print flat. The antenna moun
 
 ## Before you use it
 
-- The author printed tripod 0.8 in PLA: the G 1/2 thread fits and the legs fold correctly, but the wing knob did not fit at the bottom hinge and the feet came out too small. This was corrected in version 0.9. Versions 0.9 to 2.0 have not been printed: the new parts have been checked only in the program.
+- The author printed tripod 0.8 in PLA: the G 1/2 thread fits and the legs fold correctly, but the wing knob did not fit at the bottom hinge and the feet came out too small. This was corrected in version 0.9. The small tripod with this correction has been printed too: the wing knobs fit at the bottom hinges (see the print gallery). The other variants, holders, booms and microphone housings have been checked only in the program.
 - Load capacity and durability have not been calculated or measured for any variant. Try the phone holder, table clamp and booms with a dummy load over a soft surface first. Do not use them on vehicles or above people.
 - 98 program tests pass in FreeCAD 1.1.3 and 26.3. The windows were checked only in FreeCAD 1.1.3 without a display; they were not checked in 26.3.
 
