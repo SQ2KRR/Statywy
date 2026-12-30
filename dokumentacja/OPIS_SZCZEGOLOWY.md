@@ -1,6 +1,6 @@
 > Szczegółowy opis. Aktualną wersję i pobieranie podaje [strona projektu](../README.md).
 
-# Statywy 2.1 – opis szczegółowy
+# Statywy 2.2 – opis szczegółowy
 
 **Okno ustawień:** Okno ustawień otwiera się automatycznie przy pierwszym wejściu do środowiska; jest wycentrowane i dopasowane do dostępnego ekranu. Anuluj nie tworzy statywu.
 

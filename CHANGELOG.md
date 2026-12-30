@@ -1,5 +1,10 @@
 # Historia zmian
 
+## 2.2 — 30.12.2026
+
+- Części uchwytu telefonu w podglądzie mają pełne nazwy z polskimi literami oraz po angielsku i rosyjsku.
+- Dymek przy rozmiarach śrub jest przetłumaczony.
+
 ## 2.1 — 30.12.2026
 
 - Nowy bieżnik „Szczotka – kołki w okręgach”, wzorowany na silikonowej myjce: kołki co najmniej 1,2 mm średnicy na współśrodkowych okręgach. Kołki przecięte brzegiem podeszwy są pomijane. Razem jest dziesięć bieżników.

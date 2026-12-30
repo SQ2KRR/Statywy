@@ -40,8 +40,10 @@ class OknoUchwytu(QtWidgets.QDialog):
         self.detale=Lista()
         self.detale.addItem(T('Złożenie z telefonem'),'CALOSC')
         self.detale.addItem(T('Złożenie bez telefonu'),'CZESCI')
-        for k in ('Korpus','Suwak','Nakladka_lewa','Nakladka_prawa','Sprezyna_1','Sprezyna_3','Adapter'):
-            self.detale.addItem(k.replace('_',' '),k)
+        for k,opis in (('Korpus',T('Korpus')),('Suwak',T('Suwak')),
+                       ('Nakladka_lewa',T('Nakładka lewa')),('Nakladka_prawa',T('Nakładka prawa')),
+                       ('Sprezyna_1',T('Sprężyna 1')),('Sprezyna_3',T('Sprężyna 2')),('Adapter',T('Adapter'))):
+            self.detale.addItem(opis,k)
         self.detale.setToolTip(T('Pokazuje całość albo jedną część i tylko te wymiary, które jej dotyczą.'))
         self.detale.currentIndexChanged.connect(self.wybrano_detal)
         self.otwarcie=QtWidgets.QSlider(QtCore.Qt.Horizontal);self.otwarcie.setRange(0,round(p['SkokTel']*10));self.otwarcie.valueChanged.connect(self.odswiez)

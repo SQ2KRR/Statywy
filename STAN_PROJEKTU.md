@@ -1,4 +1,8 @@
-# Stan 2.1
+# Stan 2.2
+
+## Wersja 2.2 (30.12.2026)
+
+- Tylko napisy; geometria bez zmian. 98 testów przeszło w FreeCAD 26.3.
 
 ## Wersja 2.1 (30.12.2026)
 
