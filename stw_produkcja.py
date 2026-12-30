@@ -5,8 +5,8 @@ from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 import xml.etree.ElementTree as ET
 import csv
-from statywy_wymiary import material_czesci, kolor_czesci, tryb_czesci, TRYBY
-from nawisy import orientuj
+from statywy_wymiary import material_czesci, kolor_czesci, tryb_czesci, typ_podeszwy, TRYBY
+from stw_nawisy import orientuj
 import FreeCAD as App
 import MeshPart
 
@@ -35,7 +35,7 @@ def czesci(p, o, cz):
                 bryla, ocena = orientuj(zalecana,'Zalecana',p['KatNawisu'])
         return Czesc(nazwa,material_czesci(o,klucz),bryla,kolor_czesci(o,klucz),tryb,ocena)
     podstawa = nowa('Podstawa','Podstawa',obrocony(cz['podstawa'],180,OS_X))
-    guma = cz['tpu'] if o['TypStopki'] == 'Płaska' else obrocony(cz['tpu'],90,OS_X)
+    guma = cz['tpu'] if typ_podeszwy(o) == 'Płaska' else obrocony(cz['tpu'],90,OS_X)
     wzory = [nowa('Noga','Nogi',cz['noga']), nowa('Stopka','Stopki',cz['stopka']),
              nowa('Podeszwa','Podeszwy',guma)]
     for strona,bryla in cz['pokretla'].items():

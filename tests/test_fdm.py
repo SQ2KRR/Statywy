@@ -7,8 +7,8 @@ from xml.etree import ElementTree as ET
 import FreeCAD as App
 import Part
 import statywy
-import produkcja
-import nawisy
+import stw_produkcja as produkcja
+import stw_nawisy as nawisy
 from statywy_wymiary import DOMYSLNE, PARAMETRY, TRYBY, dopasuj
 
 def dane(**zmiany):
@@ -57,7 +57,7 @@ class FDM(unittest.TestCase):
         for tryb in ('Według materiału','Według koloru','Według materiału i koloru','Wspólny stół'):
             o['Grupowanie']=tryb
             plan=produkcja.stoly(p,o,c)
-            self.assertEqual(sum(len(g) for _,g in plan),13)
+            self.assertEqual(sum(len(g) for _,g in plan),16)
             for _,g in plan:
                 if tryb in ('Według koloru','Według materiału i koloru'):
                     self.assertEqual(len({x.kolor for x in g}),1)

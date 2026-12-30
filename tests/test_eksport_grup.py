@@ -7,8 +7,8 @@ from zipfile import ZipFile
 from xml.etree import ElementTree as ET
 import FreeCAD as App
 import statywy
-import produkcja
-import dokumenty_produkcji as dp
+import stw_produkcja as produkcja
+import stw_dokumenty_produkcji as dp
 from statywy_wymiary import DOMYSLNE, PARAMETRY, dopasuj
 
 def plan_domyslny(**opcje):
@@ -28,7 +28,7 @@ NS={'m':produkcja.NS}
 class EksportGrup(unittest.TestCase):
     def test_trzy_grupy_i_translacje(self):
         plan = plan_domyslny()
-        self.assertEqual({n:len(g) for n,g in plan},{'PETG_01':7,'PLA_01':3,'TPU_01':3})
+        self.assertEqual({n:len(g) for n,g in plan},{'PETG_01':7,'PLA_01':6,'TPU_01':3})
         with tempfile.TemporaryDirectory() as d:
             pliki = produkcja.eksportuj_plan(plan,d,osobne_stl=False)
             self.assertEqual(len(pliki),3)
@@ -104,4 +104,4 @@ class EksportGrup(unittest.TestCase):
             with tempfile.TemporaryDirectory() as d:
                 pliki=produkcja.eksportuj_plan(plan,d,osobne_stl=False)
                 self.assertEqual(len(pliki),len(plan))
-                self.assertEqual(sum(len(czytaj(f).findall('m:build/m:item',NS)) for f in pliki),13)
+                self.assertEqual(sum(len(czytaj(f).findall('m:build/m:item',NS)) for f in pliki),16)

@@ -11,28 +11,29 @@ except ImportError:
     except ImportError:
         from PySide2 import QtCore, QtWidgets, QtGui
 
-from statywy import Model, odczytaj, generuj, zlozenie
-from podglad import Historia, Rysunek
-from produkcja import stoly, wybierz_czesci, eksportuj_plan, nowy_folder_eksportu, kod_koloru
-from dokumenty_produkcji import utworz_dokumenty, plan_z_dokumentu, grupy_dokumentu
+from statywy import Model, odczytaj, generuj, generuj_czesc, zlozenie
+from stw_podglad import Historia, Rysunek
+from stw_produkcja import stoly, wybierz_czesci, eksportuj_plan, nowy_folder_eksportu, kod_koloru
+from stw_dokumenty_produkcji import utworz_dokumenty, plan_z_dokumentu, grupy_dokumentu
 from statywy_wymiary import (DOMYSLNE, OPCJE, OPIS_OPCJI, PARAMETRY, WERSJA, ZAKRESY,
-                             dopasuj, opis_statywu, wylicz, CZESCI, KOLORY, wzor_nogi, KONSTRUKCJE, kolor_czesci)
+                             dopasuj, opis_statywu, wylicz, CZESCI, KOLORY, wzor_nogi, KONSTRUKCJE, kolor_czesci,
+                             MOLETY, WARIANTY, OPIS_WARIANTOW)
 
 PODSTAWOWE = {'Srednica', 'Dlugosc', 'Kat', 'Podzialka', 'Relief', 'DlugoscGora', 'DlugoscDol',
-              'Wzor', 'Szerokosc', 'ProfilNogi', 'BudowaNogi', 'PrzebiegNogi', 'ZwezenieNogi', 'SciankaNogi', 'ZebroNogi', 'RozstawZeber', 'Widok', 'TypStopki', 'NakretkaGora', 'NakretkaDol', 'MotylekSzer',
+              'Wzor', 'Szerokosc', 'ProfilNogi', 'BudowaNogi', 'PrzebiegNogi', 'ZwezenieNogi', 'SciankaNogi', 'ZebroNogi', 'RozstawZeber', 'Widok', 'LuzGwintu', 'MoletPodstawy', 'MoletStopek', 'KsztaltStopki', 'TypStopki', 'StopkaGr', 'TPU', 'NakretkaGora', 'NakretkaDol', 'MotylekSzer', 'MotylekSzerDol', 'Bieznik', 'Wzmocnienie', 'StopkaSzer', 'StopkaDl', 'PioroSzer', 'PioroWys',
               'MaterialKonstrukcji', 'MaterialPokretel', 'MaterialPodeszew', 'Grupowanie', 'Stol', 'StolDl', 'OdstepDruku'}
 ZAKRESY_POL = {**ZAKRESY, 'SrubaGora': (3, 4), 'SrubaDol': (3, 4), 'KatStopki': (-45, 75), 'Relief': (.2, 4),
-               'Mufa': (20, 200), 'StopkaSzer': (6, 200), 'MotylekSzer': (10, 100)}
+               'Mufa': (20, 200), 'StopkaSzer': (6, 200), 'MotylekSzer': (10, 100), 'MotylekSzerDol': (10, 100)}
 GWINT_PODPOWIEDZ = 'Wycina gwint G 1/2. Bez niego zostaje gładki otwór i podgląd liczy się szybciej.'
 
 # Współdzielone wymiary są widoczne w każdej części, której dotyczą.
 POLA_CZESCI = {
- 'Podstawa': {'Srednica','Plyta','Mufa','Gwint','Kompensacja','Kat','Jezyk','Ucho','Grubosc','Luz','Szczelina','SrubaGora','DlugoscGora','LebGora','NakretkaGora','MotylekSzer','LuzNakretki','Podkladka'},
+ 'Podstawa': {'Wzmocnienie','Srednica','Plyta','Mufa','Gwint','LuzGwintu','Kompensacja','MoletPodstawy','Podzialka','Relief','Kat','Jezyk','Ucho','Grubosc','Luz','Szczelina','SrubaGora','DlugoscGora','LebGora','NakretkaGora','MotylekSzer','LuzNakretki','Podkladka'},
  'Nogi': {'Dlugosc','Szerokosc','ProfilNogi','BudowaNogi','PrzebiegNogi','ZwezenieNogi','SciankaNogi','ZebroNogi','RozstawZeber','Wzor','Podzialka','Relief','Ramka','Grubosc','Jezyk','JezykDol','Ucho','UchoDol','Srednica','Szczelina','Luz','Kat','SrubaGora','SrubaDol'},
- 'Stopki': {'TypStopki','StopkaSzer','StopkaDl','StopkaGr','TPU','UchoDol','JezykDol','Grubosc','KatStopki','SrubaDol','DlugoscDol','LebDol','NakretkaDol','Luz','LuzNakretki'},
- 'Podeszwy': {'TypStopki','StopkaSzer','StopkaDl','StopkaGr','TPU'},
- 'PokretlaGora': {'NakretkaGora','LebGora','SrubaGora','DlugoscGora','MotylekSzer','LuzNakretki','Podkladka','Jezyk','Ucho'},
- 'PokretlaDol': {'NakretkaDol','LebDol','SrubaDol','DlugoscDol','MotylekSzer','LuzNakretki','Podkladka','JezykDol','UchoDol'},
+ 'Stopki': {'Wzmocnienie','MotylekSzerDol','MoletStopek','Podzialka','Relief','KsztaltStopki','TypStopki','StopkaSzer','StopkaDl','StopkaGr','TPU','PioroSzer','PioroWys','MotylekSzer','UchoDol','JezykDol','Grubosc','KatStopki','SrubaDol','DlugoscDol','LebDol','NakretkaDol','Luz','LuzNakretki'},
+ 'Podeszwy': {'Bieznik','BieznikPodzialka','BieznikGlebokosc','KsztaltStopki','TypStopki','StopkaSzer','StopkaDl','StopkaGr','TPU','PioroSzer','PioroWys'},
+ 'PokretlaGora': {'PokretloGr','PokretloZeby','PokretloRelief','NakretkaGora','LebGora','SrubaGora','DlugoscGora','MotylekSzer','LuzNakretki','Podkladka','Jezyk','Ucho'},
+ 'PokretlaDol': {'PokretloGr','PokretloZeby','PokretloRelief','NakretkaDol','LebDol','SrubaDol','DlugoscDol','MotylekSzerDol','LuzNakretki','Podkladka','JezykDol','UchoDol'},
 }
 
 
@@ -107,6 +108,15 @@ class OknoStatywu(QtWidgets.QDialog):
             zakladki.addTab(przewijanie,nazwa)
             return formularz
         formularz = strona('Konstrukcja')
+        # Wersja uproszczona: jeden wybór ustawia wszystkie wymiary, dalej można je poprawiać ręcznie.
+        self.wariant = QtWidgets.QComboBox()
+        self.wariant.addItem('Własne wymiary')
+        self.wariant.addItems(list(WARIANTY))
+        podpowiedz = 'Gotowy zestaw wymiarów. Wpisuje wartości w pola poniżej; każdą możesz potem zmienić.\n'+'\n'.join(f'{k}: {v}' for k, v in OPIS_WARIANTOW.items())
+        etykieta = QtWidgets.QLabel('Wariant statywu')
+        etykieta.setToolTip(podpowiedz); self.wariant.setToolTip(podpowiedz)
+        formularz.addRow(etykieta, self.wariant)
+        self.wariant.currentTextChanged.connect(self.ustaw_wariant)
         nogi = strona('Nogi')
         druk = strona('Druk i materiały')
         czesci = strona('Ustawienia części')
@@ -134,14 +144,18 @@ class OknoStatywu(QtWidgets.QDialog):
         self.wybor_czesci.addItem('Cały statyw', '')
         for k,(nazwa,_) in CZESCI.items():
             self.wybor_czesci.addItem(nazwa,k)
+        self.wybor_czesci.setToolTip('Pokazuje cały statyw albo jedną część i tylko te wymiary, które jej dotyczą.')
         self.wybor_czesci.currentIndexChanged.connect(self.zmien_czesc)
         self.cofnij = QtWidgets.QPushButton('Cofnij')
         self.ponow = QtWidgets.QPushButton('Ponów')
+        self.cofnij.setToolTip('Wraca do poprzednich nastaw w tym oknie. Dokument zmienia się dopiero po zatwierdzeniu.')
+        self.ponow.setToolTip('Przywraca cofnięte nastawy.')
         self.cofnij.clicked.connect(lambda: self.krok(-1))
         self.ponow.clicked.connect(lambda: self.krok(1))
         self.cofnij.setEnabled(False);self.ponow.setEnabled(False)
         self.rysunek = Rysunek()
         self.szczegolowy = QtWidgets.QCheckBox('Dokładny podgląd (gwint i molet)')
+        self.szczegolowy.setToolTip('Rysuje prawdziwy gwint i molet. Liczy się wyraźnie dłużej.')
         self.szczegolowy.toggled.connect(self.odswiez)
         self.status_podgladu = QtWidgets.QLabel('Podgląd uproszczony: gładki otwór i powierzchnia.')
         self.status_podgladu.setWordWrap(True)
@@ -156,12 +170,26 @@ class OknoStatywu(QtWidgets.QDialog):
         r.addWidget(self.wybor_czesci);r.addWidget(self.rysunek,1)
         przyc = QtWidgets.QHBoxLayout()
         for tekst, az,el in [('Izometria',-40,28),('Przód',-90,0),('Góra',-90,89)]:
-            b=QtWidgets.QPushButton(tekst);b.clicked.connect(lambda _,a=az,e=el:self.rysunek.widok(a,e));przyc.addWidget(b)
+            b=QtWidgets.QPushButton(tekst);b.setToolTip('Ustawia podgląd: '+tekst.lower()+'.');b.clicked.connect(lambda _,a=az,e=el:self.rysunek.widok(a,e));przyc.addWidget(b)
         r.addLayout(przyc);r.addWidget(self.szczegolowy);r.addWidget(self.status_podgladu)
         dzielnik=QtWidgets.QSplitter();dzielnik.addWidget(lewa);dzielnik.addWidget(prawa);dzielnik.setSizes([590,450])
         uklad = QtWidgets.QVBoxLayout(self)
         uklad.addWidget(dzielnik,1);uklad.addWidget(self.wynik)
         historia=QtWidgets.QHBoxLayout();historia.addWidget(self.cofnij);historia.addWidget(self.ponow);historia.addStretch();historia.addWidget(przyciski);uklad.addLayout(historia)
+
+    def ustaw_wariant(self, nazwa):
+        if nazwa not in WARIANTY:
+            return
+        wymiary, opcje = WARIANTY[nazwa]
+        self.odtwarzanie = True   # jedno przeliczenie na końcu zamiast po każdym polu
+        try:
+            for k, v in wymiary.items():
+                self.pola[k].setValue(v)
+            for k, v in opcje.items():
+                self.wybory[k].setCurrentText(v)
+        finally:
+            self.odtwarzanie = False
+        self.przelicz()
 
     def dodaj_wiersz(self, formularz, klucz, opis, pole, podpowiedz):
         etykieta = QtWidgets.QLabel(opis)
@@ -215,7 +243,10 @@ class OknoStatywu(QtWidgets.QDialog):
         self.pokaz_wiersze(self.wszystkie.isChecked())
         k=self.wybor_czesci.currentData()
         self.zakladki.setCurrentIndex(1 if k=='Nogi' else 0)
-        self.odswiez()
+        # Wybór części rysuje się od razu, bez zwłoki przewidzianej dla wpisywania wymiarów.
+        if hasattr(self,'czas'):
+            self.czas.stop()
+            self.rysuj()
 
     def surowe_dane(self):
         return ({k:p.value() for k,p in self.pola.items()},
@@ -238,28 +269,54 @@ class OknoStatywu(QtWidgets.QDialog):
             self.czas.start(450)
 
     def rysuj(self):
+        """Podgląd w dwóch krokach: najpierw szybka geometria, zaraz po niej szczegóły wybranej części.
+
+        Wybrana z listy część buduje się sama, bez pozostałych, więc pokazuje się od razu.
+        Molet i gwint dochodzą w drugim kroku tylko dla niej, bez czekania na cały statyw.
+        """
+        self.numer_rysunku = getattr(self, 'numer_rysunku', 0)+1
         try:
             p,o,_=self.dane()
             szczeg=self.szczegolowy.isChecked()
             podglad=dict(o)
-            if not szczeg: podglad['Wzor']='Gładki'
-            cz=generuj(p,podglad,self.gwint.isChecked() and szczeg)
+            if not szczeg and podglad['Wzor'] in MOLETY: podglad['Wzor']='Gładki'
+            gwint=self.gwint.isChecked() and szczeg
             k=self.wybor_czesci.currentData()
             if k:
-                mapa={'Podstawa':cz['podstawa'],'Nogi':cz['noga'],'Stopki':cz['stopka'],'Podeszwy':cz['tpu'],
-                      'PokretlaGora':cz['pokretla'].get('Gora'),'PokretlaDol':cz['pokretla'].get('Dol')}
-                s=mapa[k]
+                s=generuj_czesc(k,p,podglad,gwint)
                 bryly=[(s,kolor_czesci(o,k))] if s is not None else []
             elif o['Widok']=='Do druku':
-                from produkcja import podglad as widok_stolow
-                bryly=widok_stolow(stoly(p,podglad,cz),p)
+                from stw_produkcja import podglad as widok_stolow
+                bryly=widok_stolow(stoly(p,podglad,generuj(p,podglad,gwint)),p)
             else:
-                bryly=zlozenie(p,cz,o['Widok'],o)
+                bryly=zlozenie(p,generuj(p,podglad,gwint),o['Widok'],o)
             self.rysunek.ustaw(bryly)
             self.status_podgladu.setText('Rzeczywista geometria CAD. Przeciągnij, aby obrócić.' if szczeg else 'Szybki podgląd CAD: bez gwintu i moletu. Przeciągnij, aby obrócić.')
+            # Drugi krok tylko wtedy, gdy wybrana część ma coś do dodania: molet nogi albo gwint podstawy.
+            dodaje = (k=='Nogi' and o['Wzor'] in MOLETY) or (k=='Podstawa' and self.gwint.isChecked())
+            if k and not szczeg and dodaje:
+                self.status_podgladu.setText('Szybki podgląd; dokładam molet i gwint tej części…')
+                numer=self.numer_rysunku
+                QtCore.QTimer.singleShot(60, lambda: self.dorysuj_szczegoly(numer))
         except Exception as blad:
             self.rysunek.blad('Nie udało się przeliczyć: '+str(blad))
             self.status_podgladu.setText('Podgląd nieaktualny; popraw nastawy.')
+
+    def dorysuj_szczegoly(self, numer):
+        """Drugi krok podglądu części; pomijany, jeśli w międzyczasie zmieniły się nastawy albo wybór."""
+        if numer != getattr(self, 'numer_rysunku', 0) or not self.isVisible():
+            return
+        try:
+            p,o,_=self.dane()
+            k=self.wybor_czesci.currentData()
+            if not k:
+                return
+            s=generuj_czesc(k,p,o,self.gwint.isChecked())
+            if numer == self.numer_rysunku and s is not None:
+                self.rysunek.ustaw([(s,kolor_czesci(o,k))])
+                self.status_podgladu.setText('Rzeczywista geometria tej części: z moletem i gwintem. Przeciągnij, aby obrócić.')
+        except Exception as blad:
+            self.status_podgladu.setText('Szybki podgląd; szczegółów nie udało się zbudować: '+str(blad))
 
     def dane(self):
         """Poprawione wymiary, opcje i lista poprawek."""
@@ -387,7 +444,9 @@ class OknoEksportu(QtWidgets.QDialog):
         self.drzewo.header().setSectionResizeMode(2,QtWidgets.QHeaderView.ResizeToContents)
         self.stl = QtWidgets.QCheckBox('Dodatkowo osobne STL')
         self.stl.setChecked(True)
+        self.stl.setToolTip('Zapisuje też każdą część jako osobny STL w podkatalogu STL.')
         self.pojedyncze_3mf = QtWidgets.QCheckBox('Dodatkowo jeden 3MF na każdą część (podkatalog Osobne_3MF)')
+        self.pojedyncze_3mf.setToolTip('Przydatne, gdy każdą część chcesz ułożyć w slicerze samodzielnie.')
         self.podsumowanie = QtWidgets.QLabel()
         self.podsumowanie.setWordWrap(True)
         instrukcja = QtWidgets.QLabel(opis+'\nZaznacz stoły lub konkretne części. Każdy zaznaczony stół zostanie osobnym plikiem 3MF.')
@@ -398,6 +457,8 @@ class OknoEksportu(QtWidgets.QDialog):
         akcje = QtWidgets.QHBoxLayout()
         wszystkie = QtWidgets.QPushButton('Zaznacz wszystko')
         zadna = QtWidgets.QPushButton('Odznacz wszystko')
+        wszystkie.setToolTip('Zaznacza wszystkie stoły i części do eksportu.')
+        zadna.setToolTip('Czyści wybór.')
         wszystkie.clicked.connect(lambda: self.zaznacz(True))
         zadna.clicked.connect(lambda: self.zaznacz(False))
         akcje.addWidget(wszystkie); akcje.addWidget(zadna)
@@ -536,8 +597,12 @@ POLECENIA = {'Statywy_MiniQFH': Polecenie, 'Statywy_Zmien': PolecenieZmien, 'Sta
 
 
 def zarejestruj():
-    from uchwyty_gui import PolecenieUchwyt, PolecenieZmienUchwyt, PolecenieDrukUchwytu
+    from stw_uchwyty_gui import PolecenieUchwyt, PolecenieZmienUchwyt, PolecenieDrukUchwytu
     POLECENIA.update(Statywy_Uchwyt=PolecenieUchwyt, Statywy_ZmienUchwyt=PolecenieZmienUchwyt, Statywy_DrukUchwytu=PolecenieDrukUchwytu)
+    from stw_mikrofony_gui import PolecenieMikrofon, PolecenieZmienMikrofon, PolecenieDrukMikrofonu
+    POLECENIA.update(Statywy_Mikrofon=PolecenieMikrofon, Statywy_ZmienMikrofon=PolecenieZmienMikrofon, Statywy_DrukMikrofonu=PolecenieDrukMikrofonu)
+    from stw_system_gui import PolecenieSystem, PolecenieZmienSystem, PolecenieDrukSystemu
+    POLECENIA.update(Statywy_System=PolecenieSystem, Statywy_ZmienSystem=PolecenieZmienSystem, Statywy_DrukSystemu=PolecenieDrukSystemu)
     for nazwa, klasa in POLECENIA.items():
         Gui.addCommand(nazwa, klasa())
     return list(POLECENIA)

@@ -6,8 +6,8 @@ import unittest
 from zipfile import ZipFile
 from xml.etree import ElementTree as ET
 import FreeCAD as App
-import uchwyty as u
-import produkcja as pr
+import stw_uchwyty as u
+import stw_produkcja as pr
 import statywy as s
 from statywy_wymiary import DOMYSLNE,dopasuj
 

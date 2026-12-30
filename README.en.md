@@ -1,54 +1,55 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Statywy.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Statywy"></p>
 
-# Statywy 0.8.0
+# Statywy 1.7
 
 [Polski](README.md) · **English** · [Русский](README.ru.md)
 
-**A folding tripod for GNSS antennas and phone holders, for 3D printing.**
+**Folding tripods, phone holders, booms and microphone housings for 3D printing.**
 
-The tripod legs close into a cylinder and the parts print flat. The antenna mount has a G 1/2 thread. The tripod is called Mini QFH.
+The tripod legs close into a cylinder and the parts print flat. The antenna mount has a G 1/2 thread. Every part can be edited on its own, and the booms, table clamp and holders share one joint on an M5 screw.
 
 | Version | Status | Requires | Licence |
 |:---:|:---:|:---:|:---:|
-| 0.8.0 | for testing | FreeCAD 1.0+ | [MIT](LICENSE) |
+| 1.7 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Download version 0.8.0](https://github.com/SQ2KRR/Statywy/archive/refs/heads/main.zip)
+### [⬇ Download version 1.7](https://github.com/SQ2KRR/Statywy/raw/main/wydania/Statywy-1.7.zip)
 
 <table>
 <tr>
-<td width="33%" align="center"><img src="grafiki/statyw_rozlozony.webp" alt="Unfolded tripod, version 0.4"><br><sub>Unfolded tripod, version 0.4</sub></td>
-<td width="33%" align="center"><img src="grafiki/statyw_zlozony.webp" alt="Folded tripod, version 0.4"><br><sub>Folded tripod, version 0.4</sub></td>
-<td width="33%" align="center"><img src="grafiki/statyw_czesci.webp" alt="Parts, version 0.4"><br><sub>Parts, version 0.4</sub></td>
+<td width="33%" align="center"><img src="grafiki/statyw_rozlozony.webp" alt="CAD model: heavy-duty variant unfolded, version 1.7"><br><sub>CAD model: heavy-duty variant unfolded, version 1.7</sub></td>
+<td width="33%" align="center"><img src="grafiki/statyw_zlozony.webp" alt="CAD model: heavy-duty variant folded, version 1.7"><br><sub>CAD model: heavy-duty variant folded, version 1.7</sub></td>
+<td width="33%" align="center"><img src="grafiki/uchwyt_przekladnia.webp" alt="CAD model: geared phone holder, version 1.7"><br><sub>CAD model: geared phone holder, version 1.7</sub></td>
 </tr>
 </table>
 
 ## Features
 
-- Live preview with undo and redo
-- Four leg cross-sections, adjustable taper and four structural variants
-- A phone holder with four clamping mechanisms
-- Material and colour selection: PETG, PLA, TPU
-- Separate 3MF files for each print bed, and overhang analysis
+- Four tripod variants: mini, heavy duty, mech and tactical; each part is edited separately
+- Knurling on legs, base, feet and knobs, and five tread patterns for the rubber soles
+- Parts on a shared M5 joint: table clamp, booms, a geared phone holder and a microphone shock mount
+- Microphone housings for a ready-made capsule, in two styles
+- Live preview of the selected part, and separate 3MF plates by material or colour
 
 ## Installation
 
-1. Download and extract the ZIP, then rename the `Statywy-main` folder to `Statywy`.
-2. Replace the old `Statywy` folder in `Mod` with the new one. Run `App.getUserAppDataDir()` in the FreeCAD Python console to find the data folder.
+1. Download `Statywy-1.7.zip` and extract it. It contains the `Statywy` folder.
+2. Delete the whole old `Statywy` folder from `Mod` and put the new one there. Run `App.getUserAppDataDir()` in the FreeCAD Python console to find the data folder.
 3. Restart FreeCAD and select the **Statywy** workbench.
 
 ## First steps
 
-1. Choose **Nowy statyw** (new tripod). Keep the default dimensions for your first build.
-2. Press **Przygotuj osobne stoły i 3MF** (prepare separate beds and 3MF) and select the part groups. The author printed the whole tripod in PLA.
-3. Get the screws: 3 × M3×25 for the top hinges and 3 × M3×20 for the bottom, with M3 nuts and washers.
-4. Press the nuts into the wing knobs, screw the legs to the base and slide the soles in from the side until they stop.
+1. Choose **Nowy statyw** (new tripod) and pick a ready set of dimensions in “Wariant statywu” (tripod variant). Keep the dimensions unchanged for your first build.
+2. To change one part, pick it from the list above the preview, whose first entry is “Cały statyw” (whole tripod).
+3. Press **Przygotuj osobne stoły i 3MF** (prepare separate beds and 3MF) and select the part groups.
+4. Get the screws: 6 × M3×25 for the mini variant or 6 × M4×35 for heavy duty, with nuts and washers.
+5. Press the nuts into the knobs, screw the legs to the base and slide the soles in from the side until they stop.
 
 ## Before you use it
 
-- The author printed tripod 0.8 in PLA: the G 1/2 thread and M3 screws fit, and the legs fold correctly. Load capacity and durability have not been tested.
-- The phone holder has not been printed yet. Try it with a dummy phone over a soft surface first. Do not use it on vehicles or above people.
-- The engine was tested in FreeCAD 1.0. The full FreeCAD 1.1 interface has not been tested.
+- The author printed tripod 0.8 in PLA: the G 1/2 thread fits and the legs fold correctly, but the wing knob did not fit at the bottom hinge and the feet came out too small. This was corrected in version 0.9. Versions 0.9 to 1.7 have not been printed: the new parts have been checked only in the program.
+- Load capacity and durability have not been calculated or measured for any variant. Try the phone holder, table clamp and booms with a dummy load over a soft surface first. Do not use them on vehicles or above people.
+- 94 program tests pass in FreeCAD 1.1.3 and 26.3. The windows were checked only in FreeCAD 1.1.3 without a display; they were not checked in 26.3.
 
 ## Documentation
 

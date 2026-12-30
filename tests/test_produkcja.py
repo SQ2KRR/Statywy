@@ -9,7 +9,7 @@ import FreeCAD as App
 import Part
 import Mesh
 import statywy
-import produkcja
+import stw_produkcja as produkcja
 from statywy_wymiary import DOMYSLNE, PARAMETRY, POKRETLA, dopasuj, wylicz
 
 class Produkcja(unittest.TestCase):
@@ -91,7 +91,7 @@ class Produkcja(unittest.TestCase):
             self.assertIn('Kolizji brak',obj.Stan)
             obj.Widok = 'Do druku'
             doc.recompute()
-            self.assertEqual(len(obj.Shape.Solids),13)
+            self.assertEqual(len(obj.Shape.Solids),16)
             obj.removeProperty('StolDl')
             obj.removeProperty('MaterialPokretel')
             obj.Proxy.onDocumentRestored(obj)

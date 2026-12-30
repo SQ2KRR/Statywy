@@ -7,10 +7,11 @@ from functools import lru_cache
 import FreeCAD as App
 import Part
 
-from geometria_stara import bryla, pudlo, walec
+from stw_geometria_stara import bryla, pudlo, walec
 from statywy_wymiary import (DOMYSLNE, GWINT_DZ, GWINT_SKOK, OPCJE, OPIS_OPCJI, PARAMETRY, PIERW3, WERSJA,
-                             dopasuj, opis_statywu, wylicz, tryb_czesci, kolor_czesci, TRYBY, wzor_nogi, PROFILE, KONSTRUKCJE, PRZEBIEGI)
-from profile_nog import trzon_profilowy, kieszenie
+                             dopasuj, opis_statywu, wylicz, tryb_czesci, kolor_czesci, TRYBY, wzor_nogi, PROFILE, KONSTRUKCJE, PRZEBIEGI,
+                             KSZTALTY_STOPKI, LUZ_RUCHU, LUZ_WLASNY, MOLETY, WZOR_MECH, ma_molet, pol_szerokosci_stopki, stopka_wycinek, typ_podeszwy, zasieg_taktycznej)
+from stw_profile_nog import trzon_profilowy, kieszenie
 
 V = App.Vector
 OS_X, OS_Y, OS_Z = V(1, 0, 0), V(0, 1, 0), V(0, 0, 1)
@@ -133,7 +134,16 @@ def zderzak(p, w):
 def zawias_podstawy(p, w):
     """Uszy, zderzak i gniazdo łba dla jednej nogi, już na swoim miejscu pod płytą."""
     lewe, prawe = uszy(p, w.g, w.a, w.zg+p['Plyta'])
-    s = otwory_zawiasu(p, w.g, lewe.fuse([prawe, zderzak(p, w)]), -1)   # podstawa drukuje się do góry nogami
+    czesci = [prawe, zderzak(p, w)]
+    if p.get('_wzmocnienie'):
+        # Ucho drukuje się warstwami w poprzek, więc pęka u nasady. Wspornik po stronie środka płyty
+        # podwaja tam przekrój; noga i pokrętło nigdy w to miejsce nie wchodzą.
+        a, pol = w.a, w.g['jezyk']/2+p['Luz']
+        wys = min(.9*w.zg, 1.2*a)
+        for y in (-pol-w.g['ucho'], pol):
+            czesci.append(wyciagnij([V(-a+.05, y, w.zg+.5), V(-a-wys, y, w.zg+.5), V(-a-wys, y, w.zg), V(-a+.05, y, w.zg-wys)],
+                                    V(0, w.g['ucho'], 0)))
+    s = otwory_zawiasu(p, w.g, lewe.fuse(czesci), -1)   # podstawa drukuje się do góry nogami
     s.translate(V(w.os, 0, -w.zg))
     # Naroża uszu wychodziły poza płytę; łuk współosiowy zostawia 2,4 mm ścianki przy otworze.
     return s.common(walec(w.r_obrysu, w.zg+w.a+p['Plyta']+2, z=-w.zg-w.a-1))
@@ -156,6 +166,43 @@ def narzedzia_gwintu(p, dol, gora):
     return [walec(rmin, 400, z=-200), bruzda]+fazy
 
 
+def wytnij_gwint(s, luz, dol, gora, ogranicznik=None):
+    """Wycina gniazdo G 1/2 o zadanym luzie promieniowym.
+
+    Przy niektórych wartościach luzu (np. dokładnie 0,30 mm w podstawie statywu) krawędzie fazy i bruzdy
+    wypadają w OpenCASCADE na sobie i cięcie daje niepoprawną bryłę. Wtedy luz przesuwa się o 0,004 mm,
+    czyli wielokrotnie mniej niż dokładność druku.
+    """
+    for poprawka in (0., .004, -.004):
+        t = s
+        for narzedzie in narzedzia_gwintu({'Kompensacja': luz+poprawka}, dol, gora):
+            t = t.cut(narzedzie if ogranicznik is None else narzedzie.common(ogranicznik))
+        if t.isValid():
+            break
+    return t
+
+
+def rowki_obrzeza(p, promien, z0, wys, srodek=None, pomin=()):
+    """Pionowe rowki V na walcowej krawędzi o danym promieniu: prosty molet, który drukuje się bez podpór.
+
+    `pomin` to lista (kąt, półkąt) w stopniach: tam rowków nie ma, bo z krawędzi wychodzą uszy zawiasów.
+    """
+    srodek = srodek or V()
+    g = min(max(p['Relief'], .3), .9)
+    n = max(12, int(round(2*math.pi*promien/p['Podzialka'])))
+    pol = .55*g
+    wzor = wyciagnij([V(promien-g, 0, z0-.1), V(promien+.3, -pol-.3, z0-.1), V(promien+.3, pol+.3, z0-.1)], V(0, 0, wys+.2))
+    rowki = []
+    for i in range(n):
+        kat = i*360/n
+        if any(abs((kat-k+180) % 360-180) < polkat for k, polkat in pomin):
+            continue
+        r = obrocony(wzor, kat)
+        r.translate(srodek)
+        rowki.append(r)
+    return Part.Compound(rowki)
+
+
 def podstawa(p, w, gwint):
     """Płyta z mufą i uszami po jednej stronie. Druk: płaską płytą na stole, bez podpór."""
     t, faza = p['Plyta'], .5
@@ -165,9 +212,12 @@ def podstawa(p, w, gwint):
         s = s.fuse(walec(p['Mufa']/2, -dol+1, z=dol))
     zawias = zawias_podstawy(p, w)
     s = s.fuse([obrocony(zawias, kat) for kat in (0, 120, 240)])
+    if p.get('_molet_podstawy'):
+        # Rowki tylko między uszami: przy uszach krawędź płyty przechodzi w zawias.
+        polkat = math.degrees(math.asin(min(1., (w.g['pakiet']/2+1.5)/w.R)))
+        s = s.cut(rowki_obrzeza(p, w.R, 0, t, pomin=[(k, polkat) for k in (0, 120, 240)]))
     if gwint:
-        for narzedzie in narzedzia_gwintu(p, dol, t):
-            s = s.cut(narzedzie)
+        s = wytnij_gwint(s, p['Kompensacja'], dol, t)
     else:
         s = s.cut(walec(GWINT_DZ/2+p['Kompensacja'], 400, z=-200))
     return bryla(s, 'podstawa')
@@ -241,6 +291,10 @@ def ksztalt_zeba(krok, relief, wzor):
     if wzor == 'Rombowy':
         r0, r1 = .46*krok, .46*krok-.85*relief
         return [[(-r, 0), (0, -r), (r, 0), (0, r)] for r in (r0, r1)]
+    if wzor == 'Prążkowany':
+        # Krótkie listwy wzdłuż nogi, ułożone jak cegły: dobrze trzymają przy obracaniu statywu w dłoni.
+        return [[(-dl, -sz), (dl, -sz), (dl, sz), (-dl, sz)]
+                for dl, sz in ((.8*krok, .24*krok), (.8*krok-.6*relief, .24*krok-.35*relief))]
     k = 1/math.sqrt(2)
     def listwa(dl, sz):
         return [(k*(u-v), k*(u+v)) for u, v in ((-dl, -sz), (dl, -sz), (dl, sz), (-dl, sz))]
@@ -249,7 +303,7 @@ def ksztalt_zeba(krok, relief, wzor):
 
 def molet(p, w, wzor):
     """Zęby w siatce naprzemiennej, tylko te, które mieszczą się w całości wewnątrz gładkiej ramki."""
-    if wzor == 'Gładki':
+    if wzor not in MOLETY:
         return []
     rozwiniecie = [V(x, w.R*math.asin(y/w.R), 0) for x, y in obrys_nogi(w)]
     pole = Part.Face(Part.makePolygon(rozwiniecie+[rozwiniecie[0]]))
@@ -275,9 +329,43 @@ def molet(p, w, wzor):
     return zeby
 
 
+def pancerz(trzon, w):
+    """Wygląd nogi mecha: trzy płaskie płyty zamiast łuku, linie podziału w jodełkę, grzbiet i nity.
+
+    Wszystko mieści się w dawnej obwiedni walca, więc składanie i zawiasy zostają bez zmian,
+    a ozdoby leżą na wierzchu nogi i drukują się bez podpór.
+    """
+    def z(y):
+        return math.sqrt(w.R**2-y*y)-w.os
+    y1, dol = .38*w.y, w.z_plecow-1
+    przekroj = [V(-2*w.a, y, zz) for y, zz in ((-w.y-1, dol), (-w.y-1, z(w.y)), (-w.y, z(w.y)), (-y1, z(y1)),
+                                              (y1, z(y1)), (w.y, z(w.y)), (w.y+1, z(w.y)), (w.y+1, dol))]
+    s = trzon.common(wyciagnij(przekroj, V(w.l+4*w.a, 0, 0)))
+    xa, xb = max(w.xg, w.x0)+2, min(w.xd, w.x1)-2
+    if xb-xa < 14 or y1 < 5:
+        return s   # na krótkiej albo wąskiej nodze zostają same płyty
+    # Linie podziału: rowki 0,8 mm tylko w wierzchniej warstwie, żeby nie osłabiać przekroju.
+    skora = s.cut(s.translated(V(0, 0, -.8)))
+    k, b, wys = min(7., (xb-xa)/5), 1.4, 4*w.a
+    rowki = []
+    for xc in (xa+(xb-xa)/3, xa+2*(xb-xa)/3):
+        for znak in (-1, 1):
+            rowki.append(wyciagnij([V(xc-k, znak*(w.y+1), dol), V(xc-k+b, znak*(w.y+1), dol),
+                                    V(xc+b, 0, dol), V(xc, 0, dol)], V(0, 0, wys)))
+    s = s.cut(Part.Compound(rowki).common(skora))
+    # Grzbiet i nity wystają ponad środkową płytę, ale nie ponad walec złożonego statywu.
+    obwiednia_walca = walec(w.R, w.l+4*w.a, -2*w.a, 0, -w.os, OS_X)
+    z0 = z(y1)-.3
+    ozdoby = [pudlo(xa+k+4, -.16*w.y, z0, xb-xa-2*k-6, .32*w.y, 1.5)]
+    ozdoby += [walec(1.4, .9, x, y, z0) for x in (xa+2.5, xb-2.5) for y in (-y1+2.8, y1-2.8)]
+    return s.fuse([o.common(obwiednia_walca) for o in ozdoby]).removeSplitter()
+
+
 def noga(p, w, wzor, o):
     trzon = trzon_profilowy(surowy_trzon(w, w.R-w.relief), w, p, o)
     trzon, liczba, ubytek = kieszenie(trzon, w, p, o)
+    if wzor == WZOR_MECH:
+        trzon = pancerz(trzon, w)
     s = polacz_noge(trzon, w, p)
     zeby = molet(p, w, wzor)
     if not zeby:
@@ -291,60 +379,176 @@ def noga(p, w, wzor, o):
 
 # ---------------------------------------------------------------- stopka i motylek
 
-def jaskolczy_ogon(p, luz):
-    """Wpust stopki (luz = 0) albo pasujący wypust podeszwy. Przekrój stały, więc oba drukują się bez podpór."""
-    szyjka, glab = .16*p['StopkaDl'], min(.5*p['StopkaGr'], 2.)
+def obrys_stopki(p, w, z, wys):
+    """Graniastosłup o obrysie płytki stopki; wspólny dla uchwytu i podeszwy, żeby zawsze się pokrywały."""
+    szer, dl = p['StopkaSzer'], p['StopkaDl']
+    if w.taktyczna:
+        # Kanciasty obrys ze ściętymi narożami i wcięciem z przodu, które dzieli czoło na dwa pazury.
+        xi, xo = zasieg_taktycznej(p)
+        h, c, n, m = szer/2, .22*min(szer, dl), .18*dl, .16*szer
+        punkty = [(-xi+c, -h), (xo-c, -h), (xo, -h+c), (xo, -m), (xo-n, 0), (xo, m), (xo, h-c), (xo-c, h),
+                  (-xi+c, h), (-xi, h-c), (-xi, -h+c)]
+        return wyciagnij([V(x, y, z) for x, y in punkty], V(0, 0, wys))
+    if not w.wycinek:
+        return zaokragl(pudlo(-dl/2, -szer/2, z, dl, szer, wys), 1.2)
+    # Wycinek 120° wokół osi statywu: trzy stopki zamykają koniec złożonego walca tak, jak nogi jego bok.
+    ro0, daleko = p['Szczelina']/PIERW3, 4*w.R
+    klin = wyciagnij([V(ro0-w.os, 0, z), V(ro0-w.os+daleko/2, -daleko*PIERW3/2, z),
+                      V(ro0-w.os+daleko/2, daleko*PIERW3/2, z)], V(0, 0, wys))
+    s = klin.common(walec(w.R, wys, -w.os, 0, z)).common(pudlo(w.a-dl, -szer/2, z, dl, szer, wys))
+    return zaokragl(s, 1.5)
+
+
+def os_piora(p, w):
+    """Położenie pióra w poprzek stopki: środek płytki."""
+    if w.taktyczna:
+        xi, xo = zasieg_taktycznej(p)
+        return (xo-xi)/2
+    return w.a-p['StopkaDl']/2 if w.wycinek else 0.
+
+
+def jaskolczy_ogon(p, w, luz):
+    """Wpust stopki (luz = 0) albo pasujące pióro podeszwy. Przekrój stały, więc oba drukują się bez podpór."""
+    szyjka, glab = p['PioroSzer']/2, p['PioroWys']
     b0, b1, h = szyjka-luz, szyjka+.6*glab-luz, glab-1.5*luz
-    dl = p['StopkaSzer']-2-2*luz
+    x = os_piora(p, w)
+    if w.wycinek:
+        # Wpust otwarty z jednego boku, z drugiej strony 2,5 mm oporu mierzone w najwęższym miejscu pasa pióra.
+        pol = min(pol_szerokosci_stopki(p, w, x-b1-luz), pol_szerokosci_stopki(p, w, x+b1+luz))
+        y0, dl = -2*w.R, 2*w.R+pol-2.5-2*luz
+    else:
+        y0, dl = -p['StopkaSzer']/2, p['StopkaSzer']-2-2*luz
     s = wyciagnij([V(-b0, 0, 0), V(b0, 0, 0), V(b1, 0, h), V(-b1, 0, h)], V(0, dl, 0))
-    s.translate(V(0, -p['StopkaSzer']/2, 0))
+    s.translate(V(x, y0, 0))
     return s
+
+
+def pancerz_stopki(p, w):
+    """Dodatki stopki taktycznej na wierzchu płytki: ściana między uszami, żebra do pazurów i łby śrub.
+
+    Po złożeniu noga leży nad zewnętrzną połową płytki, wierzchem 1 mm nad tymi dodatkami,
+    dlatego nic tu nie sięga wyżej niż pół grubości zawiasu plus luz poniżej osi.
+    """
+    xi, xo = zasieg_taktycznej(p)
+    szer, dl = p['StopkaSzer'], p['StopkaDl']
+    gora, plyta = -w.a-LUZ_RUCHU-.5, -w.zs
+    pol, ucho = w.d['pakiet']/2, w.d['ucho']
+    czesci = []
+    if gora-plyta > 1:
+        # Ściana zaczyna się za torem skosu języka, jak w stopce-wycinku.
+        r = w.a+LUZ_RUCHU
+        x0 = max(w.a-3, (math.sqrt(2)*w.a-math.sqrt(2*r*r-2*w.a**2))/2+1.3)
+        czesci.append(pudlo(x0, -pol, plyta-.5, w.a-x0, 2*pol, gora-plyta+.5))
+        # Żebra biegną od uszu do nasady pazurów i podpierają płytkę tam, gdzie stopka dźwiga ciężar.
+        koniec = xo-.22*min(szer, dl)
+        for y in (-pol, pol-ucho):
+            czesci.append(wyciagnij([V(w.a-.5, y, plyta-.5), V(koniec, y, plyta-.5), V(koniec, y, plyta+1.2),
+                                     V(w.a-.5, y, gora)], V(0, ucho, 0)))
+    # Ozdobne łby śrub w narożach, niskie, żeby nie zawadzały o nogę.
+    r, c = min(3., .05*szer), .22*min(szer, dl)
+    for x in (-xi+c*.55+r, xo-c-r-1):
+        for y in (-szer/2+c*.55+r, szer/2-c*.55-r):
+            czesci.append(szesciokat(2*r, 1.2, plyta-.2).translated(V(x, y, 0)))
+    return Part.Compound(czesci) if len(czesci) == 1 else czesci[0].fuse(czesci[1:])
 
 
 def stopka(p, w, typ, p_podeszwy=None):
     """Uchwyt z uszami i podeszwa z TPU wsuwana z boku do oporu."""
-    szer, dl, gr = p['StopkaSzer'], p['StopkaDl'], p['StopkaGr']
+    gr = p['StopkaGr']
     spod = -w.zs-gr
-    plyta = zaokragl(pudlo(-dl/2, -szer/2, spod, dl, szer, gr), 1.2)
-    s = plyta.fuse(uszy(p, w.d, w.a, -w.zs-.5))
-    wpust = jaskolczy_ogon(p, 0)
+    s = obrys_stopki(p, w, spod, gr).fuse(uszy(p, w.d, w.a, -w.zs-.5))
+    if w.wycinek:
+        # Ściana od zewnątrz wiąże oba uszy w jedno jarzmo. Koniec nogi obraca się nad nią.
+        # Zaczyna się 1,3 mm za miejscem, do którego sięga skos języka przy stopce
+        # dociśniętej do nogi (kąt 90° między nimi), więc nie ogranicza pochylenia stopki.
+        pol, r = w.d['pakiet']/2, w.a+LUZ_RUCHU
+        x_sciany = (math.sqrt(2)*w.a-math.sqrt(2*r*r-2*w.a**2))/2+1.3
+        sciana = pudlo(x_sciany, -pol, -w.zs-.5, w.a-x_sciany, 2*pol, w.zs+.5)
+        s = s.fuse(sciana.cut(os_sruby(r, -pol-1, pol+1)))
+        # Naroża uszu przycięte łukiem złożonego statywu, tak samo jak w podstawie.
+        s = s.common(walec(w.r_obrysu, w.zs+gr+w.a+2, -w.os, 0, spod-1))
+    if w.taktyczna:
+        s = s.fuse(pancerz_stopki(p, w))
+    if w.wycinek and p.get('_molet_stopek'):
+        # Ta sama podziałka co na podstawie; oś walca stopki to oś złożonego statywu.
+        s = s.cut(rowki_obrzeza(p, w.R, spod, gr, V(-w.os, 0, 0)))
+    wpust = jaskolczy_ogon(p, w, 0)
     wpust.translate(V(0, 0, spod))
     s = otwory_zawiasu(p, w.d, s, 1).cut(wpust)
-    return bryla(s, 'uchwyt stopki'), podeszwa(p_podeszwy or p, typ, spod)
+    return bryla(s, 'uchwyt stopki'), podeszwa(p_podeszwy or p, w, typ, spod)
 
 
-def podeszwa(p, typ, spod):
+def podeszwa(p, w, typ, spod):
     szer, dl, guma = p['StopkaSzer'], p['StopkaDl'], p['TPU']
-    klocek = pudlo(-dl/2, -szer/2, spod-guma, dl, szer, guma)
+    x0 = os_piora(p, w)
+    klocek = obrys_stopki(p, w, spod-guma, guma)
     if typ == 'Płaska':
-        s = zaokragl(klocek, 1.2)
+        s = klocek
     else:
         r = (dl*dl/4+guma*guma)/(2*guma)
-        s = os_sruby(r, -szer/2, szer/2, 0, spod+r-guma).common(klocek)
-    wypust = jaskolczy_ogon(p, .1)
-    wypust.translate(V(0, 0, spod))
-    s = s.fuse(wypust)
-    # Bieżnik płytszy niż 1/4 podeszwy, żeby cienka guma się nie rozdarła.
-    for i in range(-int(dl/4), int(dl/4)+1):
-        glebokosc = min(.55, guma/4)
-        if p.get('_tryb') == TRYBY[2] and typ == 'Płaska':
-            # V-kształtne rowki zamiast poziomego stropu. Nie zmieniamy wypustu i powierzchni styku.
-            z0 = spod-guma
-            b = .3
-            h = min(glebokosc, b/math.tan(math.radians(p['KatNawisu'])))
-            y = -szer/2-1
-            narzedzie = wyciagnij([V(i*2-b,y,z0-.1), V(i*2+b,y,z0-.1),
-                                   V(i*2+b,y,z0), V(i*2,y,z0+h), V(i*2-b,y,z0)], V(0,szer+2,0))
-            s = s.cut(narzedzie)
-        else:
-            s = s.cut(pudlo(i*2-.3, -szer/2-1, spod-guma-.1, .6, szer+2, .1+glebokosc))
-    return bryla(s, 'podeszwa TPU')
+        s = os_sruby(r, -szer/2, szer/2, 0, spod+r-guma).common(pudlo(-dl/2, -szer/2, spod-guma, dl, szer, guma))
+    pioro = jaskolczy_ogon(p, w, .1)
+    pioro.translate(V(0, 0, spod))
+    if w.wycinek:
+        # Otwarty koniec pióra kończy się równo z krawędzią podeszwy.
+        pioro = pioro.common(obrys_stopki(p, w, spod-1, guma+p['StopkaGr']))
+    s = s.fuse(pioro)
+    return bryla(bieznik(s, p, w, typ, spod, x0), 'podeszwa TPU')
+
+
+def bieznik(s, p, w, typ, spod, x0):
+    """Wycina wzór w spodzie podeszwy. Wszystkie wzory są wcięte, więc wysokość statywu się nie zmienia."""
+    rodzaj = p.get('_bieznik', 'Rowki poprzeczne')
+    if rodzaj == 'Gładki':
+        return s
+    szer, dl, guma = p['StopkaSzer'], p['StopkaDl'], p['TPU']
+    # Zasięg wzoru z obrysu podeszwy: mniej narzędzi tnących to krótsze liczenie.
+    obrys = s.BoundBox
+    pol = max(abs(obrys.YMin), abs(obrys.YMax))+1
+    zasieg = max(abs(obrys.XMin-x0), abs(obrys.XMax-x0))+1
+    z0 = spod-guma
+    # Taktyczna ma grube klocki jak gąsienica; zwykła drobny bieżnik, żeby cienka guma się nie rozdarła.
+    gruby = w.taktyczna or rodzaj == 'Kostka terenowa'
+    krok = p.get('BieznikPodzialka') or {'Wypustki': 4., 'Jodełka': 4.}.get(rodzaj, 6. if gruby else 2.)
+    krok = max(krok, 1.5)
+    glebokosc = min(p.get('BieznikGlebokosc') or (min(1.6, guma/3) if gruby else min(.55, guma/4) if rodzaj == 'Rowki poprzeczne' else min(1., guma/4)), .4*guma)
+    b = min(.8 if gruby else .3 if rodzaj == 'Rowki poprzeczne' else .6, .3*krok)      # połowa szerokości rowka
+    n = int(zasieg/krok)+1
+    if rodzaj == 'Rowki poprzeczne' and p.get('_tryb') == TRYBY[2] and typ == 'Płaska':
+        # V-kształtne rowki zamiast poziomego stropu. Nie zmieniamy wypustu i powierzchni styku.
+        h = min(glebokosc, b/math.tan(math.radians(p['KatNawisu'])))
+        return s.cut(Part.Compound([wyciagnij([V(x0+i*krok-b, -pol, z0-.1), V(x0+i*krok+b, -pol, z0-.1), V(x0+i*krok+b, -pol, z0),
+                                               V(x0+i*krok, -pol, z0+h), V(x0+i*krok-b, -pol, z0)], V(0, 2*pol, 0)) for i in range(-n, n+1)]))
+    poprzeczne = [pudlo(x0+i*krok-b, -pol, z0-.1, 2*b, 2*pol, .1+glebokosc) for i in range(-n, n+1)]
+    if rodzaj == 'Rowki poprzeczne':
+        return s.cut(Part.Compound(poprzeczne))
+    m = int(pol/krok)+1
+    if rodzaj == 'Kostka terenowa':
+        wzdluzne = [pudlo(x0-zasieg-krok, j*krok-b, z0-.1, 2*zasieg+2*krok, 2*b, .1+glebokosc) for j in range(-m, m+1)]
+        return s.cut(Part.Compound(poprzeczne).fuse(Part.Compound(wzdluzne)))
+    if rodzaj == 'Jodełka':
+        # Dwa ramiona pod 35° spotykają się na osi stopki, jak w podeszwie buta.
+        dlugosc = pol/math.cos(math.radians(35))+2
+        para = []
+        for znak in (1, -1):
+            r = pudlo(-b, 0 if znak > 0 else -dlugosc, z0-.1, 2*b, dlugosc, .1+glebokosc)
+            r.rotate(V(), V(0, 0, 1), znak*35)
+            para.append(r)
+        # Ramiona jednej jodełki stykają się tylko ze sobą, więc scala się parę, a nie wszystkie naraz.
+        jodelka = para[0].fuse(para[1])
+        return s.cut(Part.Compound([jodelka.translated(V(x0+i*krok, 0, 0)) for i in range(-n, n+int(pol*.7/krok)+2)]))
+    # Wypustki: zostają okrągłe słupki ułożone w szachownicę, reszta spodu cofa się o głębokość bieżnika.
+    slupki = [walec(.32*krok, glebokosc+.2, x0+i*krok+(krok/2 if j % 2 else 0), j*krok*.87, z0-.15)
+              for i in range(-n-1, n+2) for j in range(-m-1, m+2)]
+    warstwa = pudlo(x0-zasieg-krok, -pol-krok, z0-.1, 2*zasieg+2*krok, 2*pol+2*krok, .1+glebokosc)
+    return s.cut(warstwa.cut(Part.Compound(slupki)))
 
 
 def motylek(p, z):
     r, h = z['klucz']/PIERW3+1.5, z['wys']
     rodzaj = z.get('rodzaj', 'Motylek')
-    R = p['MotylekSzer']/2
+    R = z.get('szer', p.get('MotylekSzer', 20.))/2
+    zeby, relief = int(round(z.get('zeby') or 0)), z.get('relief') or 0
     if rodzaj == 'Motylek':
         s = walec(r, h).fuse(zaokragl(pudlo(-R, -2.5, 0, 2*R, 5, h), 1.2))
     elif rodzaj in ('Dwuramienny', 'Trójramienny', 'Pięcioramienny'):
@@ -354,8 +558,8 @@ def motylek(p, z):
         s = walec(r, h).fuse([obrocony(ramie, i*360/ramiona) for i in range(ramiona)])
     elif rodzaj == 'Moletowany':
         # Trójkątne ścianki tworzą krzyżujące się ukośne grzbiety.
-        liczba = 36
-        glebokosc = min(.55, (R-r)/2)
+        liczba = max(12, 2*round(zeby/2)) if zeby else 36      # parzysta, bo zęby układają się w szachownicę
+        glebokosc = min(relief or .55, (R-r)/2)
         poziomy = max(2, round(h/1.5))
         if p.get('_tryb', TRYBY[0]) != TRYBY[0]:
             glebokosc = min(glebokosc, h/poziomy*math.tan(math.radians(p['KatNawisu']))*.85)
@@ -376,8 +580,8 @@ def motylek(p, z):
             s.reverse()
     else:
         # Pionowe żebra chwytowe nie wymagają podpór.
-        liczba = 12
-        glebokosc = min(1.2, (R-r)/2)
+        liczba = max(6, zeby) if zeby else 12
+        glebokosc = min(relief or 1.2, (R-r)/2)
         punkty = []
         for i in range(2*liczba):
             kat = i*math.pi/liczba
@@ -407,29 +611,74 @@ def okucia(p, z, gotowe_pokretlo=None):
 
 # ---------------------------------------------------------------- całość
 
-@lru_cache(maxsize=4)
-def _czesci(wymiary, opcje, gwint):
+@lru_cache(maxsize=64)
+def _czesc(rodzaj, wymiary, opcje, gwint):
+    """Jedna część z własną pamięcią podręczną, żeby podgląd pojedynczej części nie czekał na pozostałe."""
     p, o = dict(wymiary), dict(opcje)
     w = wylicz(p, o)
     def ustaw(k):
-        return dict(p, _tryb=tryb_czesci(o,k))
-    pn = ustaw('Nogi')
-    n, zeby, liczba, ubytek = noga(pn, w, wzor_nogi(o), o)
-    uchwyt, guma = stopka(ustaw('Stopki'), w, o['TypStopki'], ustaw('Podeszwy'))
-    pokretla = {strona: motylek(ustaw('Pokretla'+strona),z)
-                for strona,z in (('Gora',w.g),('Dol',w.d)) if z['motylek']}
-    return dict(w=w, podstawa=podstawa(ustaw('Podstawa'), w, gwint), noga=n, zeby=zeby, stopka=uchwyt, tpu=guma,
-                gladka=polacz_noge(trzon_profilowy(surowy_trzon(w,w.R), w, pn, o), w, pn),
-                kieszenie=liczba, ubytek=ubytek, motylki=list(pokretla.values()), pokretla=pokretla)
+        return dict(p, _tryb=tryb_czesci(o, k), _molet_podstawy=o.get('MoletPodstawy') == 'Tak',
+                    _molet_stopek=o.get('MoletStopek') == 'Tak', _wzmocnienie=o.get('Wzmocnienie') == 'Tak',
+                    _bieznik=o.get('Bieznik', 'Rowki poprzeczne'))
+    if rodzaj == 'podstawa':
+        return podstawa(ustaw('Podstawa'), w, gwint)
+    if rodzaj == 'noga':
+        pn = ustaw('Nogi')
+        return noga(pn, w, wzor_nogi(o), o)+(polacz_noge(trzon_profilowy(surowy_trzon(w, w.R), w, pn, o), w, pn),)
+    if rodzaj == 'stopka':
+        return stopka(ustaw('Stopki'), w, typ_podeszwy(o), ustaw('Podeszwy'))
+    return {strona: motylek(ustaw('Pokretla'+strona), z) for strona, z in (('Gora', w.g), ('Dol', w.d)) if z['motylek']}
+
+
+def czesc(rodzaj, wymiary, opcje, gwint):
+    """Klucz pamięci bez nastaw, które danej części nie dotyczą: zmiana moletu nóg nie przelicza gwintu podstawy."""
+    o = dict(opcje)
+    if rodzaj != 'noga':
+        o['Wzor'] = 'Gładki' if o.get('Wzor') != WZOR_MECH else o['Wzor']
+    if rodzaj != 'podstawa':
+        gwint = False
+        o['MoletPodstawy'] = 'Nie'
+    if rodzaj != 'stopka':
+        o['MoletStopek'] = 'Nie'
+        o['Bieznik'] = 'Gładki'
+    return _czesc(rodzaj, wymiary, tuple(sorted(o.items())), gwint)
+
+
+@lru_cache(maxsize=24)
+def _czesci(wymiary, opcje, gwint):
+    w = wylicz(dict(wymiary), dict(opcje))
+    n, zeby, liczba, ubytek, gladka = czesc('noga', wymiary, opcje, gwint)
+    uchwyt, guma = czesc('stopka', wymiary, opcje, gwint)
+    pokretla = czesc('pokretla', wymiary, opcje, gwint)
+    return dict(w=w, podstawa=czesc('podstawa', wymiary, opcje, gwint), noga=n, zeby=zeby, stopka=uchwyt, tpu=guma,
+                gladka=gladka, kieszenie=liczba, ubytek=ubytek, motylki=list(pokretla.values()), pokretla=pokretla)
+
+
+def klucze_generatora(p, o):
+    """Nastawy, od których zależą bryły; zmiana widoku, materiałów lub kolorów ich nie przelicza."""
+    bez_wplywu = {'Stol', 'StolDl', 'OdstepDruku', 'KatStopki'}
+    p = {**{k: v for k, v, *_ in PARAMETRY}, **p}
+    o = {**DOMYSLNE, **o}
+    return (tuple((k, v) for k, v in p.items() if k not in bez_wplywu),
+            tuple((k, v) for k, v in o.items() if k not in ('Widok', 'Grupowanie', 'OrientacjaDruku', 'PodgladNawisow')
+                  and not k.startswith(('Material', 'Kolor'))))
 
 
 def generuj(p, o, gwint=True):
-    """Zmiana widoku, materiałów lub kolorów nie przelicza brył."""
-    bez_wplywu = {'Stol', 'StolDl', 'OdstepDruku', 'KatStopki'}
-    p = {**{k:v for k,v,*_ in PARAMETRY}, **p}
-    o = {**DOMYSLNE, **o}
-    return _czesci(tuple((k,v) for k,v in p.items() if k not in bez_wplywu),
-                   tuple((k,v) for k,v in o.items() if k not in ('Widok','Grupowanie','OrientacjaDruku','PodgladNawisow') and not k.startswith(('Material','Kolor'))), bool(gwint))
+    """Wszystkie części statywu."""
+    return _czesci(*klucze_generatora(p, o), bool(gwint))
+
+
+# Nazwy z listy części w oknie → (rodzaj części, sposób wyjęcia bryły z wyniku)
+CZESCI_PODGLADU = {'Podstawa': ('podstawa', lambda x: x), 'Nogi': ('noga', lambda x: x[0]), 'Stopki': ('stopka', lambda x: x[0]),
+                   'Podeszwy': ('stopka', lambda x: x[1]), 'PokretlaGora': ('pokretla', lambda x: x.get('Gora')),
+                   'PokretlaDol': ('pokretla', lambda x: x.get('Dol'))}
+
+
+def generuj_czesc(nazwa, p, o, gwint=True):
+    """Jedna część z listy w oknie, bez budowania pozostałych."""
+    rodzaj, wyjmij = CZESCI_PODGLADU[nazwa]
+    return wyjmij(czesc(rodzaj, *klucze_generatora(p, o), bool(gwint)))
 
 
 def ustaw_przy_nodze(s, w, kat, azymut):
@@ -448,14 +697,23 @@ def ustaw_przy_stopce(s, w, kat, pochylenie, azymut):
     return t
 
 
-def polozenie(p, widok):
-    """Kąt nóg i pochylenie stopek. Złożona stopka chowa podeszwę do środka walca."""
-    return (0., 90.) if widok == 'Złożony' else (p['Kat'], p['KatStopki'])
+def polozenie(p, widok, w=None):
+    """Kąt nóg i pochylenie stopek po złożeniu.
+
+    Stopka prostokątna chowa podeszwę do środka walca, wycinek zostaje w poprzek i zamyka jego koniec,
+    taktyczna odchyla się na zewnątrz nóg.
+    Bez `w` zakłada stopkę prostokątną, jak w wersjach do 0.8.
+    """
+    if widok != 'Złożony':
+        return p['Kat'], p['KatStopki']
+    if w is not None and w.taktyczna:
+        return 0., -90.   # duża stopka odchyla się na zewnątrz i kładzie podeszwą od nogi
+    return (0., 0.) if w is not None and w.wycinek else (0., 90.)
 
 
 def zlozenie(p, cz, widok, o=None):
     w = cz['w']
-    kat, pochylenie = polozenie(p, widok)
+    kat, pochylenie = polozenie(p, widok, w)
     o = o or DOMYSLNE
     wynik = [(cz['podstawa'].copy(), kolor_czesci(o,'Podstawa'))]
     (sruba, stal), nakretka = okucia(p, w.g, cz['pokretla'].get('Gora'))
@@ -500,7 +758,7 @@ def kolizje(p, cz, kat, pochylenie):
 def czesci_do_druku(p, cz, typ_stopki):
     """Części obrócone płaską stroną na stół: najpierw sztywne, osobno podeszwy z TPU."""
     plyta = obrocony(cz['podstawa'], 180, OS_X)
-    guma = cz['tpu'] if typ_stopki == 'Płaska' else obrocony(cz['tpu'], 90, OS_X)
+    guma = cz['tpu'] if typ_stopki == 'Płaska' or cz['w'].wycinek or cz['w'].taktyczna else obrocony(cz['tpu'], 90, OS_X)
     sztywne = [(plyta, POMARANCZOWY)]+[(cz['noga'], SZARY)]*3+[(cz['stopka'], POMARANCZOWY)]*3
     sztywne += [(m, POMARANCZOWY) for m in cz['motylki'] for _ in range(3)]
     return sztywne, [(guma, CZARNY)]*3
@@ -541,7 +799,7 @@ def odczytaj(obj):
 
 
 def zapisz_3mf(obj, folder):
-    from produkcja import eksportuj
+    from stw_produkcja import eksportuj
     p, o, _ = odczytaj(obj)
     return eksportuj(p, o, generuj(p, o, obj.GwintRzeczywisty), folder)
 
@@ -573,6 +831,11 @@ class Model:
             return
         if not hasattr(obj, 'Stol'):
             obj.Szerokosc = obj.Srednica
+        # Statyw z wersji do 0.8 zachowuje swoją stopkę i pióro; nowy kształt wybiera się świadomie.
+        stary = not hasattr(obj, 'KsztaltStopki')
+        jedna_srednica = not hasattr(obj, 'MotylekSzerDol')
+        # Dokument sprzed 1.3 mógł mieć własny luz gwintu; nowy wybór nie może go po cichu zastąpić.
+        wlasny_luz = not hasattr(obj, 'LuzGwintu') and abs(float(obj.Kompensacja)-.2) > 1e-6
         for k, v, opis, podpowiedz in PARAMETRY:
             if not hasattr(obj, k):
                 self.dodaj_wymiar(obj, k, v, f'{opis}. {podpowiedz}')
@@ -582,14 +845,23 @@ class Model:
                 obj.addProperty('App::PropertyEnumeration', k, 'Ustawienia', ' – '.join(OPIS_OPCJI[k]))
             setattr(obj, k, wartosci)
             setattr(obj, k, stara if stara in wartosci else DOMYSLNE[k])
+        if wlasny_luz:
+            obj.LuzGwintu = LUZ_WLASNY
+        if jedna_srednica:
+            # Przed 1.7 górne i dolne pokrętła miały wspólną średnicę.
+            obj.MotylekSzerDol = obj.MotylekSzer
+        if stary:
+            obj.KsztaltStopki = KSZTALTY_STOPKI[1]
+            obj.PioroSzer = .32*float(obj.StopkaDl)
+            obj.PioroWys = min(.5*float(obj.StopkaGr), 2.)
 
     def execute(self, obj):
         # Dokumenty z wersji 0.1 i 0.2 zachowują swoje dawne generatory.
         if not hasattr(obj, 'SrubaGora'):
-            from geometria_stara import Model as StaryModel
+            from stw_geometria_stara import Model as StaryModel
             return StaryModel.execute(self, obj)
         if not hasattr(obj, 'Szczelina'):
-            from geometria_v020 import Model as Model020
+            from stw_geometria_v020 import Model as Model020
             return Model020.execute(self, obj)
         try:
             self.zbuduj(obj)
@@ -606,8 +878,10 @@ class Model:
             stan.append('Dopasowano: '+', '.join(uwagi))
             App.Console.PrintWarning('Statywy dopasowały wymiary:\n  '+'\n  '.join(uwagi)+'\n')
         if o['Wzor'] != wzor_nogi(o):
-            stan.append('Molet działa tylko na prostym klasycznym wycinku walca; wybór wzoru zachowano')
-        if wzor_nogi(o) != 'Gładki' and not cz['zeby']:
+            stan.append('Molet i pancerz działają tylko na prostym klasycznym wycinku walca; wybór wzoru zachowano')
+        if o['TypStopki'] != typ_podeszwy(o):
+            stan.append('Półokrągła podeszwa działa tylko ze stopką prostokątną; pozostałe mają płaską')
+        if ma_molet(o) and not cz['zeby']:
             stan.append('Brak miejsca na molet')
         stan.append(f"Noga: {o['ProfilNogi']}, {o['BudowaNogi']}; objętość {cz['noga'].Volume/1000:.2f} cm³")
         if o['BudowaNogi'] in KONSTRUKCJE[2:]:
@@ -617,7 +891,7 @@ class Model:
         if o['BudowaNogi'] != KONSTRUKCJE[0]:
             stan.append('Wariant konstrukcyjny bez potwierdzonej nośności; wymaga prób obciążeniowych')
         if o['Widok'] == 'Do druku':
-            from produkcja import stoly, podglad
+            from stw_produkcja import stoly, podglad
             plan = stoly(p,o,cz)
             czesci = podglad(plan,p)
             stan.append(f'{len(plan)} osobnych stołów. Ten obiekt jest podglądem; do zapisu użyj Eksportuj oddzielne 3MF (wybierz części)')
@@ -628,7 +902,7 @@ class Model:
                 stan.append('FDM: analiza nawisów wyłączona')
         else:
             czesci = zlozenie(p, cz, o['Widok'], o)
-            zle = kolizje(p, cz, *polozenie(p, o['Widok']))
+            zle = kolizje(p, cz, *polozenie(p, o['Widok'], cz['w']))
             stan.append('KOLIZJA: '+', '.join(zle) if zle else 'Kolizji brak')
         obj.Shape = Part.Compound([s for s, _ in czesci])
         if App.GuiUp:

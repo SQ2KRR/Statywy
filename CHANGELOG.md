@@ -1,5 +1,74 @@
 # Historia zmian
 
+## 1.7 — 30.12.2026
+
+- Pokrętła: osobna średnica górnych i dolnych, grubość dna, liczba i głębokość zębów albo żeber.
+- Podeszwa: pięć bieżników (rowki, gładki, wypustki, jodełka, kostka terenowa) z własną podziałką i głębokością.
+- „Konstrukcja wzmocniona”: wsporniki u nasady uszu podstawy oraz płyta i płytka stopki co najmniej 6 mm.
+- Kształt stopki, wymiary stopki i pióra, bieżnik i średnice pokręteł są widoczne od razu, bez „Pokaż wszystkie wymiary”.
+- Elementy systemowe: uchwyt telefonu z przekładnią zębatą (koło 12 zębów, dwie listwy, gumka), budowa zwykła, wzmocniona albo filigranowa dla wysięgników i uchwytów, kolory części i podział na plansze według koloru widoczny w oknie.
+- 94 testy, w tym 16 nowych.
+
+## 1.6 — 30.12.2026
+
+- Podgląd części od razu po wybraniu jej z listy: buduje się tylko ta część, a molet nogi i gwint podstawy dochodzą chwilę później w drugim kroku.
+- Molet na całym statywie: rowki na obrzeżu podstawy i na krawędzi stopek-wycinków (dwie nowe opcje), oprócz moletu nóg i pokręteł.
+- Nowy wzór nóg „Prążkowany”.
+- Wariant „Super wytrzymały” nazywa się teraz „Heavy duty – cały moletowany” i włącza molet na wszystkich częściach oraz moletowane pokrętła.
+- Zmiana wzoru nóg nie przelicza już podstawy, stopek ani pokręteł.
+- 78 testów, w tym 8 nowych.
+
+## 1.5 — 30.12.2026
+
+- Poprawka: środowisko Statywy nie uruchamiało się, gdy inny dodatek (np. Surface Studio) miał własny plik `podglad.py`. Moduły dodatku mają teraz unikalne nazwy z przedrostkiem `stw_`.
+- Testy uruchomione także na FreeCAD 26.3.
+
+## 1.4 — 30.12.2026
+
+- Zacisk stołowy jako nowy element systemu i domyślne mocowanie zestawów z wysięgnikami.
+- Śruba dociskowa drukowana w całości (trapezowa 16×4 do druku albo M12×1,75) lub stalowa M6/M8 z drukowanym pokrętłem, kostką na nakrętkę i stopką. Rama jest wspólna, wymienia się kostkę.
+- Stopa podstawy obrotowej z trzecim mocowaniem: śruba M6 na zacisk.
+- 67 testów na FreeCAD 1.1.3, w tym 5 nowych.
+
+## 1.3 — 29.12.2026
+
+- Luz gwintu G 1/2 w trzech stopniach (ciasny 0,10, normalny 0,20, luźny 0,30 mm) albo jako wartość własna, we wszystkich częściach z tym gwintem.
+- Poprawka: przy luzie dokładnie 0,30 mm podstawa statywu z prawdziwym gwintem nie dawała się zbudować.
+- Dokumenty mikrofonu, elementów systemowych i uchwytu telefonu ze starszych wersji dostają brakujące właściwości przy otwarciu.
+- 62 testy na FreeCAD 1.1.3, w tym 5 nowych.
+
+## 1.2 — 29.12.2026
+
+- Nowy moduł „Elementy systemowe” ze wspólnym złączem grzebieniowym na śrubę M5: podstawa obrotowa, wysięgniki 30–220 mm, uchwyt telefonu z klinowymi szczękami, kosz antywibracyjny mikrofonu.
+- Zestawy od podstawy do końcówki z 0–4 wysięgnikami, pokazane w położeniu złożonym.
+- Własne okno z podglądem, listą części i historią; eksport 3MF i STL z każdą częścią ułożoną do druku bez podpór.
+- 57 testów na FreeCAD 1.1.3, w tym 11 nowych.
+
+## 1.1 — 29.12.2026
+
+- Stopka „Taktyczna – duża”: dowolnie duża, kanciasta, z pazurami, żebrami i grubym bieżnikiem; składa się na zewnątrz nóg.
+- Wariant „Taktyczny”: pancerz mecha, stopki 74 × 58 mm, kolory czarny, oliwkowy i pomarańczowy. Nowy kolor „Oliwkowy”.
+- Mikrofon: styl „Butelka z okrągłą głowicą” z pięciu części na wcisk.
+- 46 testów na FreeCAD 1.1.3, w tym 8 nowych.
+
+## 1.0 — 29.12.2026
+
+- Warianty statywu wybierane jednym polem: Mini, Super wytrzymały (Ø80, M4×35, zawias 14 mm) i Mech (Ø64, M4×30).
+- Nowa powierzchnia nogi „Mech – pancerz”: płaskie płyty, linie podziału, grzbiet i nity w obrysie złożonego walca.
+- Nowy moduł: obudowa mikrofonu na gotową wkładkę. Korpus, kosz i uchwyt-łącznik na wcisk; wkładka z boku albo z góry; mocowanie G 1/2, 1/4-20 lub płaskie dno; własne okno z podglądem, przekrojem i historią; eksport 3MF i STL.
+- 38 testów na FreeCAD 1.1.3, w tym 10 nowych.
+
+## 0.9 — 29.12.2026
+
+Poprawki po pierwszym wydruku.
+
+- Dolny zawias: motylek i śruba M3×25 jako wartości domyślne. Oś zawiasu podniesiona nad płytkę o promień motylka, noga ma na niego wycięcie.
+- Nowa stopka w kształcie wycinka: szerokość nogi (42 mm przy Ø50), płytka 5 mm, guma 4 mm, uszy 5 mm związane ścianą. Po złożeniu trzy stopki zamykają koniec walca.
+- Pióro podeszwy z własnymi wymiarami, domyślnie 8 × 2,5 mm zamiast 5 × 1,5 mm.
+- Stopka prostokątna z 0.8 zostaje jako opcja; stare dokumenty zachowują ją bez zmian.
+- Podpowiedzi przy wszystkich polach i przyciskach, także w oknie uchwytu telefonu i eksportu.
+- 28 testów na FreeCAD 1.1.3, w tym 7 nowych dla stopek.
+
 ## 0.8.0 — 29.12.2026
 
 - Podgląd BREP w oknie ustawień, obracanie, wybór części, szybki i dokładny rzut, filtrowanie nastaw oraz historia Cofnij/Ponów.

@@ -6,18 +6,31 @@ Zasada: zły wymiar program przesuwa na najbliższy poprawny i mówi o tym, zami
 import math
 from types import SimpleNamespace
 
-from zlacza import LBY, NAKRETKI, dobierz, najkrotsza, najmniejsze_ucho
+from stw_zlacza import LBY, NAKRETKI, dobierz, najkrotsza, najmniejsze_ucho
 
-WERSJA = '0.8.0'
+WERSJA = '1.7'
 PROFILE = ['Wycinek walca (klasyczny)', 'Okrągły / owalny', 'Trójkątny zaokrąglony', 'Prostokątny zaokrąglony']
 KONSTRUKCJE = ['Pełna', 'Heavy duty – pełna wzmocniona', 'Żebrowana – kompromis', 'Lekka – cienkościenna żebrowana']
 PRZEBIEGI = ['Prosta', 'Zwężana ku stopce']
+# Luz promieniowy gwintu G 1/2 w trzech stopniach; „Własny” bierze wartość z pola obok.
+LUZY_GWINTU = {'Normalny – 0,20 mm': .2, 'Ciasny – 0,10 mm': .1, 'Luźny – 0,30 mm': .3, 'Własny – z pola': None}
+LUZ_WLASNY = 'Własny – z pola'
+OPIS_LUZU_GWINTU = ('Normalny sprawdził się w dotychczasowych wydrukach. Ciasny, gdy gwint chodzi za luźno, '
+                    'luźny, gdy wkręca się za ciężko. „Własny” bierze wartość z pola luzu promieniowego.')
+
+
+def luz_gwintu(wybor, wlasny):
+    """Luz promieniowy w mm dla wybranego stopnia; nieznany wybór traktuje jak normalny."""
+    wartosc = LUZY_GWINTU.get(wybor, .2)
+    return wlasny if wartosc is None else wartosc
+
+KSZTALTY_STOPKI = ['Wycinek – masywna', 'Prostokątna – klasyczna', 'Taktyczna – duża']
 PARAMETRY = [
     ('Srednica', 50., 'Średnica podstawy', 'Średnica górnej płyty i złożonego statywu. Kołnierz Twojej anteny ma 47,4 mm.'),
     ('Plyta', 4.5, 'Grubość płyty', 'Grubość płyty, na której siada antena.'),
     ('Mufa', 28., 'Średnica mufy', 'Zewnętrzna średnica gniazda G 1/2 pod płytą.'),
     ('Gwint', 15., 'Głębokość gwintu', 'Długość gwintu G 1/2 razem z płytą. Gniazdo jest przelotowe, żeby przeszedł przewód.'),
-    ('Kompensacja', .2, 'Luz promieniowy gwintu', 'Poprawka na druk. Zwiększ o 0,05–0,1 mm, jeśli antena wkręca się za ciężko.'),
+    ('Kompensacja', .2, 'Luz promieniowy gwintu', 'Działa przy wyborze „Własny” w polu „Luz gwintu”. Zwiększ o 0,05–0,1 mm, jeśli antena wkręca się za ciężko.'),
     ('Dlugosc', 40., 'Długość nogi', 'Długość sztywnej nogi między końcami zawiasów.'),
     ('Szerokosc', 60., 'Największa szerokość nogi', 'Duża wartość daje pełny wycinek walca. Zmniejsz, żeby dostać wąskie nogi.'),
     ('ZwezenieNogi', 30., 'Zwężenie przy stopce', 'Procent zmniejszenia szerokości profilu; zawias zachowuje minimalną szerokość.'),
@@ -32,20 +45,28 @@ PARAMETRY = [
     ('Relief', .6, 'Wysokość moletu', 'Wysokość rombów. Wierzchołki leżą na średnicy podstawy.'),
     ('Ramka', 1.5, 'Gładka ramka moletu', 'Gładki pas wokół moletu.'),
     ('Kat', 65., 'Rozstaw nóg od pionu', 'Przy tym kącie noga opiera się o zderzak w podstawie. Po zmianie wydrukuj nową podstawę.'),
-    ('StopkaSzer', 21., 'Szerokość stopki', 'Wymiar stopki wzdłuż śruby.'),
-    ('StopkaDl', 16., 'Długość stopki', 'Wymiar stopki w poprzek śruby.'),
-    ('StopkaGr', 3., 'Grubość uchwytu stopki', 'Grubość sztywnej płytki stopki.'),
-    ('TPU', 2.5, 'Grubość nakładki TPU', 'Grubość miękkiej podeszwy bez jaskółczego ogona.'),
-    ('JezykDol', 8., 'Szerokość języka dolnego', 'Szerokość nogi między uszami stopki.'),
-    ('UchoDol', 4., 'Największa grubość ucha dolnego', 'Program zmniejszy ucho, jeśli śruba jest krótsza.'),
+    ('StopkaSzer', 44., 'Szerokość stopki', 'Wymiar wzdłuż śruby. Stopka w kształcie wycinka i tak nie wyjdzie poza obrys złożonego statywu, więc duża wartość daje najszerszą możliwą.'),
+    ('StopkaDl', 20., 'Długość stopki', 'Wymiar w poprzek śruby. W wycinku liczony od zewnętrznej krawędzi w stronę środka statywu.'),
+    ('StopkaGr', 5., 'Grubość uchwytu stopki', 'Grubość sztywnej płytki stopki.'),
+    ('TPU', 4., 'Grubość nakładki TPU', 'Grubość miękkiej podeszwy bez pióra.'),
+    ('PioroSzer', 8., 'Szerokość pióra', 'Szerokość szyjki pióra, na które wsuwa się podeszwę. Podstawa pióra jest szersza o 1,2 jego wysokości.'),
+    ('PioroWys', 2.5, 'Wysokość pióra', 'Jak głęboko pióro wchodzi w płytkę. Nad wpustem zostaje co najmniej 1,5 mm płytki.'),
+    ('JezykDol', 10., 'Szerokość języka dolnego', 'Szerokość nogi między uszami stopki.'),
+    ('UchoDol', 5., 'Największa grubość ucha dolnego', 'Program zmniejszy ucho, jeśli śruba jest krótsza.'),
     ('SrubaGora', 3., 'Śruba górna M', '3 oznacza M3, 4 oznacza M4.'),
     ('DlugoscGora', 25., 'Długość śruby górnej', 'Za krótką śrubę program zamieni na najkrótszą pasującą.'),
     ('SrubaDol', 3., 'Śruba dolna M', '3 oznacza M3, 4 oznacza M4.'),
-    ('DlugoscDol', 20., 'Długość śruby dolnej', 'Za krótką śrubę program zamieni na najkrótszą pasującą.'),
+    ('DlugoscDol', 25., 'Długość śruby dolnej', 'Za krótką śrubę program zamieni na najkrótszą pasującą.'),
     ('Podkladka', .5, 'Grubość podkładki', 'Jedna podkładka pod nakrętką lub motylkiem.'),
     ('KatStopki', 0., 'Pochylenie stopki', 'Pochylenie stopki w widoku rozłożonym. Nie zmienia części.'),
     ('LuzNakretki', .15, 'Luz gniazda nakrętki', 'Luz na stronę w gnieździe nakrętki i łba.'),
-    ('MotylekSzer', 20., 'Rozpiętość motylka', 'Oś zawiasu odsuwa się od płyty tak, żeby motylek dał się obrócić.'),
+    ('MotylekSzer', 20., 'Średnica pokręteł górnych', 'Rozpiętość motylka albo średnica pokrętła. Oś zawiasu odsuwa się od płyty tak, żeby dało się nim obrócić.'),
+    ('MotylekSzerDol', 20., 'Średnica pokręteł dolnych', 'Rozpiętość motylka albo średnica pokrętła przy stopce. Oś stopki odsuwa się od płytki tak, żeby dało się nim obrócić.'),
+    ('PokretloGr', 2., 'Grubość dna pokrętła', 'Ile materiału zostaje pod nakrętką. Grubsze pokrętło jest mocniejsze, ale zabiera długość śruby; program zmniejszy je, jeśli śruba jest za krótka.'),
+    ('PokretloZeby', 0., 'Liczba zębów pokrętła', 'Liczba zębów pokrętła moletowanego albo żeber żebrowanego. Zero dobiera ją samo: 36 zębów albo 12 żeber.'),
+    ('PokretloRelief', 0., 'Głębokość zębów pokrętła', 'Głębokość moletu albo żeber na obwodzie pokrętła. Zero dobiera ją samo.'),
+    ('BieznikPodzialka', 0., 'Podziałka bieżnika', 'Odstęp rowków, wypustek albo klocków na spodzie podeszwy. Zero dobiera go do rodzaju bieżnika.'),
+    ('BieznikGlebokosc', 0., 'Głębokość bieżnika', 'Zero dobiera ją samo. Program nie tnie głębiej niż do 40 % grubości podeszwy, żeby guma się nie rozdarła.'),
     ('Szczelina', .5, 'Szczelina między nogami', 'Najmniejszy odstęp złożonych nóg.'),
     ('KatNawisu', 45., 'Kąt nawisu od pionu', 'Cel optymalizacji FDM; nie gwarantuje wydruku bez podpór.'),
     ('StolDl', 220., 'Długość pola druku', 'Długość stołu drukarki.'),
@@ -53,8 +74,12 @@ PARAMETRY = [
     ('Stol', 220., 'Szerokość pola druku', 'Części w widoku „Do druku” zmieszczą się w tej szerokości.'),
 ]
 OPIS = {k: opis for k, _, opis, _ in PARAMETRY}
-OPCJE = {'Wzor': ['Rombowy', 'Skośny', 'Gładki'], 'Widok': ['Rozłożony', 'Złożony', 'Do druku'],
-         'TypStopki': ['Płaska', 'Półokrągła'],
+WZOR_MECH = 'Mech – pancerz'
+MOLETY = ('Rombowy', 'Skośny', 'Prążkowany')
+OPCJE = {'LuzGwintu': list(LUZY_GWINTU), 'Wzor': ['Rombowy', 'Skośny', 'Gładki', WZOR_MECH, 'Prążkowany'],
+         'MoletPodstawy': ['Nie', 'Tak'], 'MoletStopek': ['Nie', 'Tak'], 'Wzmocnienie': ['Nie', 'Tak'],
+         'Bieznik': ['Rowki poprzeczne', 'Gładki', 'Wypustki', 'Jodełka', 'Kostka terenowa'], 'Widok': ['Rozłożony', 'Złożony', 'Do druku'],
+         'TypStopki': ['Płaska', 'Półokrągła'], 'KsztaltStopki': KSZTALTY_STOPKI,
          'LebGora': ['Sześciokątny', 'Imbusowy', 'Kulisty'], 'LebDol': ['Sześciokątny', 'Imbusowy', 'Kulisty'],
          'NakretkaGora': ['Motylek', 'Zwykła', 'Samohamowna'], 'NakretkaDol': ['Motylek', 'Zwykła', 'Samohamowna']}
 POKRETLA = ['Motylek', 'Dwuramienny', 'Trójramienny', 'Pięcioramienny', 'Moletowany', 'Żebrowany']
@@ -68,7 +93,7 @@ TRYBY = ['Klasyczna', 'Ograniczone podpory', 'Bez podpór (cel)']
 CZESCI = {'Podstawa': ('Podstawa', 'Konstrukcji'), 'Nogi': ('Nogi', 'Konstrukcji'),
           'Stopki': ('Uchwyty stopek', 'Konstrukcji'), 'Podeszwy': ('Podeszwy', 'Podeszew'),
           'PokretlaGora': ('Pokrętła górne', 'Pokretel'), 'PokretlaDol': ('Pokrętła dolne', 'Pokretel')}
-KOLORY = {'Pomarańczowy': (.9,.35,.08), 'Jasnoszary': (.75,.79,.82), 'Czarny': (.2,.2,.2),
+KOLORY = {'Pomarańczowy': (.9,.35,.08), 'Jasnoszary': (.75,.79,.82), 'Czarny': (.2,.2,.2), 'Oliwkowy': (.36,.40,.22),
           'Biały': (1.,1.,1.), 'Szary': (.5,.5,.5), 'Czerwony': (.85,.12,.1),
           'Niebieski': (.1,.35,.8), 'Zielony': (.15,.65,.25), 'Żółty': (.95,.8,.1),
           'Brązowy': (.45,.25,.12), 'Fioletowy': (.55,.25,.72), 'Różowy': (.92,.44,.63),
@@ -84,13 +109,19 @@ for k in CZESCI:
         OPCJE['Material'+k] = ['Jak grupa'] + MATERIALY
     OPCJE['Kolor'+k] = list(KOLORY)
 
-OPIS_OPCJI = {'Wzor': ('Wzór moletu', 'Rombowy, skośny lub gładka noga.'),
+OPIS_OPCJI = {'LuzGwintu': ('Luz gwintu', OPIS_LUZU_GWINTU),
+              'Wzor': ('Powierzchnia nogi', 'Molet rombowy, skośny albo prążkowany (krótkie listwy wzdłuż nogi), gładka noga albo pancerz mecha: płaskie płyty, linie podziału, grzbiet i nity.'),
+              'MoletPodstawy': ('Molet na obrzeżu podstawy', 'Pionowe rowki na obwodzie płyty, za którą trzymasz statyw przy wkręcaniu anteny. Podziałka i głębokość jak w molecie nóg.'),
+              'Wzmocnienie': ('Konstrukcja wzmocniona', 'Dodaje wsporniki u nasady uszu podstawy, czyli tam, gdzie wydruki najczęściej pękają wzdłuż warstw, i nie pozwala na płytę ani płytkę stopki cieńszą niż 6 mm.'),
+              'Bieznik': ('Bieżnik podeszwy', 'Spód gumowej podeszwy: rowki w poprzek, gładki, okrągłe wypustki, jodełka jak w bucie albo grube klocki terenowe.'),
+              'MoletStopek': ('Molet na krawędzi stopek', 'Takie same rowki na łukowej krawędzi stopek-wycinków, więc złożony walec jest moletowany od góry do dołu. Działa tylko ze stopką „Wycinek”.'),
               'Widok': ('Widok', 'Rozłożony, złożony albo ułożony na stole drukarki.'),
-              'TypStopki': ('Podeszwa stopki', 'Płaska na równe podłoże, półokrągła na nierówne.'),
+              'TypStopki': ('Podeszwa stopki', 'Płaska na równe podłoże, półokrągła na nierówne. Półokrągła działa tylko ze stopką prostokątną.'),
+              'KsztaltStopki': ('Kształt stopki', 'Wycinek: szeroka stopka, która po złożeniu zamyka koniec walca. Prostokątna: mała stopka z wersji 0.8, chowana do środka. Taktyczna: dużo większa, kanciasta, z dwoma pazurami, żebrami i grubym bieżnikiem; po złożeniu odchyla się na zewnątrz nóg i wystaje poza walec.'),
               'LebGora': ('Łeb śruby górnej', 'Łeb chowa się w uchu. Sześciokątny nie obraca się przy dokręcaniu motylka.'),
               'LebDol': ('Łeb śruby dolnej', 'Łeb chowa się w uchu stopki.'),
               'NakretkaGora': ('Nakrętka górna', 'Motylek pozwala składać nogi bez klucza.'),
-              'NakretkaDol': ('Nakrętka dolna', 'Samohamowna daje opór, a stopka sama układa się do podłoża.')}
+              'NakretkaDol': ('Nakrętka dolna', 'Motylek dokręca się palcami; samohamowna daje stały opór, a stopka sama układa się do podłoża.')}
 OPIS_OPCJI.update({
     'ProfilNogi': ('Przekrój nogi', 'Klasyczny domyka walec; nowe profile mieszczą się w jego obwiedni i są gładkie.'),
     'BudowaNogi': ('Konstrukcja nogi', 'Pełna, heavy duty o szerszym pełnym trzonie, żebrowana lub lekka. Bez obliczeń MES.'),
@@ -123,8 +154,7 @@ def material_czesci(o, k):
     material = o.get('Material'+k, 'Jak grupa')
     return o.get('Material'+grupa, DOMYSLNE['Material'+grupa]) if material == 'Jak grupa' else material
 
-# Stopka ma się układać sama, więc na dole domyślnie nakrętka, której nie trzeba dokręcać co rozłożenie.
-DOMYSLNE = {**{k: v[0] for k, v in OPCJE.items()}, 'NakretkaDol': 'Samohamowna', 'MaterialPokretel': 'PLA', 'MaterialPodeszew': 'TPU', **{'Kolor'+k:v for k,v in KOLORY_DOMYSLNE.items()}}
+DOMYSLNE = {**{k: v[0] for k, v in OPCJE.items()}, 'MaterialPokretel': 'PLA', 'MaterialPodeszew': 'TPU', **{'Kolor'+k:v for k,v in KOLORY_DOMYSLNE.items()}}
 
 LUZ_RUCHU = 1.          # odstęp części, które obracają się obok siebie
 DNO_MOTYLKA = 2.
@@ -135,9 +165,10 @@ PIERW3 = math.sqrt(3)
 
 ZAKRESY = {'ZwezenieNogi': (0,60), 'SciankaNogi': (1.2,8), 'ZebroNogi': (1.2,8), 'RozstawZeber': (5,45), 'Srednica': (30, 200), 'Plyta': (3, 20), 'Gwint': (8, 60), 'Kompensacja': (0, .6), 'Dlugosc': (20, 400),
            'Szerokosc': (6, 400), 'Grubosc': (8, 30), 'Jezyk': (6, 40), 'Ucho': (3, 15), 'Luz': (.1, 1),
-           'Podzialka': (1.2, 12), 'Ramka': (0, 10), 'Kat': (15, 80), 'StopkaDl': (10, 60), 'StopkaGr': (3, 12),
-           'TPU': (2, 10), 'JezykDol': (6, 40), 'UchoDol': (3, 15), 'DlugoscGora': (10, 100), 'DlugoscDol': (10, 100),
-           'Podkladka': (0, 2), 'LuzNakretki': (0, .6), 'Szczelina': (.3, 5), 'Stol': (100, 1000), 'StolDl': (100, 1000), 'OdstepDruku': (2, 20), 'KatNawisu': (30, 60)}
+           'Podzialka': (1.2, 12), 'Ramka': (0, 10), 'Kat': (15, 80), 'StopkaDl': (10, 150), 'StopkaGr': (3, 12),
+           'TPU': (2, 10), 'PioroSzer': (3, 30), 'PioroWys': (1, 5), 'JezykDol': (6, 40), 'UchoDol': (3, 15), 'DlugoscGora': (10, 100), 'DlugoscDol': (10, 100),
+           'Podkladka': (0, 2), 'LuzNakretki': (0, .6), 'Szczelina': (.3, 5), 'Stol': (100, 1000), 'StolDl': (100, 1000), 'OdstepDruku': (2, 20), 'KatNawisu': (30, 60),
+           'PokretloGr': (2, 8), 'PokretloZeby': (0, 72), 'PokretloRelief': (0, 2), 'BieznikPodzialka': (0, 12), 'BieznikGlebokosc': (0, 3)}
 
 
 def ogranicz(q, klucz, dol, gora, uwagi, powod=''):
@@ -154,11 +185,15 @@ def ogranicz(q, klucz, dol, gora, uwagi, powod=''):
     uwagi[klucz] = powod
 
 
-def promien_nakretki(q, m, rodzaj):
+def klucz_pokretla(strona):
+    return 'MotylekSzerDol' if strona == 'Dol' else 'MotylekSzer'
+
+
+def promien_nakretki(q, m, rodzaj, strona='Gora'):
     """Promień koła, które zatacza nakrętka lub motylek."""
     klucz = NAKRETKI[m][1]
     if rodzaj in POKRETLA:
-        return math.hypot(q['MotylekSzer']/2, 2.5)
+        return math.hypot(q[klucz_pokretla(strona)]/2, 2.5)
     return klucz/PIERW3+.3
 
 
@@ -177,10 +212,11 @@ def dane_zlacza(q, o, strona):
 def zlacze(q, o, strona):
     m, dane = dane_zlacza(q, o, strona)
     motylek = o['Nakretka'+strona] in POKRETLA
-    dno = DNO_MOTYLKA if motylek else 0.
+    dno = q['PokretloGr'] if motylek else 0.
     z = dobierz(m, q['Dlugosc'+strona]-dno, **dane)
     z.update(rodzaj=o['Nakretka'+strona], motylek=motylek, leb=o['Leb'+strona], leb_szer=LBY[o['Leb'+strona]][m][0], leb_wys=dane['leb'],
-             dlugosc=q['Dlugosc'+strona], wys=z['nak']+dno, promien=promien_nakretki(q, m, o['Nakretka'+strona]))
+             dlugosc=q['Dlugosc'+strona], wys=z['nak']+dno, promien=promien_nakretki(q, m, o['Nakretka'+strona], strona),
+             szer=q[klucz_pokretla(strona)], zeby=q['PokretloZeby'], relief=q['PokretloRelief'])
     z['koniec'] = z['pakiet']/2+q['Podkladka']+z['wys']
     return z
 
@@ -192,19 +228,28 @@ def dopasuj_sruby(q, o, uwagi):
         ogranicz(q, k, m, m, uwagi)
         ogranicz(q, 'Ucho'+('Dol' if strona == 'Dol' else ''), najmniejsze_ucho(m), 1e9, uwagi, f'wytrzymałość przy M{m}')
         m, dane = dane_zlacza(q, o, strona)
-        dno = DNO_MOTYLKA if o['Nakretka'+strona] in POKRETLA else 0.
+        pokretlo = o['Nakretka'+strona] in POKRETLA
+        # Grubsze dno pokrętła nie może wymusić dłuższej śruby: śruby kupuje się, pokrętło drukuje.
+        while pokretlo and q['PokretloGr'] > DNO_MOTYLKA and najkrotsza(m, dno=q['PokretloGr'], **dane) > max(q['Dlugosc'+strona], najkrotsza(m, dno=DNO_MOTYLKA, **dane)):
+            q['PokretloGr'] = max(DNO_MOTYLKA, round(q['PokretloGr']-.5, 1))
+            uwagi['PokretloGr'] = 'długość śruby'
+        dno = q['PokretloGr'] if pokretlo else 0.
         szer_lba = LBY[o['Leb'+strona]][m][0]*(2/PIERW3 if o['Leb'+strona] == 'Sześciokątny' else 1)
         ogranicz(q, 'Grubosc', math.ceil(szer_lba+2*q['LuzNakretki']+2.4), 1e9, uwagi, f'miejsce na łeb M{m}')
         ogranicz(q, 'Dlugosc'+strona, najkrotsza(m, dno=dno, **dane), 1e9, uwagi, 'za krótka')
 
 
-def potrzebna_srednica(q, g, d):
+def potrzebna_srednica(q, g, d, o):
     """Najmniejsza średnica, przy której złożone nogi, stopki i śruby mijają się wzajemnie."""
     grub = q['Grubosc']
     def z_plecow(rb, zapas=1.):
         return max(2*rb, rb+grub*zapas)
     # 1,0412: narożnik skosu na końcu nogi sięga 4 % dalej niż pół grubości zawiasu.
-    stopki = z_plecow(.5+q['StopkaGr']+q['TPU']+(d['pakiet']/2+q['Szczelina'])/PIERW3, 1.0412)
+    if not stopka_klasyczna(o):
+        # Wycinek leży za końcami nóg, taktyczna na zewnątrz; w obrysie muszą się zmieścić tylko uszy.
+        stopki = grub+(d['pakiet']/2+q['Szczelina'])/PIERW3
+    else:
+        stopki = z_plecow(.5+q['StopkaGr']+q['TPU']+(d['pakiet']/2+q['Szczelina'])/PIERW3, 1.0412)
     jezyk = z_plecow((max(g['jezyk'], d['jezyk'])/2+q['Szczelina'])/PIERW3)
     sruby = 0.
     for z in (g, d):
@@ -213,7 +258,7 @@ def potrzebna_srednica(q, g, d):
         czubek = (z['koniec']+z['wystawanie']+.5)/PIERW3+z['m']/2
         sruby = max(sruby, nakretka+grub/2, czubek+grub/2)
     mufa = najmniejsza_mufa(q)/2+1
-    return max((2*stopki, 'miejsce na złożone stopki'), (2*jezyk, 'miejsce na języki nóg'),
+    return max((2*stopki, 'miejsce na uszy stopek' if not stopka_klasyczna(o) else 'miejsce na złożone stopki'), (2*jezyk, 'miejsce na języki nóg'),
                (2*sruby, 'miejsce na śruby i nakrętki'), (2*mufa, 'miejsce na gniazdo G 1/2'))
 
 
@@ -223,28 +268,59 @@ def najmniejsza_mufa(q):
 
 def dopasuj_walec(q, o, uwagi):
     g, d = zlacze(q, o, 'Gora'), zlacze(q, o, 'Dol')
-    srednica, powod = potrzebna_srednica(q, g, d)
+    srednica, powod = potrzebna_srednica(q, g, d, o)
     ogranicz(q, 'Srednica', srednica, 1e9, uwagi, powod)
     ogranicz(q, 'Mufa', najmniejsza_mufa(q), q['Srednica']-2, uwagi, 'ścianka gniazda')
     ogranicz(q, 'Gwint', q['Plyta'], 60, uwagi, 'nie mniej niż płyta')
-    motylki = [z for z in (g, d) if z['motylek']]
-    if not motylki:
-        return
     os_ = (q['Srednica']-q['Grubosc'])/2
-    r = min(os_-(z['koniec']+1)/PIERW3 for z in motylki)
-    if g['motylek']:
-        # Mniejszy motylek jest lepszy niż oś zawiasu odsunięta poniżej mufy.
-        r = min(r, os_-math.sqrt(max(0, (q['Mufa']/2+.5)**2-poczatek_nakretki(q, g)**2)))
-    ogranicz(q, 'MotylekSzer', max(najmniejszy_motylek(z['m']) for z in motylki),
-             2*math.sqrt(max(0, r*r-6.25)), uwagi, 'obrót motylka')
+    for z, strona in ((g, 'Gora'), (d, 'Dol')):
+        if not z['motylek']:
+            continue
+        r = os_-(z['koniec']+1)/PIERW3
+        if strona == 'Gora':
+            # Mniejszy motylek jest lepszy niż oś zawiasu odsunięta poniżej mufy.
+            r = min(r, os_-math.sqrt(max(0, (q['Mufa']/2+.5)**2-poczatek_nakretki(q, g)**2)))
+        ogranicz(q, klucz_pokretla(strona), najmniejszy_motylek(z['m']), 2*math.sqrt(max(0, r*r-6.25)), uwagi, 'obrót pokrętła')
+
+
+def stopka_wycinek(o):
+    return o.get('KsztaltStopki', KSZTALTY_STOPKI[0]) == KSZTALTY_STOPKI[0]
+
+
+def stopka_taktyczna(o):
+    return o.get('KsztaltStopki') == KSZTALTY_STOPKI[2]
+
+
+def stopka_klasyczna(o):
+    return o.get('KsztaltStopki', KSZTALTY_STOPKI[0]) == KSZTALTY_STOPKI[1]
+
+
+def typ_podeszwy(o):
+    """Nowe kształty drukują się tylko na płasko, więc półokrągła podeszwa zostaje przy stopce prostokątnej."""
+    return o['TypStopki'] if stopka_klasyczna(o) else 'Płaska'
+
+
+def zasieg_taktycznej(q):
+    """Jak daleko duża stopka sięga od osi śruby do środka statywu i na zewnątrz. Więcej na zewnątrz: szerszy rozstaw."""
+    return .4*q['StopkaDl'], .6*q['StopkaDl']
+
+
+def pol_szerokosci_stopki(q, w, x):
+    """Połowa szerokości wycinka w odległości x od osi śruby (x rośnie na zewnątrz statywu)."""
+    ro = x+w.os
+    return min(q['StopkaSzer']/2, PIERW3*ro-q['Szczelina'], math.sqrt(max(0., w.R**2-ro**2)))
 
 
 def wzor_nogi(o):
     return o['Wzor'] if o.get('ProfilNogi', PROFILE[0]) == PROFILE[0] and o.get('PrzebiegNogi', PRZEBIEGI[0]) == PRZEBIEGI[0] else 'Gładki'
 
+def ma_molet(o):
+    return wzor_nogi(o) in MOLETY
+
+
 def dopasuj_ramke(q, o, uwagi):
     """Wzór i ramka nie mogą być szersze niż noga, bo molet zniknąłby bez śladu."""
-    if wzor_nogi(o) == 'Gładki':
+    if not ma_molet(o):
         return
     szerokosc = min(max(q['Szerokosc'], q['Jezyk']+2, q['JezykDol']+2), .8*q['Srednica'])
     ogranicz(q, 'Podzialka', 0, szerokosc/3.6, uwagi, 'szerokość nogi')
@@ -255,14 +331,28 @@ def dopasuj_noge_i_stopke(q, o, uwagi):
     g, d = zlacze(q, o, 'Gora'), zlacze(q, o, 'Dol')
     x_g, x_d = poczatek_ramion(q, g), poczatek_ramion(q, d)
     ogranicz(q, 'Dlugosc', math.ceil(x_g+x_d+6+q['Grubosc']), 400, uwagi, 'miejsce na zawiasy')
-    if wzor_nogi(o) != 'Gładki':
+    if ma_molet(o):
         pas = 2*q['Ramka']+3*q['Podzialka']
         ogranicz(q, 'Dlugosc', math.ceil(2*(q['Grubosc']+LUZ_RUCHU)+pas), 400, uwagi, 'miejsce na molet')
     ogranicz(q, 'Szerokosc', max(g['jezyk'], d['jezyk'])+2, 400, uwagi, 'nie mniej niż język')
-    ogranicz(q, 'StopkaDl', q['Grubosc']+2, q['Dlugosc']-q['Grubosc'], uwagi, 'rozstaw zawiasów')
     os_, _, zs = polozenie_plecow(q)
+    if stopka_taktyczna(o):
+        # Ma być wyraźnie większa od reszty, więc sam wybór kształtu podnosi wymiary co najmniej do średnicy statywu.
+        ogranicz(q, 'StopkaDl', max(2.5*q['Grubosc']+3, .8*q['Srednica']), 150, uwagi, 'stopka taktyczna')
+        ogranicz(q, 'StopkaSzer', max(d['pakiet']+6, q['Srednica']), 400, uwagi, 'stopka taktyczna')
+    elif stopka_wycinek(o):
+        # Zewnętrzna krawędź leży na obrysie walca, wewnętrzna zostawia 3 mm wolnego środka.
+        ogranicz(q, 'StopkaDl', q['Grubosc']+2, q['Srednica']/2-3, uwagi, 'promień statywu')
+        ogranicz(q, 'StopkaSzer', d['pakiet'], 400, uwagi, 'nie mniej niż uszy')
+    else:
+        ogranicz(q, 'StopkaDl', q['Grubosc']+2, q['Dlugosc']-q['Grubosc'], uwagi, 'rozstaw zawiasów')
+    ogranicz(q, 'PioroWys', 1, q['StopkaGr']-1.5, uwagi, 'grubość płytki')
+    # W taktycznej pióro musi zmieścić się na prostym odcinku boku, między ścięciami naroży.
+    ogranicz(q, 'PioroSzer', 3, (.56 if stopka_taktyczna(o) else 1)*q['StopkaDl']-4-1.2*q['PioroWys'], uwagi, 'długość stopki')
     zlozona = 2*(PIERW3*(os_-zs-q['StopkaGr']-q['TPU'])-q['Szczelina'])
-    if d['motylek']:
+    if not stopka_klasyczna(o):
+        pass
+    elif d['motylek']:
         ogranicz(q, 'StopkaSzer', d['pakiet'], d['pakiet'], uwagi, 'obrót dolnego motylka')
     else:
         ogranicz(q, 'StopkaSzer', d['pakiet'], zlozona, uwagi, 'miejsce po złożeniu')
@@ -270,7 +360,7 @@ def dopasuj_noge_i_stopke(q, o, uwagi):
 
 
 def dopasuj_molet(q, o, uwagi):
-    if wzor_nogi(o) == 'Gładki':
+    if not ma_molet(o):
         return
     pole = (q['Dlugosc']-q['Grubosc'])*min(q['Szerokosc'], q['Srednica'])
     na_wzor = 2 if o['Wzor'] == 'Rombowy' else 2/3
@@ -296,6 +386,11 @@ def dopasuj(p, o=None):
     q, uwagi = dict(p), {}
     for k, (dol, gora) in ZAKRESY.items():
         ogranicz(q, k, dol, gora, uwagi)
+    # Stopień luzu to wybór użytkownika, nie korekta programu, więc nie trafia do listy zmian.
+    q['Kompensacja'] = p['Kompensacja'] = luz_gwintu(o.get('LuzGwintu'), q['Kompensacja'])
+    if o.get('Wzmocnienie') == 'Tak':
+        for k in ('Plyta', 'StopkaGr'):
+            ogranicz(q, k, 6, 1e9, uwagi, 'konstrukcja wzmocniona')
     # Wymiary zależą od siebie w obie strony (np. podziałka i długość nogi), więc powtarza do ustalenia.
     for _ in range(5):
         przed = dict(q)
@@ -343,23 +438,79 @@ def wylicz(q, o):
     """Wymiary pochodne wspólne dla wszystkich części. Układ nogi: X wzdłuż, Y oś śruby, Z na zewnątrz."""
     g, d = zlacze(q, o, 'Gora'), zlacze(q, o, 'Dol')
     a, R = q['Grubosc']/2, q['Srednica']/2
-    relief = q['Relief'] if wzor_nogi(o) != 'Gładki' else 0.
+    relief = q['Relief'] if ma_molet(o) else 0.
     os_, plecy, zs = polozenie_plecow(q)
+    wycinek, taktyczna = stopka_wycinek(o), stopka_taktyczna(o)
+    if taktyczna:
+        # Po złożeniu płytka leży na zewnątrz nogi, obok górnego pokrętła, a jej łby śrub pod plecami nogi.
+        zs = max(zs+1.5, g['promien']+LUZ_RUCHU if g['motylek'] else 0.)
+    if (wycinek or taktyczna) and d['motylek']:
+        # Motylek obraca się nad szeroką płytką, więc oś zawiasu musi leżeć wyżej niż jego promień.
+        zs = max(zs, d['promien']+LUZ_RUCHU)
     l = q['Dlugosc']-2*a
     y = min(PIERW3*plecy-q['Szczelina'], math.sqrt((R-relief)**2-(plecy+.6)**2), q['Szerokosc']/2)
     return SimpleNamespace(
         g=g, d=d, a=a, R=R, os=os_, l=l, relief=relief, z_plecow=plecy-os_, y=y,
-        zg=glebokosc_osi(q, g, os_), zs=zs,
+        zg=glebokosc_osi(q, g, os_), zs=zs, wycinek=wycinek, taktyczna=taktyczna,
         x0=a+LUZ_RUCHU, x1=l-a-LUZ_RUCHU, xg=poczatek_ramion(q, g), xd=l-poczatek_ramion(q, d),
         yg=min(y, g['pakiet']/2), yd=min(y, d['pakiet']/2),
-        r_obrysu=max(R, math.hypot(g['pakiet']/2, os_+g['otwor']/2+2.4)))
+        # Łuk, do którego przycinane są naroża uszu: zostawia 2,4 mm ścianki przy otworze śruby.
+        r_obrysu=max([R, math.hypot(g['pakiet']/2, os_+g['otwor']/2+2.4)]
+                     +([math.hypot(d['pakiet']/2, os_+d['otwor']/2+2.4)] if wycinek else [])))
 
 
 def opis_statywu(q, w):
     """Najważniejsze wymiary i lista zakupów w jednym zdaniu na element."""
     kat = math.radians(q['Kat'])
     wysokosc = q['Plyta']+w.zg+w.l*math.cos(kat)+w.zs+q['StopkaGr']+q['TPU']
-    zlozony = q['Plyta']+w.zg+w.l+max(q['StopkaDl']/2, w.a)
+    zlozony = q['Plyta']+w.zg+w.l+(w.zs+q['StopkaGr']+q['TPU'] if w.wycinek else max(q['StopkaDl']/2, w.a))
+    r_zlozony = w.r_obrysu
+    if w.taktyczna:
+        # Stopki odchylone na zewnątrz nóg: obrys wyznaczają naroża ich podeszew.
+        zlozony = q['Plyta']+w.zg+w.l+zasieg_taktycznej(q)[0]
+        r_zlozony = math.hypot(w.os+w.zs+q['StopkaGr']+q['TPU'], q['StopkaSzer']/2)
     return [f'Wysokość {wysokosc:.0f} mm, rozstaw stopek na okręgu Ø{2*(w.os+w.l*math.sin(kat)):.0f} mm',
-            f'Po złożeniu Ø{2*w.r_obrysu:.0f} × {zlozony:.0f} mm',
+            f'Po złożeniu Ø{2*r_zlozony:.0f} × {zlozony:.0f} mm',
             f'Śruby 3 × M{w.g["m"]}×{w.g["dlugosc"]:g} na górze i 3 × M{w.d["m"]}×{w.d["dlugosc"]:g} na dole']
+
+
+# Gotowe zestawy nastaw. Okno wpisuje je w pola, a dalej każdy wymiar można zmienić ręcznie.
+WARIANTY = {
+    'Mini – do anteny': ({k: v for k, v, *_ in PARAMETRY if k not in ('Stol', 'StolDl', 'OdstepDruku', 'KatNawisu')},
+                         {'Wzor': 'Rombowy', 'NakretkaGora': 'Motylek', 'NakretkaDol': 'Motylek', 'BudowaNogi': KONSTRUKCJE[0],
+                          'MoletPodstawy': 'Nie', 'MoletStopek': 'Nie', 'Wzmocnienie': 'Nie', 'Bieznik': 'Rowki poprzeczne',
+                          'KsztaltStopki': KSZTALTY_STOPKI[0], **{'Kolor'+k: v for k, v in KOLORY_DOMYSLNE.items()}}),
+    'Heavy duty – cały moletowany': (dict(Srednica=80., Plyta=6., Mufa=32., Gwint=18., Dlugosc=90., Grubosc=14., Jezyk=14., Ucho=6.,
+                              JezykDol=14., UchoDol=6., SrubaGora=4., DlugoscGora=35., SrubaDol=4., DlugoscDol=35.,
+                              StopkaDl=30., StopkaGr=6., TPU=5., PioroSzer=12., PioroWys=3., MotylekSzer=26., Kat=60.,
+                              Podzialka=3., Relief=.8),
+                         {'Wzor': 'Rombowy', 'NakretkaGora': 'Moletowany', 'NakretkaDol': 'Moletowany',
+                          'MoletPodstawy': 'Tak', 'MoletStopek': 'Tak', 'Wzmocnienie': 'Tak',
+                          'BudowaNogi': KONSTRUKCJE[0], 'KsztaltStopki': KSZTALTY_STOPKI[0]}),
+    'Mech': (dict(Srednica=64., Plyta=5., Dlugosc=75., Grubosc=12., Jezyk=12., Ucho=5., JezykDol=12., UchoDol=5.,
+                  SrubaGora=4., DlugoscGora=30., SrubaDol=4., DlugoscDol=30., StopkaDl=26., StopkaGr=6., TPU=4.,
+                  PioroSzer=10., PioroWys=3., MotylekSzer=22., Kat=55.),
+             {'Wzor': WZOR_MECH, 'NakretkaGora': 'Trójramienny', 'NakretkaDol': 'Trójramienny',
+              'BudowaNogi': KONSTRUKCJE[0], 'KsztaltStopki': KSZTALTY_STOPKI[0],
+              'KolorPodstawa': 'Szary', 'KolorNogi': 'Żółty', 'KolorStopki': 'Szary', 'KolorPodeszwy': 'Czarny',
+              'KolorPokretlaGora': 'Czarny', 'KolorPokretlaDol': 'Czarny'}),
+    'Taktyczny': (dict(Srednica=64., Plyta=5., Dlugosc=80., Grubosc=12., Jezyk=12., Ucho=5., JezykDol=12., UchoDol=5.,
+                       SrubaGora=4., DlugoscGora=30., SrubaDol=4., DlugoscDol=30., StopkaSzer=74., StopkaDl=58.,
+                       StopkaGr=6., TPU=5., PioroSzer=14., PioroWys=3., MotylekSzer=22., Kat=55.),
+                  {'Wzor': WZOR_MECH, 'NakretkaGora': 'Trójramienny', 'NakretkaDol': 'Trójramienny',
+                   'BudowaNogi': KONSTRUKCJE[0], 'KsztaltStopki': KSZTALTY_STOPKI[2],
+                   'KolorPodstawa': 'Czarny', 'KolorNogi': 'Oliwkowy', 'KolorStopki': 'Czarny', 'KolorPodeszwy': 'Czarny',
+                   'KolorPokretlaGora': 'Pomarańczowy', 'KolorPokretlaDol': 'Pomarańczowy'}),
+}
+OPIS_WARIANTOW = {
+    'Mini – do anteny': 'Mały statyw Ø50 na śruby M3×25, jak w wersji 0.9.',
+    'Heavy duty – cały moletowany': 'Ø80, zawiasy 14 mm na śrubach M4×35, pełne nogi 90 mm i stopki z płytką 6 mm. Molet na nogach, obrzeżu podstawy, krawędziach stopek i pokrętłach. Bez obliczeń nośności.',
+    'Mech': 'Ø64, śruby M4×30, nogi 75 mm z pancerzem mecha i trójramienne pokrętła. Te same zawiasy i składanie co w pozostałych.',
+    'Taktyczny': 'Jak Mech, ale z dużymi stopkami 74 × 58 mm: pazury, żebra, gruby bieżnik. Po złożeniu stopki odchylają się na zewnątrz i wystają poza walec.',
+}
+
+
+# Warianty sprzed 1.7 miały jedną średnicę pokręteł; dolne dostają tę samą.
+for _wymiary, _ in WARIANTY.values():
+    if 'MotylekSzer' in _wymiary and _wymiary is not WARIANTY['Mini – do anteny'][0]:
+        _wymiary.setdefault('MotylekSzerDol', _wymiary['MotylekSzer'])

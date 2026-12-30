@@ -1,3 +1,118 @@
+# Stan 1.7
+
+## Wersja 1.7 (30.12.2026)
+
+- Statyw: `MotylekSzerDol`, `PokretloGr`, `PokretloZeby`, `PokretloRelief`, `BieznikPodzialka`, `BieznikGlebokosc` oraz opcje `Bieznik` i `Wzmocnienie`. Dokument sprzed 1.7 dostaje dolne pokrętła o średnicy górnych.
+- `bieznik()` w `statywy.py` tnie wzór w zasięgu obrysu podeszwy. `zawias_podstawy()` dokłada wsporniki uszu po stronie środka płyty.
+- Elementy systemowe: `wymiary_przekladni`, `zarys_kola` (ewolwenta, kąt 20°, luz 0,12 mm na bok), `szczeka_zebata`, `korpus_przekladni`, `pokrywa_przekladni`. Ząb listwy skrócony do 0,8 modułu, bo koło o 12 zębach ma podcięte stopy.
+- Sprawdzone testami: zazębienie bez przenikania w 19 położeniach od −3 do +6 mm przesuwu szczęki; części uchwytu poprawne i bez kolizji dla telefonów 55×6, 76×11 i 110×18 mm w trzech budowach; każdy bieżnik na każdej z trzech stopek; wzmocniona podstawa bez kolizji w czterech wariantach; pokrętła grubsze i z własną liczbą zębów bez kolizji przy złożonych i rozłożonych nogach.
+- Sprawdzone w oknie (FreeCAD 1.1.3, Qt offscreen): wszystkie pola mają podpowiedzi, lista części pokazuje nowe pola, statyw i zestaw z przekładnią tworzą się w dokumencie.
+- Nie zrobiono: wzorów z Surface Studio (brak kodu tamtego dodatku); nowych stylów mikrofonu; zmian w starym uchwycie telefonu ze sprężynami; wsporników uszu w stopce prostokątnej i taktycznej; blokady przekładni innej niż gumka.
+- Nie sprawdzono: żadnego wydruku; siły chwytu uchwytu z gumką; pracy przekładni po wydruku (luz 0,12 mm może wymagać zmiany); okien na FreeCAD 26.3.
+
+## Wersja 1.6 (30.12.2026)
+
+- Części budują się osobno (`_czesc` w `statywy.py`, pamięć podręczna na każdą część); `generuj_czesc` daje jedną pozycję z listy okna. Klucz pamięci pomija nastawy, które części nie dotyczą.
+- Okno: `zmien_czesc` rysuje bez zwłoki 450 ms; `dorysuj_szczegoly` dokłada molet i gwint wybranej części. Drugi krok liczy się w wątku okna, więc na czas liczenia okno nie reaguje.
+- Zmierzone w oknie na FreeCAD 1.1.3 (Qt offscreen), wariant heavy duty: pierwszy obraz części po 0,0–1,0 s; drugi krok podstawy 4,2 s, nogi 12,2 s.
+- `rowki_obrzeza`: rowki V wcięte w walcową krawędź; na podstawie pominięte przy uszach zawiasów. Na stopkach tylko dla kształtu „Wycinek”.
+- Sprawdzone testami: heavy duty kompletny, bez kolizji w położeniu złożonym i rozłożonym; rowki dają jedną poprawną bryłę w obu wariantach, także z prawdziwym gwintem; obrys części się nie powiększa.
+- Nie zrobiono: wzorów z Surface Studio (kod tamtego dodatku nie był dostępny przy tej pracy); moletu na stopce klasycznej i taktycznej; wyboru pojedynczych ścian do moletowania.
+- Nie sprawdzono: żadnego wydruku; okien na FreeCAD 26.3 (bez grafiki nie otwierają się w środowisku testowym).
+
+## Wersja 1.5 (30.12.2026)
+
+- Zgłoszony błąd: „cannot import name 'Historia' from 'podglad' (…/Mod/SurfaceStudio/…/podglad.py)”. Python wczytywał `podglad.py` z Surface Studio, bo oba dodatki miały moduł o tej samej nazwie na wspólnej ścieżce.
+- Poprawka: 14 modułów dostało przedrostek `stw_` (`stw_podglad`, `stw_produkcja`, `stw_system`, `stw_mikrofony`…). Bez zmian zostały `statywy.py`, `statywy_gui.py`, `statywy_wymiary.py`.
+- `uchwyty.py` i `mikrofony.py` zostały jako dwulinijkowe moduły zgodności, bo dokumenty zapisane przed 1.5 szukają pod tymi nazwami swoich modeli. Elementy systemowe zapisane w 1.2–1.4 (moduł `system`) trzeba utworzyć od nowa; tej nazwy nie zostawiłem, bo jest zbyt ogólna.
+- Błąd odtworzony: obcy `podglad.py` bez klasy `Historia` postawiony na ścieżce przed Statywami. W 1.5 środowisko rejestruje 13 poleceń, cztery okna liczą podgląd, dokument ze statywem, elementami systemowymi i mikrofonem zapisuje się i otwiera (FreeCAD 1.1.3, Qt offscreen). Test `test_nazwy_modulow.py` pilnuje nazw.
+- FreeCAD 26.3.0 (conda-forge): testy uruchomione w `freecadcmd`. Okien w 26.3 nie udało się otworzyć bez ekranu (brak kontekstu OpenGL w środowisku testowym), więc interfejs w 26.3 jest sprawdzony tylko pośrednio.
+- Uwaga dla Surface Studio: stare Statywy (do 1.4) mogły tak samo psuć Surface Studio. Po usunięciu starego folderu Statywy problem znika z obu stron.
+
+# Stan 1.4
+
+## Wersja 1.4 (30.12.2026)
+
+- Zacisk (`rama_zacisku`, `kostka_zacisku`, `sruba_zacisku`, `stopka_dociskowa`, `pokretlo_zacisku` w `system.py`). Rama: górne ramię 12 mm, dolne 28 mm, grzbiet 14 mm, szerokość 34 mm, trójkątne wzmocnienia 8 mm w wewnętrznych narożach. Kostka 26 × 26 × 14 mm siedzi w oknie dolnego ramienia; 8 mm materiału pod nią przenosi docisk.
+- Blat opiera się krawędzią o wzmocnienie naroża, 8 mm przed grzbietem, więc użyteczna głębokość to wpisana głębokość minus 8 mm.
+- Gwinty drukowane: bruzda jako bryła śrubowa wycinana z pręta. Jądro geometrii zawodzi dla pojedynczych długości, dlatego każdy wynik jest sprawdzany (jedna poprawna bryła, objętość między rdzeniem a pełnym prętem), a budowa ponawiana z innym promieniem bruzdy, inną zakładką przy sklejaniu z główką albo gwintem krótszym o ułamek milimetra. Sprawdzone 33 grubości blatu od 10 do 80 mm dla obu gwintów: wszystkie się budują.
+- Gwint M12 ma najwyżej 100 mm; przy blacie ponad 59 mm trzon przy główce jest gładki i opis podaje najcieńszy blat, który da się ścisnąć.
+- W szybkim podglądzie okna gwint zastępuje gładki pręt, bo zbudowanie M12 trwa ok. 8 s. Dokument i eksport mają prawdziwy gwint.
+- W położeniu złożonym śruba jest przesunięta o ułamek zwoju tak, żeby jej zarys trafił w gwint kostki; części się nie przenikają (test).
+- Obwiednia brył z gwintem bywa zawyżona o parę milimetrów w osi; wysokość śruby w testach jest liczona z siatki.
+- Testy FreeCAD 1.1.3: 67/67.
+- Nie sprawdzono: żadnego wydruku z 1.4; siły docisku i odginania ramy; czy gwint trapezowy przy luzie 0,3 mm chodzi lekko; trwałości gwintu M12 z druku; trzymania stopy na jednej śrubie M6 bez kołka przeciw obrotowi.
+
+# Stan 1.3
+
+## Wersja 1.3 (29.12.2026)
+
+- `LUZY_GWINTU` i `luz_gwintu()` w `statywy_wymiary.py` są wspólne dla wszystkich modułów. Domyślny stopień daje dokładnie dotychczasowe 0,20 mm, więc geometria domyślna się nie zmienia.
+- W statywie stopień nadpisuje parametr „Kompensacja” w `dopasuj()` i nie trafia do listy poprawek. Pole „Luz promieniowy gwintu” działa tylko przy wyborze „Własny”.
+- Znaleziony przy okazji błąd: przy luzie dokładnie 0,30 mm cięcie fazy gwintu w podstawie statywu dawało niepoprawną bryłę (zbieżność krawędzi w OpenCASCADE). `wytnij_gwint()` w takim przypadku przesuwa luz o 0,004 mm. Sprawdzony cały zakres 0–0,60 mm co 0,02 mm: 31 z 31 wartości buduje poprawną podstawę.
+- Stare dokumenty: statyw z własnym luzem zachowuje go jako „Własny” (test). Modele mikrofonu, elementów systemowych i uchwytu telefonu mają `onDocumentRestored`, które dodaje brakujące właściwości; wcześniej mikrofon zapisany w 1.0 nie przeliczyłby się w 1.1 z powodu braku pola stylu.
+- Testy FreeCAD 1.1.3: 62/62. Promień otworu zmierzony na bryle zgadza się z wybranym luzem do 0,02 mm we wszystkich pięciu częściach z gwintem.
+- Nie sprawdzono: wydruku stopni ciasnego i luźnego z prawdziwym gwintem.
+
+# Stan 1.2
+
+## Wersja 1.2 (29.12.2026)
+
+- Moduł `system.py` i `system_gui.py`. Układ każdego elementu: oś złącza wejściowego to oś Y w początku układu, element rośnie w stronę +X. Dzięki temu zestaw to łańcuch obrotów wokół Y i przesunięć.
+- Złącze (`palce`): pięć warstw po 3 mm; trzy palce zajmują warstwy 0, 2, 4, dwa palce warstwy 1 i 3; luz 0,15 mm na stronę. Nasada leży 9 mm od osi przy promieniu palca 7,5 mm. Sprawdzone bez kolizji od −95° do +95° (test).
+- Zestawy: 24 zestawienia rodzaj × mocowanie × ustawienie oraz zestawy z 0, 1 i 4 wysięgnikami po 30 i 220 mm dają poprawne pojedyncze bryły, które się nie przenikają, a sąsiednie elementy stykają się w złączu (test).
+- Uchwyt telefonu: wierzchołki klinów dzieli szerokość plus grubość telefonu, bo krawędź opiera się pół grubości przed wierzchołkiem. Szczęka nie wchodzi w szyny ani nie wyjeżdża poza płytę w całym zakresie regulacji dla telefonów 55 × 6, 76 × 11 i 110 × 18 mm (test).
+- Ograniczenie: uchwyt założony wprost na podstawę odchyla się tylko o ok. 50°, bo tarcza łapy opiera się o głowicę. Z wysięgnikiem zakres jest pełny.
+- Kosz: oś kosza leży po stronie złącza przeciwnej do wysięgnika. Tuleja ma próg, na którym mikrofon stoi; nie ma zacisku, więc kosz działa z mikrofonem pionowo lub lekko pochylonym.
+- Okno sprawdzone w pełnym FreeCAD 1.1.3 bez ekranu: wszystkie pola mają podpowiedzi, każdy rodzaj pokazuje tylko swoje pola, dokument zapisuje się i otwiera.
+- Testy FreeCAD 1.1.3: 57/57.
+- Nie sprawdzono: żadnego wydruku z 1.2; tarcia złączy pod obciążeniem i ugięcia ramion; czy luz 0,15 mm pasuje do prawdziwych akcesoriów kamer sportowych; siły chwytu szczęk bez okładzin; doboru gumki do kosza; stateczności statywu z wysuniętym ładunkiem.
+- Nie ma jeszcze: uchwytu telefonu na zębatkach, przegubu obrotowego w osi ramienia, głowicy kulowej do aparatu, przyssawki, stylu retro mikrofonu, zacisku w tulei kosza.
+
+# Stan 1.1
+
+## Wersja 1.1 (29.12.2026)
+
+- Stopka taktyczna (`obrys_stopki`, `pancerz_stopki` w `statywy.py`): zasięg 40% długości do środka i 60% na zewnątrz od osi śruby. Położenie złożone to pochylenie −90°: płytka leży na zewnątrz nogi. Oś zawiasu podniesiona o 1,5 mm ponad minimum i co najmniej o promień górnego i dolnego pokrętła plus 1 mm.
+- Kolizje sprawdzone dla sześciu konfiguracji na drodze składania (noga i stopka równocześnie, pięć położeń) i przy stopce odchylonej o −45°. Dodatki na płytce zostają 1,5 mm poniżej wierzchu złożonej nogi (test).
+- Znane ograniczenie: przy wąskim rozstawie nóg (30°) duże stopki dociśnięte do nóg stykają się ze sobą. To granica ruchu, części są poprawne.
+- Pióro w taktycznej biegnie prostym odcinkiem boku między ścięciami naroży; jego szerokość jest ograniczona do 56% długości stopki.
+- Butelka (`butelka_dol`, `butelka_gora`, `lacznik`, `glowica`, `siatka_przednia` w `mikrofony.py`): 18 zestawień mocowanie × wkładka daje poprawne pojedyncze bryły bez przenikania. Skorupy stykają się na szwie, łącznik, czop i siatka mają odstęp rzędu luzu, kanał przewodu jest drożny (test). Głowica i siatka drukują się osią do góry.
+- Okno mikrofonu: lista części w podglądzie zmienia się ze stylem; w butelce ukryte są „Ustawienie wkładki” i „Szerokość szczelin”. Sprawdzone w pełnym FreeCAD 1.1.3 bez ekranu, razem z wariantem Taktycznym w oknie statywu.
+- Testy FreeCAD 1.1.3: 46/46.
+- Nie sprawdzono: żadnego wydruku z 1.1; wcisku czopa w kołnierz i siatki w wytoczenie (luz 0,15 mm); czy przewód z wtyczką przejdzie kanałem Ø5,2 (wtyczkę trzeba lutować po przewleczeniu); brzmienia.
+- Nie ma jeszcze: stylu retro z żebrowaną głowicą, kosza antywibracyjnego („pająka”), uchwytu telefonu na zębatkach, ramienia z przegubami, głowicy do aparatu, przyssawki.
+
+# Stan 1.0
+
+## Wersja 1.0 (29.12.2026)
+
+- Warianty (`WARIANTY` w `statywy_wymiary.py`) to zestawy nastaw wpisywane w pola okna, nie nowa właściwość dokumentu. Każdy przechodzi dopasowanie bez żadnej korekty i nie ma kolizji na drodze składania co 10° (test).
+- Pancerz (`pancerz()` w `statywy.py`): przekrój z trzech cięciw zamiast łuku, rowki 0,8 mm tylko w wierzchniej warstwie, grzbiet 1,2 mm i nity przycięte do walca. Noga traci ok. 10% objętości względem gładkiej. Działa tylko na prostym klasycznym wycinku, jak molet. Z kieszeniami (noga żebrowana) daje jedną poprawną bryłę (test).
+- Mikrofon (`mikrofony.py`, `mikrofony_gui.py`): 36 zestawień ustawienie × mocowanie × wkładka dają poprawne pojedyncze bryły bez przenikania się i bez styku z wkładką. Łącznik siada na progu korpusu, kosz ma przy krawędzi ten sam otwór co korpus. Za dużą wkładkę program rozwiązuje powiększeniem średnicy i kosza, z komunikatem.
+- Okna statywu (z wariantami) i mikrofonu otwarte w pełnym FreeCAD 1.1.3 bez ekranu: podgląd liczy się dla trzech wariantów, wszystkie pola mikrofonu mają podpowiedzi, dokument z mikrofonem zapisuje się i otwiera.
+- Testy FreeCAD 1.1.3: 38/38.
+- Nie sprawdzono: żadnego wydruku z 1.0; siły wcisku łącznika (zależy od materiału i luzu 0,15 mm); brzmienia i przydźwięku mikrofonu; nośności wariantu „Super wytrzymały” (od 1.6: „Heavy duty – cały moletowany”); gwintu G 1/2 w dnie mikrofonu z prawdziwym nyplem.
+- Nie ma jeszcze: głowicy kulowej do aparatu, nowego uchwytu telefonu, przyssawki TPU, wysięgników, nogi mecha z kolanem.
+
+# Stan 0.9
+
+## Wersja 0.9 (29.12.2026)
+
+Powód: pierwszy wydruk 0.8. Motylek nie mieścił się na dolnym zawiasie przy śrubach M3×25, a uchwyty stopek, pióro i guma były za drobne przy nodze 41 × 12,5 mm.
+
+- Przyczyna z motylkiem: dół był liczony pod nakrętkę samohamowną. Motylek (promień 10,3 mm) trafiał w bark nogi 6 mm od osi i w płytkę 8 mm od osi. Wybranie motylka zwężało stopkę do 16,5 mm.
+- Stopka „Wycinek”: obrys to wycinek 120° wokół osi statywu, przycięty do średnicy podstawy. Przy Ø50: 42 × 20 mm, płytka 5 mm, guma 4 mm. Zewnętrzna krawędź leży 5 mm za osią śruby, reszta sięga do środka statywu.
+- Składanie: stopka zostaje w poprzek osi statywu i leży za końcami nóg. Statyw po złożeniu jest dłuższy: Ø52 × 67 mm zamiast Ø52 × 56 mm w 0.8.
+- Oś dolnego zawiasu 11,3 mm nad płytką (było 8 mm), gdy na dole jest pokrętło. Uszy 5 mm, między nimi od zewnątrz ściana; zaczyna się 1,3 mm za torem skosu języka nogi.
+- Pióro: parametry „Szerokość pióra” i „Wysokość pióra”. Nad wpustem zostaje co najmniej 1,5 mm płytki. Wpust otwarty od strony łba śruby, 2,5 mm oporu po stronie nakrętki.
+- Półokrągła podeszwa nie działa z wycinkiem, bo nie dałaby się wydrukować na płasko; program zostawia płaską i pisze o tym w polu Stan.
+- Zgodność: stopka prostokątna przy wymiarach z 0.8 ma tę samą objętość uchwytu, podeszwy i nogi co wydanie 0.8.0 (test). Dokument bez właściwości „KsztaltStopki” dostaje stopkę prostokątną i dawne wymiary pióra.
+- Testy FreeCAD 1.1.3: 28/28. Nowe: kolizje na całej drodze składania co 8° i przy pochyleniu stopki od −45° do oparcia o nogę dla pięciu konfiguracji (M3, M4, Ø80, kąt 30°, samohamowna); sześć rodzajów pokręteł na dole przy M3 i M4; stopki w obrysie po złożeniu; pasowanie pióra i wpustu. Okna statywu i uchwytu otwarte w pełnym FreeCAD 1.1.3 bez ekranu (Qt offscreen): wszystkie pola mają podpowiedzi, podgląd przelicza oba kształty stopki.
+- Nie sprawdzono: wydruku nowych stopek, tarcia pióra TPU we wpuście (luz 0,1 mm na stronę jak w 0.8), mostka nad wpustem 11 mm, wytrzymałości uszu. Kolizje liczone na gładkiej nodze i z pokrętłami jako krążkami.
+- Znane ograniczenie: przy nodze 40 mm wycięcia na oba motylki zostawiają po stronie nakrętek 7 mm pełnej szerokości. Dłuższa noga wygląda i trzyma lepiej.
+- Uchwyt telefonu: bez zmian w geometrii, dodane podpowiedzi. Bryły są kanciaste i ciężkie (korpus 62 cm³); do przeprojektowania w osobnym wydaniu.
+
 # Stan 0.8.0
 
 ## Wersja 0.8.0 (29.12.2026)
@@ -64,7 +179,7 @@ Okno ustawień otwiera się automatycznie przy pierwszym wejściu do środowiska
 ## Do sprawdzenia w druku
 
 - pasowanie gwintu z prawdziwą anteną
-- luz jaskółczego ogona w TPU (0,1 mm na stronę)
+- luz pióra TPU we wpuście (0,1 mm na stronę), teraz przy piórze 8 × 2,5 mm
 - wcisk nakrętki w motylku
 
 ## Nie ma

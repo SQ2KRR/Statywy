@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Deterministyczna geometria BREP. Wszystkie długości w milimetrach."""
 import math
 import FreeCAD as App

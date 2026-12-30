@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: MIT
 """Niezależne dokumenty produkcyjne: jeden stół w każdym dokumencie."""
 import FreeCAD as App
-from produkcja import Czesc, kod_koloru, obwiednia
-from nawisy import Ocena
+from stw_produkcja import Czesc, kod_koloru, obwiednia
+from stw_nawisy import Ocena
 
 def utworz_dokumenty(plan, czerwone=False,prefiks='Statyw'):
     dokumenty = []

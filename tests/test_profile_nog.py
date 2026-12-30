@@ -4,7 +4,7 @@ import tempfile
 from pathlib import Path
 import FreeCAD as App
 import statywy
-import produkcja
+import stw_produkcja as produkcja
 from statywy_wymiary import DOMYSLNE, PROFILE, KONSTRUKCJE, PRZEBIEGI, TRYBY, dopasuj
 
 def generuj(profil, budowa, przebieg=PRZEBIEGI[0], **wymiary):
@@ -19,7 +19,7 @@ class ProfileNog(unittest.TestCase):
         n=next(x for x in produkcja.czesci(p,o,c) if x.nazwa=='Noga_1')
         self.assertTrue(produkcja.siatka(n).isSolid())
         for widok in ('Złożony','Rozłożony'):
-            self.assertFalse(statywy.kolizje(p,c,*statywy.polozenie(p,widok)))
+            self.assertFalse(statywy.kolizje(p,c,*statywy.polozenie(p,widok,c['w'])))
         w=c['w']
         # Niezmienione wymiary obu zawiasów, otwory pozostają drożne.
         for x,z in ((0,w.g),(w.l,w.d)):
@@ -76,7 +76,7 @@ class ProfileNog(unittest.TestCase):
             self.assertFalse(obj.Shape.isNull())
             self.assertEqual(statywy.odczytaj(obj)[0]['ZwezenieNogi'],35.)
             self.assertIn('Kieszenie:',obj.Stan)
-            self.assertIn('Molet działa tylko',obj.Stan)
+            self.assertIn('Molet i pancerz działają tylko',obj.Stan)
             obj.ProfilNogi=PROFILE[0]
             obj.BudowaNogi=KONSTRUKCJE[0]
             obj.PrzebiegNogi=PRZEBIEGI[0]

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 import unittest
-from podglad import Historia
+from stw_podglad import Historia
 
 class HistoriaUstawien(unittest.TestCase):
     def test_cofnij_ponow_i_nowa_galaz(self):

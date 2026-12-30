@@ -2,13 +2,13 @@
 """Okno generatora uchwytów telefonicznych i polecenia FreeCAD."""
 import FreeCAD as App
 import FreeCADGui as Gui
-from podglad import QtWidgets, QtCore, Rysunek, Historia
-from uchwyty import (PARAMETRY_TELEFONU, OPCJE_TELEFONU, DOMYSLNE_TEL, ModelUchwytu,
+from stw_podglad import QtWidgets, QtCore, Rysunek, Historia
+from stw_uchwyty import (PODPOWIEDZI_TEL, PARAMETRY_TELEFONU, OPCJE_TELEFONU, DOMYSLNE_TEL, ModelUchwytu,
                      generuj_uchwyt, plan_uchwytu, odczytaj_uchwyt, ustaw_uchwyt, opis, MOCOWANIA, sprawdz, polozenie_na_statywie)
-from dokumenty_produkcji import utworz_dokumenty
+from stw_dokumenty_produkcji import utworz_dokumenty
 from statywy_wymiary import WERSJA
 
-ETYKIETY={'ZaciskTel':'Mechanizm zacisku','MocowanieTel':'Mocowanie uchwytu',
+ETYKIETY={'ZaciskTel':'Mechanizm zacisku','MocowanieTel':'Mocowanie uchwytu','LuzGwintuTel':'Luz gwintu',
           'MaterialTel':'Materiał korpusu','MaterialGumyTel':'Materiał nakładek',
           'MaterialSprezynyTel':'Materiał sprężyny drukowanej','GrupowanieTel':'Grupowanie druku'}
 
@@ -25,12 +25,15 @@ class OknoUchwytu(QtWidgets.QDialog):
             w=QtWidgets.QComboBox();w.addItems(opcje);w.setCurrentText(p[k]);self.wybory[k]=w
             w.setSizeAdjustPolicy(QtWidgets.QComboBox.AdjustToMinimumContentsLengthWithIcon);w.setMinimumContentsLength(12)
             et=QtWidgets.QLabel(ETYKIETY[k]);et.setWordWrap(True);l.addRow(et,w)
+            for x in (w,et): x.setToolTip(PODPOWIEDZI_TEL[k])
         for k,(_,dol,gora,tekst) in PARAMETRY_TELEFONU.items():
             w=QtWidgets.QDoubleSpinBox();w.setRange(dol,gora);w.setDecimals(2);w.setSuffix(' mm')
             w.setKeyboardTracking(False);w.setValue(p[k]);self.pola[k]=w
             et=QtWidgets.QLabel(tekst);et.setWordWrap(True);l.addRow(et,w)
+            for x in (w,et): x.setToolTip(PODPOWIEDZI_TEL[k])
         self.historia=Historia(self.dane())
         self.cofnij=QtWidgets.QPushButton('Cofnij');self.ponow=QtWidgets.QPushButton('Ponów')
+        self.cofnij.setToolTip('Wraca do poprzednich nastaw w tym oknie.');self.ponow.setToolTip('Przywraca cofnięte nastawy.')
         self.cofnij.clicked.connect(lambda:self.krok(-1));self.ponow.clicked.connect(lambda:self.krok(1))
         self.rysunek=Rysunek();self.rysunek.widok(-65,55)
         self.detale=QtWidgets.QComboBox()
@@ -38,8 +41,10 @@ class OknoUchwytu(QtWidgets.QDialog):
         self.detale.addItem('Złożenie bez telefonu','CZESCI')
         for k in ('Korpus','Suwak','Nakladka_lewa','Nakladka_prawa','Sprezyna_1','Sprezyna_3','Adapter'):
             self.detale.addItem(k.replace('_',' '),k)
+        self.detale.setToolTip('Pokazuje całość albo jedną część i tylko te wymiary, które jej dotyczą.')
         self.detale.currentIndexChanged.connect(self.wybrano_detal)
         self.otwarcie=QtWidgets.QSlider(QtCore.Qt.Horizontal);self.otwarcie.setRange(0,round(p['SkokTel']*10));self.otwarcie.valueChanged.connect(self.odswiez)
+        self.otwarcie.setToolTip('Rozsuwa suwak w podglądzie. Nie zmienia części.')
         self.tekst_otwarcia=QtWidgets.QLabel('Otwarcie podglądu: 0 mm')
         self.info=QtWidgets.QPlainTextEdit();self.info.setReadOnly(True)
         self.info.setMinimumHeight(72);self.info.setMaximumHeight(135)
@@ -94,7 +99,7 @@ class OknoUchwytu(QtWidgets.QDialog):
         pola={
             'Korpus':{'SzerokoscTel','DlugoscTel','GruboscTel','SkokTel','LuzTel','GumaTel','ZaciskTel','MaterialTel'},
             'Suwak':{'SzerokoscTel','GruboscTel','SkokTel','LuzTel','GumaTel','ZaciskTel','MaterialTel'},
-            'Adapter':{'DlugoscTel','MocowanieTel','MaterialTel'},
+            'Adapter':{'DlugoscTel','MocowanieTel','LuzGwintuTel','GwintTel','MaterialTel'},
             'Nakladka_lewa':{'GruboscTel','GumaTel','MaterialGumyTel'},
             'Nakladka_prawa':{'GruboscTel','GumaTel','MaterialGumyTel'},
             'Sprezyna_1':{'SprezynaTel','ZaciskTel','MaterialSprezynyTel'},

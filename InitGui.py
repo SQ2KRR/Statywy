@@ -6,7 +6,7 @@ import FreeCADGui as Gui
 # FreeCAD wykonuje InitGui.py w swoim kontekście, bez gwarancji __file__.
 class StatywyWorkbench(Gui.Workbench):
     MenuText = 'Statywy'
-    ToolTip = 'Składane statywy do anten z gwintem G 1/2'
+    ToolTip = 'Składane statywy, wysięgniki, uchwyty telefonu oraz obudowy i kosze mikrofonów'
 
     def Initialize(self):
         import statywy_gui

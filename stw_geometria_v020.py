@@ -1,9 +1,10 @@
+# SPDX-License-Identifier: MIT
 """Generator bryłowy statywu. Jednostki: mm i stopnie."""
 import math
 import FreeCAD as App
 import Part
-from geometria_stara import walec,pudlo,bryla,podstawa as stara_podstawa
-from zlacza import dobierz
+from stw_geometria_stara import walec,pudlo,bryla,podstawa as stara_podstawa
+from stw_zlacza import dobierz
 V=App.Vector
 PARAMETRY=[('Srednica',50.,'Średnica podstawy'),('Plyta',4.5,'Grubość płyty'),('Mufa',30.,'Średnica mufy'),('Gwint',15.,'Głębokość gwintu'),('Kompensacja',.2,'Luz promieniowy gwintu'),('Dlugosc',40.,'Długość sztywnej nogi'),('Szerokosc',18.,'Szerokość nogi'),('Grubosc',10.,'Grubość nogi'),('Jezyk',12.,'Język górny'),('Ucho',5.,'Maksymalna grubość ucha górnego'),('Luz',.25,'Luz boczny'),('Podzialka',2.5,'Podziałka moletu'),('Relief',.6,'Wysokość moletu'),('Ramka',1.5,'Ramka moletu'),('Kat',65.,'Kąt od pionu'),('StopkaSzer',22.,'Szerokość stopki'),('StopkaDl',16.,'Długość stopki'),('StopkaGr',4.,'Grubość uchwytu stopki'),('TPU',3.,'Grubość TPU'),('JezykDol',8.,'Język dolny'),('UchoDol',4.,'Maksymalna grubość ucha dolnego'),('SrubaGora',3.,'Średnica śruby górnej M3/M4'),('DlugoscGora',30.,'Długość śruby górnej'),('SrubaDol',3.,'Średnica śruby dolnej M3/M4'),('DlugoscDol',25.,'Długość śruby dolnej'),('Podkladka',.5,'Grubość jednej podkładki'),('KatStopki',0.,'Odchylenie stopki od poziomu'),('LuzNakretki',.15,'Luz gniazda nakrętki'),('MotylekSzer',20.,'Rozpiętość motylka')]
 OPCJE={'Wzor':['Rombowy','Skośny','Gładki'],'Widok':['Rozłożony','Złożony','Do druku'],'TypStopki':['Płaska','Półokrągła'],'LebGora':['Sześciokątny','Imbusowy','Kulisty'],'LebDol':['Sześciokątny','Imbusowy','Kulisty'],'NakretkaGora':['Motylek','Zwykła','Samohamowna'],'NakretkaDol':['Motylek','Zwykła','Samohamowna']}
@@ -92,7 +93,7 @@ class Model:
         obj.addProperty('App::PropertyString','Stan','Diagnostyka'); obj.setEditorMode('Stan',1)
     def execute(self,obj):
         if not hasattr(obj,"SrubaGora"):
-            from geometria_stara import Model as StaryModel
+            from stw_geometria_stara import Model as StaryModel
             return StaryModel.execute(self,obj)
         try:
             p={k:float(getattr(obj,k).Value) for k,_,_ in PARAMETRY}; o={k:str(getattr(obj,k)) for k in OPCJE}
