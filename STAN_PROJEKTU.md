@@ -6,11 +6,17 @@
 - `stw_polecenia.py`: polecenia paska i menu; stare nazwy (`Statywy_MiniQFH`, `Statywy_Zmien` i inne) zostały dla makr i otwierają panel.
 - Miniatury galerii (`ikony/galeria/*.png`) to rendery modelu CAD z programu, nie zrzuty z FreeCAD.
 - `stw_jezyk.py` to nowa wersja `standard/jezyk_wzor.py`: przycisk z flagą, wspólne ustawienie `Mod/SQ2KRR/JezykInterfejsu`, ponowne uruchomienie FreeCAD jak w menedżerze dodatków.
-- Testy: 104 przeszły w FreeCAD 1.1.3 i 26.3 (conda-forge, bez okna).
+- Testy: 104 przeszły w FreeCAD 1.1.3 i 26.3 (conda-forge, bez okna). Po połączeniu ze zmianami wersji 2.2 (tylko napisy) powtórzono 34 testy (`test_panel`, `test_produkcja`, `test_profile_nog`, `test_uchwyty`, `test_nazwy_modulow`, `test_historia`, `test_warianty`) w 1.1.3; skrypt `brakujace_tlumaczenia.py` nie zgłasza braków.
 - Próba panelu w FreeCAD 1.1.3 z oknem, ale bez ekranu (Qt offscreen, bez OpenGL), dwa przebiegi: 14 kart galerii otwiera edytor bez przycisków OK i Anuluj; utworzono statyw heavy duty, zestaw z przekładnią, mikrofon-butelkę i uchwyt na statyw; zaznaczenie statywu w drzewie otwiera go do edycji, a zapis zmienia średnicę; szukanie „bieżnik” znajduje pole; kółko myszy nie zmienia pola bez kursora; Enter i Esc nie zamykają edytora; każda kontrolka panelu ma podpowiedź. W próbie widok 3D był atrapą, a komunikaty Qt przechwycone, bo bez ekranu FreeCAD blokuje się w obszarze powiadomień na ostrzeżeniu „raise()”. Tego zjawiska nie było na zwykłym ekranie, ale też go tam nie sprawdzano.
 - Poprawione w trakcie prób: zegary podglądu starego edytora strzelały po przejściu na nowy projekt; teraz panel je zatrzymuje.
 - Nie sprawdzono: panelu w FreeCAD 26.3 i na prawdziwym ekranie; ponownego uruchomienia FreeCAD po zmianie języka (w Flatpaku może wymagać ręcznego startu).
 - Ze standardu panelu nie zrobiono: punktu 3 (tryb prosty nie opisuje zmian z zaawansowanego); szukanie przegląda tylko opcje bieżącego projektu.
+
+# Stan 2.2
+
+## Wersja 2.2 (30.12.2026)
+
+- Tylko napisy; geometria bez zmian. 98 testów przeszło w FreeCAD 26.3.
 
 ## Wersja 2.1 (30.12.2026)
 
