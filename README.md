@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Statywy.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Statywy"></p>
 
-# Statywy 3.2
+# Statywy (Tripods and Mounts) 3.2
 
 **Polski** · [English](README.en.md) · [Русский](README.ru.md)
 
