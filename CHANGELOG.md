@@ -1,5 +1,10 @@
 # Historia zmian
 
+## 3.2 — 31.12.2026
+
+- Po angielsku i rosyjsku obok polskiej nazwy jest dopisek, co dodatek robi: **Statywy (Tripods and Mounts)**. Widać go na liście środowisk, w menu i na stronie projektu. Po polsku nazwa jest bez zmian.
+- Statywy i uchwyty są takie same jak w 3.1.
+
 ## 3.1 — 31.12.2026
 
 - Galeria projektów nie rozciąga już kart na wysokość. Statywy i uchwyty są takie same jak w 3.0.

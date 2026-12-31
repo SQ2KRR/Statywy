@@ -79,7 +79,7 @@ def zarejestruj(srodowisko):
     for nazwa, polecenie in wynik.items():
         Gui.addCommand(nazwa, polecenie)
     srodowisko.appendToolbar('Statywy', ['Statywy_Panel', 'Statywy_DoDruku'])
-    srodowisko.appendMenu('Statywy', ['Statywy_Panel', 'Separator'])
+    srodowisko.appendMenu(srodowisko.MenuText, ['Statywy_Panel', 'Separator'])
     for grupa, nazwy in menu_nowy:
-        srodowisko.appendMenu(['Statywy', T('Nowy'), grupa], nazwy)
-    srodowisko.appendMenu('Statywy', ['Separator', 'Statywy_DoDruku', 'Statywy_Zapisz3MF'])
+        srodowisko.appendMenu([srodowisko.MenuText, T('Nowy'), grupa], nazwy)
+    srodowisko.appendMenu(srodowisko.MenuText, ['Separator', 'Statywy_DoDruku', 'Statywy_Zapisz3MF'])

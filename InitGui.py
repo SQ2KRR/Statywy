@@ -11,7 +11,8 @@ class StatywyWorkbench(Gui.Workbench):
     def __init__(self):
         from pathlib import Path
         import statywy_wymiary
-        from stw_jezyk import T
+        from stw_jezyk import T, nazwa_z_dopiskiem
+        self.__class__.MenuText = nazwa_z_dopiskiem(self.MenuText)
         self.__class__.ToolTip = T('Składane statywy, wysięgniki, uchwyty telefonu oraz obudowy i kosze mikrofonów')
         self.__class__.Icon = str(Path(statywy_wymiary.__file__).with_name('ikony') / 'statywy.svg')
 
@@ -19,7 +20,7 @@ class StatywyWorkbench(Gui.Workbench):
         import stw_polecenia
         from stw_jezyk import dodaj_menu_jezyka
         stw_polecenia.zarejestruj(self)
-        dodaj_menu_jezyka(self, 'Statywy')
+        dodaj_menu_jezyka(self, self.MenuText)
 
     def Activated(self):
         # Panel boczny jest głównym miejscem pracy, tak jak w pozostałych dodatkach SQ2KRR.
