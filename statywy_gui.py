@@ -168,6 +168,8 @@ class OknoStatywu(QtWidgets.QDialog):
         l.addWidget(self.wszystkie);l.addWidget(zakladki)
         prawa = QtWidgets.QWidget()
         r = QtWidgets.QVBoxLayout(prawa)
+        from stw_rysunki import dodaj_przycisk
+        dodaj_przycisk(self,r,'statyw')
         r.addWidget(self.wybor_czesci);r.addWidget(self.rysunek,1)
         przyc = QtWidgets.QHBoxLayout()
         for tekst, az,el in [(T('Izometria'),-40,28),(T('Przód'),-90,0),(T('Góra'),-90,89)]:

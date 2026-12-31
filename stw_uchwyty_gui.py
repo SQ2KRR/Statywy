@@ -64,6 +64,8 @@ class OknoUchwytu(QtWidgets.QDialog):
         panel=QtWidgets.QWidget();panel.setLayout(l)
         scroll=QtWidgets.QScrollArea();scroll.setWidgetResizable(True);scroll.setWidget(panel)
         prawa=QtWidgets.QWidget();r=QtWidgets.QVBoxLayout(prawa)
+        from stw_rysunki import dodaj_przycisk
+        dodaj_przycisk(self,r,'uchwyt')
         r.addWidget(self.detale);r.addWidget(self.rysunek,1);r.addWidget(self.tekst_otwarcia);r.addWidget(self.otwarcie)
         r.addWidget(QtWidgets.QLabel(T('Obracaj myszą. Podgląd bez rzeczywistego gwintu.')))
         split=QtWidgets.QSplitter();split.addWidget(scroll);split.addWidget(prawa);split.setSizes([480,500])

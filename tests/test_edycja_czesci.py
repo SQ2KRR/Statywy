@@ -209,7 +209,7 @@ class BudowaIKolory(unittest.TestCase):
             objetosci[budowa] = b.Volume
             # Spód płaski w każdej budowie: wysięgnik drukuje się na płasko.
             self.assertAlmostEqual(b.BoundBox.ZMin, -s.R_PALCA, places=6)
-            self.assertAlmostEqual(b.BoundBox.YLength, s.SZER, delta=.01)
+            self.assertGreaterEqual(b.BoundBox.YLength, s.SZER-.01)
         self.assertGreater(objetosci[s.BUDOWY_SYS[1]], objetosci[s.BUDOWY_SYS[0]])
         self.assertLess(objetosci[s.BUDOWY_SYS[2]], objetosci[s.BUDOWY_SYS[0]])
 

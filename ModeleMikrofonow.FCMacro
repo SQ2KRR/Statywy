@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: MIT
+# Uruchom w FreeCAD po zainstalowaniu dodatku Statywy 3.3.
+from stw_modele_mikrofonow_gui import wybierz_model
+wybierz_model()

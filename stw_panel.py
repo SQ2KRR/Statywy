@@ -300,6 +300,8 @@ class PanelStatywow(QtWidgets.QDockWidget):
             pion.addWidget(lista)
         pion.addStretch(1)   # wysoki panel zostawia miejsce na dole, a nie między grupami
         uklad.addWidget(self.tresc_galerii)
+        modele = przycisk(T('Modele mikrofonów – Soyuz / Shure'), T('Wstawia model odniesienia do aktywnego dokumentu.'), lambda: Gui.runCommand('Statywy_ModeleMikrofonow'))
+        uklad.addWidget(modele)
         return ramka
 
     def _stopka(self):

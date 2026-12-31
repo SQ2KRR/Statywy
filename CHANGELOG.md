@@ -1,17 +1,44 @@
 # Historia zmian
 
-## 3.2 — 31.12.2026
+## 3.4 — 31.12.2026 · do prób
+
+- Połączono modele odniesienia 3.3 i rysunki/okucia/wzmocnienia z archiwum lokalnego ze wspólnym wyglądem i dopiskami językowymi z GitHub.
+- Zachowano historię obu gałęzi rozwoju.
+
+## 3.3 — 31.12.2026 · do prób
+
+- Modele odniesienia Soyuz 017 Tube/FET oraz Shure Super 55 w panelu i menu; opcjonalny koszyk, detal gwintu i pochylenie główki.
+- Kolorowane bryły w niezależnym kontenerze, wstawianym do aktywnego złożenia. Istniejące generatory i plany druku bez zmian.
+- Wymiary nominalne z dokumentacji, pozostałe szczegóły estymowane; nie są to modele produkcyjne.
+
+## 3.2 — wcześniejsze równoległe zmiany z GitHub
 
 - Po angielsku i rosyjsku obok polskiej nazwy jest dopisek, co dodatek robi: **Statywy (Tripods and Mounts)**. Widać go na liście środowisk, w menu i na stronie projektu. Po polsku nazwa jest bez zmian.
 - Statywy i uchwyty są takie same jak w 3.1.
 
-## 3.1 — 31.12.2026
+
+## 3.1 — wcześniejsze równoległe zmiany z GitHub
 
 - Galeria projektów nie rozciąga już kart na wysokość. Statywy i uchwyty są takie same jak w 3.0.
 - **Panel zawsze otwiera się na pełną wysokość okna po prawej**, na zakładce obok „Zadań”. Wcześniej pusty panel „Zadania” zabierał miejsce i dodatek kulił się w dolnym rogu.
 - Wygląd jest wspólny dla wszystkich dodatków SQ2KRR: ten sam nagłówek z przyciskami „?”, „◐” (wygląd), flagą i „☰”, te same kolory pól, list i przycisków.
 - Przycisk „◐” daje cztery ustawienia: Auto (jak FreeCAD), Jasny, Ciemny i Wysoki kontrast. Wybór działa od razu we wszystkich dodatkach. Auto rozpoznaje teraz ciemny motyw FreeCAD, więc znikły białe pola na ciemnym tle.
 - Szerokość panelu jest zapamiętywana i wspólna. Panel odpięty lub przeniesiony zostaje tam, gdzie go położysz.
+
+
+## 3.2 — 31.12.2026 · do prób (archiwum lokalne)
+
+- Rysunki w oknie FreeCAD, widoki części, rzuty i wykaz. Eksport HTML pozostał osobną funkcją.
+- Cztery przyciski profili nad podglądem zestawu i okno Wzmocnienia. Dwa żebra, molet M5 i osobne okładziny TPU chroniące blat.
+
+## 3.1 — 31.12.2026 (do prób)
+
+- Złożenie elementów systemowych zawiera pokrętła, kupne śruby, nakrętki i tulejki. Druk nadal obejmuje tylko części drukowane.
+- Wspólne przeguby M5: śruby M5×45 i dwie tulejki Ø10×10 z otworem Ø5,3; usunięto kolizje pokręteł z głowicą.
+- Uchwyt z przekładnią ma dwa ograniczniki M3×8 oraz otwory podłużne listew; gumka przebiega na zewnątrz ścian korpusu.
+- Ramię: pełne, rombowe, okrągłe lub Mech z pełnym rdzeniem i grzbietem. Wymiary korpusu regulowane niezależnie od standardowych złączy.
+- Zacisk: trzy profile nośne, regulowane grubości szczęki i grzbietu, szerokość; wzmocniony ma zewnętrzne żebra.
+- Podgląd rozstrzelony, osobne podzespoły, eksport instrukcji HTML z rzutami CAD, odnośnikami i wykazem.
 
 ## 3.0 — 30.12.2026
 

@@ -45,6 +45,11 @@ def _edytuj_zaznaczony():
     _panel(edytuj=_zaznaczony())
 
 
+def _modele_mikrofonow():
+    from stw_modele_mikrofonow_gui import wybierz_model
+    return wybierz_model()
+
+
 def polecenia():
     from stw_panel import GALERIA
     wynik = {
@@ -53,6 +58,7 @@ def polecenia():
         'Statywy_DoDruku': _Polecenie(T('Do druku (3MF)'), T('Układa części zaznaczonego albo edytowanego projektu na stołach i zapisuje 3MF.'),
                                       IKONY / 'druk.svg', _do_druku),
     }
+    wynik['Statywy_ModeleMikrofonow'] = _Polecenie(T('Modele mikrofonów – Soyuz / Shure'), T('Wstawia model odniesienia do aktywnego dokumentu.'), IKONY / 'galeria' / 'mik_butelka.png', _modele_mikrofonow)
     menu_nowy = []
     for grupa, karty in GALERIA:
         nazwy = []
@@ -82,4 +88,4 @@ def zarejestruj(srodowisko):
     srodowisko.appendMenu(srodowisko.MenuText, ['Statywy_Panel', 'Separator'])
     for grupa, nazwy in menu_nowy:
         srodowisko.appendMenu([srodowisko.MenuText, T('Nowy'), grupa], nazwy)
-    srodowisko.appendMenu(srodowisko.MenuText, ['Separator', 'Statywy_DoDruku', 'Statywy_Zapisz3MF'])
+    srodowisko.appendMenu(srodowisko.MenuText, ['Separator', 'Statywy_ModeleMikrofonow', 'Statywy_DoDruku', 'Statywy_Zapisz3MF'])

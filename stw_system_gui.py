@@ -6,14 +6,14 @@ import FreeCADGui as Gui
 from stw_podglad import QtWidgets, QtCore, Rysunek, Historia
 from stw_system import (RODZAJE, PARAMETRY_SYS, OPCJE_SYS, ETYKIETY_SYS, PODPOWIEDZI_SYS, DOMYSLNE_SYS, POLA_RODZAJU, POLA_WSPOLNE,
                     ModelSystemu, generuj_system, plan_systemu, odczytaj_system, ustaw_system, opis_systemu,
-                    sprawdz_system)
+                    sprawdz_system, POLA_ZACISKU, POLA_WYS, MOCOWANIA_SYS)
 from stw_dokumenty_produkcji import utworz_dokumenty
 from statywy_wymiary import WERSJA
 from stw_jezyk import T, Lista
 
 # Wersja uproszczona pokazuje wybór i wymiary danego elementu; luz, materiały i pole druku są pod „Pokaż wszystkie”.
 ZAAWANSOWANE = {'LuzGwintuSys', 'GwintSys', 'LuzSys', 'StolSys', 'StolDlSys', 'MaterialSys', 'MaterialPokretelSys'}
-NAZWY_CZESCI = {'Stopa': T('Stopa podstawy'), 'Glowica': T('Głowica podstawy'), 'Wysiegnik': 'Wysięgnik', 'Lapa': T('Łapa uchwytu'),
+NAZWY_CZESCI = {'OkladzinaGorna': T('Okładzina górna TPU'), 'OkladzinaStopki': T('Okładzina stopki TPU'), 'Stopa': T('Stopa podstawy'), 'Glowica': T('Głowica podstawy'), 'Wysiegnik': 'Wysięgnik', 'Lapa': T('Łapa uchwytu'),
                 'Plecy': T('Plecy uchwytu'), 'Szczeka': T('Szczęka ruchoma'), 'Korpus': T('Korpus uchwytu'), 'Pokrywa': T('Pokrywa uchwytu'), 'Kolo': T('Koło zębate'), 'SzczekaZebata': T('Szczęka z listwą'), 'Obrecz': T('Obręcz kosza'), 'Tuleja': T('Tuleja kosza'), 'Zacisk': T('Rama zacisku'), 'Kostka': T('Kostka zacisku'), 'Sruba': T('Śruba zacisku'),
                 'Stopka': T('Stopka dociskowa'), 'PokretloZacisku': T('Pokrętło zacisku'),
                 'Pokretlo': T('Pokrętło M5')}
@@ -43,6 +43,8 @@ class OknoSystemu(QtWidgets.QDialog):
             pole.setDecimals(0 if calkowite else 2)
             pole.setSingleStep(1 if gora > 10 or calkowite else .05)
             pole.setSuffix('' if calkowite else ' mm')
+            if k in ('SzerRamienia','WysRamienia','SzerZacisku','GrGoryZacisku','GrGrzbietuZacisku'):
+                pole.setSpecialValueText(T('Automatyczny'))
             pole.setKeyboardTracking(False)
             pole.setValue(p[k])
             self.pola[k] = pole
@@ -85,9 +87,35 @@ class OknoSystemu(QtWidgets.QDialog):
         l.addWidget(przewijanie)
         prawa = QtWidgets.QWidget()
         r = QtWidgets.QVBoxLayout(prawa)
+        from stw_rysunki import dodaj_przycisk
+        self.szybkie = QtWidgets.QWidget()
+        pasek = QtWidgets.QHBoxLayout(self.szybkie)
+        pasek.setContentsMargins(0,0,0,0)
+        pasek.setSpacing(3)
+        for i, tekst in enumerate(('Lekka','Warsztatowa','Terenowa','Mech + TPU')):
+            guzik = QtWidgets.QPushButton(T(tekst))
+            guzik.setMinimumWidth(0)
+            guzik.setSizePolicy(QtWidgets.QSizePolicy.Ignored,QtWidgets.QSizePolicy.Fixed)
+            guzik.setToolTip(T('Ustawia profil, przekroje, żebra, pokrętła i okładziny. Własne wymiary przekrojów wracają do automatycznych.'))
+            guzik.clicked.connect(lambda _,n=i:self.profil(n))
+            pasek.addWidget(guzik, (6,13,9,11)[i])
+        r.addWidget(self.szybkie)
+        rzad = QtWidgets.QHBoxLayout()
+        self.przycisk_rysunku = dodaj_przycisk(self,rzad,'system')
+        self.wzmocnij = QtWidgets.QPushButton(T('Wzmocnienia'))
+        self.wzmocnij.setToolTip(T('Otwiera osobne okno z przekrojami, żebrami, TPU i pokrętłami.'))
+        self.wzmocnij.clicked.connect(self.wzmocnienia)
+        rzad.addWidget(self.wzmocnij)
+        self.montaz = QtWidgets.QPushButton(T('Zapisz HTML…'))
+        self.montaz.setToolTip(T('Rysunki montażowe i wykaz części…'))
+        self.montaz.clicked.connect(self.zapisz_montaz)
+        rzad.addWidget(self.montaz)
+        r.addLayout(rzad)
         r.addWidget(self.widok)
         r.addWidget(self.rysunek, 1)
-        r.addWidget(QtWidgets.QLabel(T('Obracaj myszą. Podgląd bez rzeczywistego gwintu; pokrętła i śruby pominięte.')))
+        opis = QtWidgets.QLabel(T('Obracaj myszą. Śruby kupne i gumka poglądowo; gwint uproszczony.'))
+        opis.setWordWrap(True)
+        r.addWidget(opis)
         dzielnik = QtWidgets.QSplitter()
         dzielnik.addWidget(lewa)
         dzielnik.addWidget(prawa)
@@ -109,6 +137,92 @@ class OknoSystemu(QtWidgets.QDialog):
         self.resize(1000, 720)
         self.zmien()
 
+    def wzmocnienia(self):
+        from stw_system import przekroj_ramienia,wymiary_zacisku,PROFILE_WYS,PROFILE_ZAC
+        dane = self.dane()
+        okno = QtWidgets.QDialog(self)
+        okno.setWindowTitle(T('Wzmocnienia'))
+        pion = QtWidgets.QVBoxLayout(okno)
+        formularz = QtWidgets.QFormLayout()
+        pion.addLayout(formularz)
+        pola = {}
+        for k in ('BudowaSys','ProfilWys','SzerRamienia','WysRamienia','ZebroBelki',
+                  'ProfilZac','SzerZacisku','GrGoryZacisku','GrGrzbietuZacisku','ZebroRamy','GumaBlatu','ChwytSys'):
+            zrodlo = self.wybory[k] if k in self.wybory else self.pola[k]
+            if zrodlo.isHidden() and k not in ('ZebroRamy','ZebroBelki'):
+                continue
+            if k=='ZebroRamy' and 'ProfilZac' not in pola or k=='ZebroBelki' and 'ProfilWys' not in pola:
+                continue
+            if k in OPCJE_SYS:
+                pole = Lista()
+                pole.addItems(OPCJE_SYS[k])
+                pole.setCurrentText(dane[k])
+                etykieta = ETYKIETY_SYS[k]
+            else:
+                pole = QtWidgets.QDoubleSpinBox()
+                pole.setRange(zrodlo.minimum(),zrodlo.maximum())
+                pole.setSingleStep(.2 if k=='GumaBlatu' else 1.)
+                pole.setSuffix(' mm')
+                pole.setSpecialValueText(zrodlo.specialValueText())
+                pole.setValue(dane[k])
+                etykieta = PARAMETRY_SYS[k][3]
+            pola[k] = pole
+            self.dodaj(formularz,k,etykieta,pole)
+        podsumowanie = QtWidgets.QLabel()
+        podsumowanie.setWordWrap(True)
+        pion.addWidget(podsumowanie)
+        def odczytaj():
+            return sprawdz_system({**dane,**{k:w.currentText() if k in OPCJE_SYS else w.value() for k,w in pola.items()}})
+        def przelicz(*_):
+            p, uwagi = odczytaj()
+            tekst = []
+            if 'ProfilWys' in pola:
+                profil,b,h = przekroj_ramienia(p)
+                pola['ZebroBelki'].setEnabled(profil in PROFILE_WYS[4:])
+                tekst.append(f"{T('Wysięgnik')} · {T(profil)} · {b:g} × {h:g} mm")
+            if 'ProfilZac' in pola:
+                w = wymiary_zacisku(p)
+                pola['ZebroRamy'].setEnabled(w['profil']==PROFILE_ZAC[3])
+                tekst.append(f"{T('Zacisk stołowy')} · {T(w['profil'])} · {w['szer']:g} × {w['gora']:g} × {w['grzbiet']:g} mm")
+            podsumowanie.setText('\n'.join(tekst+uwagi))
+        for k,pole in pola.items():
+            (pole.currentTextChanged if k in OPCJE_SYS else pole.valueChanged).connect(przelicz)
+        przelicz()
+        przyciski = QtWidgets.QDialogButtonBox(QtWidgets.QDialogButtonBox.Ok | QtWidgets.QDialogButtonBox.Cancel)
+        przyciski.accepted.connect(okno.accept)
+        przyciski.rejected.connect(okno.reject)
+        pion.addWidget(przyciski)
+        okno.resize(520,okno.sizeHint().height())
+        if (okno.exec() if hasattr(okno,'exec') else okno.exec_()):
+            wynik,_ = odczytaj()
+            self.odtwarzanie = True
+            try:
+                for k in pola:
+                    if k in self.wybory:
+                        self.wybory[k].setCurrentText(wynik[k])
+                    else:
+                        self.pola[k].setValue(wynik[k])
+            finally:
+                self.odtwarzanie = False
+            self.zmien()
+        okno.deleteLater()
+
+    def profil(self,i):
+        # Cały zestaw zmian jest jednym krokiem historii.
+        self.odtwarzanie = True
+        try:
+            for k,indeks in [('BudowaSys',(2,0,1,1)[i]),('ProfilWys',(3,1,4,5)[i]),
+                             ('ProfilZac',(1,2,3,3)[i]),('ChwytSys',int(i==3))]:
+                self.wybory[k].setCurrentIndex(indeks)
+            for k in ('SzerRamienia','WysRamienia','SzerZacisku','GrGoryZacisku','GrGrzbietuZacisku'):
+                self.pola[k].setValue(0)
+            self.pola['ZebroRamy'].setValue(13 if i==3 else 9)
+            self.pola['ZebroBelki'].setValue(7 if i==3 else 5)
+            self.pola['GumaBlatu'].setValue(2 if i==3 else 0)
+        finally:
+            self.odtwarzanie = False
+        self.zmien()
+
     def dodaj(self, formularz, klucz, opis, pole):
         etykieta = QtWidgets.QLabel(opis)
         etykieta.setWordWrap(True)
@@ -125,6 +239,13 @@ class OknoSystemu(QtWidgets.QDialog):
         self.widok.blockSignals(True)
         self.widok.clear()
         self.widok.addItem(T('Całość'), 'CALOSC')
+        self.widok.addItem(T('Widok rozstrzelony'), 'ROZSTRZELONY')
+        if 'Korpus' in nazwy:
+            self.widok.addItem(T('Bez pokrywy przekładni'), 'BEZ_POKRYWY')
+        if 'Lapa' in nazwy:
+            self.widok.addItem(T('Uchwyt telefonu – rozstrzelony'), 'TEL_ROZSTRZELONY')
+        if 'Zacisk' in nazwy:
+            self.widok.addItem(T('Zacisk – rozstrzelony'), 'ZAC_ROZSTRZELONY')
         for n in nazwy:
             rdzen, _, numer = n.partition('_')
             self.widok.addItem((T(NAZWY_CZESCI.get(rdzen, rdzen))+' '+numer).strip(), n)
@@ -132,7 +253,22 @@ class OknoSystemu(QtWidgets.QDialog):
         self.widok.blockSignals(False)
 
     def pokaz_wiersze(self, wszystkie):
-        potrzebne = POLA_RODZAJU[self.wybory['RodzajSys'].currentText()]
+        rodzaj = self.wybory['RodzajSys'].currentText()
+        self.szybkie.setVisible(rodzaj in (RODZAJE[0],RODZAJE[1],RODZAJE[3],RODZAJE[6]))
+        self.wzmocnij.setVisible(not self.szybkie.isHidden())
+        potrzebne = set(POLA_RODZAJU[rodzaj])
+        if rodzaj != RODZAJE[6]:
+            potrzebne.add('ChwytSys')
+        from stw_system import przekroj_ramienia,wymiary_zacisku,PROFILE_WYS,PROFILE_ZAC
+        dane = self.dane()
+        if przekroj_ramienia(dane)[0] not in PROFILE_WYS[4:]:
+            potrzebne.discard('ZebroBelki')
+        if wymiary_zacisku(dane)['profil'] != PROFILE_ZAC[3]:
+            potrzebne.discard('ZebroRamy')
+        if rodzaj in RODZAJE[:2] and self.wybory['MocowanieSys'].currentText()!=MOCOWANIA_SYS[2]:
+            potrzebne -= POLA_ZACISKU
+        if rodzaj in RODZAJE[:2] and self.pola['LiczbaWys'].value()==0:
+            potrzebne -= POLA_WYS | {'DlugoscWys'}
         for k, pole in {**self.pola, **self.wybory}.items():
             widoczny = k == 'RodzajSys' or k in potrzebne or k in POLA_WSPOLNE or (wszystkie and k in ZAAWANSOWANE)
             pole.setVisible(widoczny)
@@ -182,8 +318,13 @@ class OknoSystemu(QtWidgets.QDialog):
             # Pokrętła są jednakowe, więc na liście wystarczy jedno.
             self.ustaw_widoki([c.nazwa for c in czesci if not c.nazwa.startswith('Pokretlo') or c.nazwa == 'Pokretlo_1'])
             k = self.widok.currentData()
-            if k == 'CALOSC':
-                bryly = [(c.bryla, c.kolor) for c in czesci if not c.nazwa.startswith('Pokretlo')]+dodatki
+            if k in ('CALOSC','ROZSTRZELONY','BEZ_POKRYWY','TEL_ROZSTRZELONY','ZAC_ROZSTRZELONY'):
+                from stw_montaz import widok
+                el, _ = widok(p, k in ('ROZSTRZELONY','TEL_ROZSTRZELONY','ZAC_ROZSTRZELONY'), k=='BEZ_POKRYWY', podzespol={'TEL_ROZSTRZELONY':'telefon','ZAC_ROZSTRZELONY':'zacisk'}.get(k))
+                bryly = [(c.bryla,c.kolor) for c in el]
+                if k=='CALOSC':
+                    # Przy śrubie stalowej jest ona już częścią widoku montażowego.
+                    bryly += [(b,kol) for b,kol in dodatki if kol != (.65,.67,.69)]
             else:
                 bryly = [(c.bryla, c.kolor) for c in czesci if c.nazwa == k]
             self.rysunek.ustaw(bryly)
@@ -191,6 +332,16 @@ class OknoSystemu(QtWidgets.QDialog):
         except Exception as blad:
             self.rysunek.blad(str(blad))
             self.info.setPlainText(T('Błąd geometrii: ')+str(blad))
+
+    def zapisz_montaz(self):
+        from stw_montaz import dokumentacja
+        plik, _ = QtWidgets.QFileDialog.getSaveFileName(self, T('Zapisz instrukcję montażu'), 'Montaz-Statywy.html', 'HTML (*.html)')
+        if plik:
+            try:
+                dokumentacja(self.dane(), plik)
+                QtWidgets.QMessageBox.information(self, T('Statywy'), T('Zapisano instrukcję. Otwórz plik HTML w przeglądarce; można go wydrukować do PDF.'))
+            except Exception as blad:
+                QtWidgets.QMessageBox.warning(self, T('Statywy'), str(blad))
 
 
 def wybrany_system():

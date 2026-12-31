@@ -1,4 +1,32 @@
-# Stan 3.2
+# Stan 3.4 — 31.12.2026 · do prób
+
+Połączono lokalne wydanie 3.3 z aktualnym wspólnym wyglądem i dopiskami językowymi z GitHub, w tym z rysunkami, wzmocnieniami oraz okuciami z lokalnego 3.2. Geometria modeli odniesienia bez zmian.
+
+W FreeCAD 1.0 sprawdzono 21 różnych testów: sześć modeli mikrofonów, dziewięć panelu i zgodności nazw modułów, dwa wzmocnień oraz cztery montażu. Próba importu panelu poza FreeCAD wymagała aliasu PySide → PySide2 w środowisku testowym (standardowy moduł używa PySide lub PySide6); po tym panel i testy działały. Utworzono też rzeczywiste widżety Qt poza ekranem i potwierdzono obecność przycisku modeli. Kontrola tłumaczeń bez braków. Nie sprawdzono pracy na rzeczywistym ekranie ani pełnego zestawu testów i dopasowania fizycznego.
+
+# Stan 3.3 (archiwum lokalne) — 31.12.2026 · do prób
+
+- Podstawa: prywatna kopia archiwum Statywy 3.2 z biblioteki. Repozytorium SQ2KRR/Statywy jest publiczne; bez publikacji.
+- Modele odniesienia Soyuz 017 Tube/FET (226 × Ø55 mm, membrana Ø34) i Shure Super 55 (główka 55,6 × 77,8 × 100 mm) powstają jako osobne bryły w App::Part, z nominalnym gwintem 5/8-27. Wymiary z katalogu, pozostałe na podstawie proporcji i założeń. Nie gwarantuje dopasowania ani nośności.
+- Dotychczasowy generator mikrofonu i plany druku pozostają niezależne. Dialog pozwala wstawić model do aktualnego dokumentu, wybrać koszyk, detal, pochylenie Shure i położenie XYZ.
+- FreeCAD 1.0, bez okna: 6 nowych testów geometrii, gwintu, wymiarów, pochylenia i zapisu/otwarcia dokumentu przeszło; 9 istniejących testów panelu, języków oraz zgodności modułów przeszło. Próba Qt offscreen: utworzenie i anulowanie dialogu, symulowane zatwierdzenie z rzeczywistym zapisem brył do aktywnego dokumentu, rejestracja polecenia OK. Nie przeprowadzono pełnej regresji ani pracy na rzeczywistym ekranie FreeCAD 1.1/26.3.
+- Źródła i instrukcja: INSTRUKCJA_3.3.md. Nie są to projekty produkcyjne, nie sprawdzano wydruku ani dopasowania do realnych egzemplarzy.
+
+# Stan 3.2 — 31.12.2026 · do prób
+
+W lokalnym FreeCAD 1.0 z Qt poza ekranem sprawdzono przyciski panelu, otwarcie rysunku, zmianę widoku i rzutów oraz okno wzmocnień. Główne okno w próbie zastępowało QMainWindow. Testy wybrane z test_montaz, test_panel, BudowaIKolory, test_dokument oraz test_wzmocnienia przeszły. Nie uruchomiono pełnej puli. Sprawdzono kontakt obu okładzin z blatem oraz ich obecność w planie druku. Bez testu obciążenia i bez pomiarów wydruku. Profil Mech nie zmienia przekroju palców ani śrub M5. Rysunki i okucia są poglądowe. Wersja lokalna, bez publikacji.
+
+# Stan 3.1 — do prób (31.12.2026)
+
+- Bazą jest archiwum wydania 3.0 z publicznego repozytorium SQ2KRR/Statywy; nie publikowano nowej wersji.
+- Nowy moduł `stw_montaz.py` oddziela model złożenia, okucia kupne i wykaz od planu drukowania. Rysunki HTML wykorzystują TechDraw, w razie braku modułu wyświetlają wszystkie krawędzie. Dokumentacja szczegółowa jest po polsku.
+- Zacisk warsztatowy automatycznie: szerokość 40, góra 16, grzbiet 16 mm. Mech: 56, 22, 24 mm i żebra, filigranowy: 34, 12, 12 mm. Ramię pełne 18×18 mm, Mech 24×26 mm, filigranowe 15×15 mm z oknami. Wymiar 0 = dobór profilu.
+- Standard palców 15 mm i otwór M5 bez zmian. Nowe okucia M5×45 + tulejki Ø10×10 wymagają zakupu; starsze M5×25 nie wystarczą. Oś przekładni M5, ograniczniki M3×8, gumka i podkładki cierne.
+- Testy w lokalnym FreeCAD 1.0: 12 testów zazębienia, geometrii i zgodności złączy; 4 nowe testy montażu i raportu; po ostatniej zmianie profili 7 testów (część powtórzona) przeszło, w tym test dokumentu FreeCAD i kolizji pełnego zestawu Mech ze stalową śrubą. Kontrola tłumaczeń bez braków. Nie uruchomiono całej historycznej puli 104 testów.
+- Nie sprawdzono fizycznego złożenia, obciążeń, pełzania, drgań, pracy na pojeździe ani panelu na docelowym FreeCAD 26.3. Wzmocniona budowa nie jest deklaracją nośności. Próby prowadzić najpierw z niskim obciążeniem zastępczym nad miękkim podłożem. Nie używać nad ludźmi.
+- Stopka dociskowa i kostka są wymienne, nie są zabezpieczone przed wysunięciem podczas odkręcania; ręcznie je przytrzymać. Gumka jest bryłą poglądową, jej długość i siłę dobrać do realnego egzemplarza. Wersja ze stalową śrubą M8 jest preferowanym punktem wyjścia dla prób wzmocnionej ramy.
+
+# Stan 3.0
 
 ## Wersja 3.0 (30.12.2026)
 
@@ -230,3 +258,9 @@ Okno ustawień otwiera się automatycznie przy pierwszym wejściu do środowiska
 ## Odbiór publikacyjny 28.12.2026
 
 Sprawdzono składnię modułów, dopasowanie wartości domyślnych bez FreeCAD oraz integralność obu ZIP. Nie potwierdzono wydruku, obciążalności ani stateczności konstrukcji.
+
+
+# Wcześniejszy stan gałęzi GitHub (3.2)
+
+# Stan 3.2
+
