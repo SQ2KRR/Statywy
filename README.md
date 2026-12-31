@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Statywy.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Statywy"></p>
 
-# Statywy 3.0
+# Statywy 3.1
 
 **Polski** · [English](README.en.md) · [Русский](README.ru.md)
 
@@ -11,9 +11,9 @@ Nogi statywu domykają się w walec, a części drukują się płasko. Mocowanie
 
 | Wersja | Stan | Wymagania | Licencja |
 |:---:|:---:|:---:|:---:|
-| 3.0 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 3.1 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Pobierz wersję 3.0](https://github.com/SQ2KRR/Statywy/raw/main/wydania/Statywy-3.0.zip)
+### [⬇ Pobierz wersję 3.1](https://github.com/SQ2KRR/Statywy/raw/main/wydania/Statywy-3.1.zip)
 
 <table>
 <tr>
@@ -37,7 +37,7 @@ Nogi statywu domykają się w walec, a części drukują się płasko. Mocowanie
 
 **Ręcznie z paczki:**
 
-1. Pobierz `Statywy-3.0.zip` i rozpakuj go. W środku jest folder `Statywy`.
+1. Pobierz `Statywy-3.1.zip` i rozpakuj go. W środku jest folder `Statywy`.
 2. Usuń cały stary folder `Statywy` z katalogu `Mod` i wstaw tam nowy. Katalog danych pokaże `App.getUserAppDataDir()` w konsoli Pythona FreeCAD.
 3. Uruchom FreeCAD ponownie i wybierz środowisko **Statywy**.
 

@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Statywy.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Statywy"></p>
 
-# Statywy 3.0
+# Statywy 3.1
 
 [Polski](README.md) · [English](README.en.md) · **Русский**
 
@@ -11,9 +11,9 @@
 
 | Версия | Состояние | Требования | Лицензия |
 |:---:|:---:|:---:|:---:|
-| 3.0 | для испытаний | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 3.1 | для испытаний | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Скачать версию 3.0](https://github.com/SQ2KRR/Statywy/raw/main/wydania/Statywy-3.0.zip)
+### [⬇ Скачать версию 3.1](https://github.com/SQ2KRR/Statywy/raw/main/wydania/Statywy-3.1.zip)
 
 <table>
 <tr>
@@ -37,7 +37,7 @@
 
 **Вручную из пакета:**
 
-1. Скачайте `Statywy-3.0.zip` и распакуйте его. Внутри находится папка `Statywy`.
+1. Скачайте `Statywy-3.1.zip` и распакуйте его. Внутри находится папка `Statywy`.
 2. Удалите всю старую папку `Statywy` из каталога `Mod` и поместите туда новую. Каталог данных покажет `App.getUserAppDataDir()` в консоли Python FreeCAD.
 3. Перезапустите FreeCAD и выберите верстак **Statywy**.
 

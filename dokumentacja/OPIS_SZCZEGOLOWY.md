@@ -1,6 +1,6 @@
 > Szczegółowy opis. Aktualną wersję i pobieranie podaje [strona projektu](../README.md).
 
-# Statywy 3.0 – opis szczegółowy
+# Statywy 3.1 – opis szczegółowy
 
 **Panel:** od wersji 3.0 cała praca odbywa się w panelu bocznym po prawej stronie. Otwiera się sam po wybraniu środowiska Statywy.
 

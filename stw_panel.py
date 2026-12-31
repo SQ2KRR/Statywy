@@ -10,8 +10,9 @@ from pathlib import Path
 import FreeCAD as App
 import FreeCADGui as Gui
 
-from stw_jezyk import T, przycisk_jezyka
+from stw_jezyk import T
 from stw_podglad import QtCore, QtGui, QtWidgets
+from stw_wyglad import Naglowek, glowny, pokaz_dok, ubierz
 from statywy_wymiary import DOMYSLNE, PARAMETRY, WARIANTY, WERSJA
 
 PREFERENCJE = 'User parameter:BaseApp/Preferences/Mod/Statywy'
@@ -197,6 +198,12 @@ def galeria(karty, wybrano):
     return lista
 
 
+def _role(k):
+    """Nagłówki kroków; resztę opisuje wspólny wygląd (stw_wyglad.py)."""
+    return (f"QToolButton#KrokPanelu, QLabel#KrokPanelu {{ background: transparent; font-weight: 600; border: none; border-radius: 0; "
+            f"border-bottom: 1px solid {k['linia']}; padding: 3px 0; }}")
+
+
 class PanelStatywow(QtWidgets.QDockWidget):
     def __init__(self, rodzic):
         super().__init__(T('Statywy'), rodzic)
@@ -206,9 +213,14 @@ class PanelStatywow(QtWidgets.QDockWidget):
         self.rodzaj = self.edytor = self.obiekt = self.karta = None
         self.galerie = []
         glowny = QtWidgets.QWidget()
-        self.uklad = QtWidgets.QVBoxLayout(glowny)
-        self.uklad.setContentsMargins(8, 6, 8, 6)
-        for czesc in (self._naglowek(), self._tryb(), self._szukanie(), self._krok_pierwszy()):
+        calosc = QtWidgets.QVBoxLayout(glowny)
+        calosc.setContentsMargins(0, 0, 0, 0)
+        calosc.setSpacing(0)
+        calosc.addWidget(self._naglowek())
+        self.uklad = QtWidgets.QVBoxLayout()
+        self.uklad.setContentsMargins(10, 8, 10, 8)
+        calosc.addLayout(self.uklad)
+        for czesc in (self._tryb(), self._szukanie(), self._krok_pierwszy()):
             self.uklad.addWidget(czesc)
         self.naglowek_kroku2 = QtWidgets.QLabel()
         self.naglowek_kroku2.setObjectName('KrokPanelu')
@@ -219,30 +231,18 @@ class PanelStatywow(QtWidgets.QDockWidget):
         self.uklad.addWidget(self._stopka())
         self.setWidget(glowny)
         self.setMinimumWidth(380)
-        self._styl()
-        QtWidgets.QApplication.instance().installEventFilter(self)
+        ubierz(glowny, _role)
         self.ustaw_tryb(self.ustawienia.GetBool('Zaawansowany', False))
         self.odswiez()
 
     # --- budowa ---
 
     def _naglowek(self):
-        znak = QtWidgets.QLabel()
-        znak.setPixmap(QtGui.QIcon(str(Path(__file__).with_name('ikony') / 'statywy.svg')).pixmap(30, 30))
-        tytul = QtWidgets.QLabel(f"<b>{T('Statywy')}</b><br><span>{T('Statywy i uchwyty do druku 3D · {0}').format(WERSJA)}</span>")
-        self.dymki = przycisk('?', T('Włącza i wyłącza podpowiedzi po najechaniu myszą w tym panelu.'), self._zapamietaj_dymki)
-        self.dymki.setCheckable(True)
-        self.dymki.setChecked(self.ustawienia.GetBool('Dymki', True))
-        wyglad = przycisk(T('Wygląd'), T('Przełącza panel między jasnym i ciemnym.'), self._zmien_wyglad)
-        menu = przycisk(T('Menu'), T('Druk, eksport wybranych części i nowy dokument.'))
-        menu.setMenu(self._menu(menu))
-        rzad = QtWidgets.QWidget()
-        uklad = QtWidgets.QHBoxLayout(rzad)
-        uklad.setContentsMargins(0, 0, 0, 0)
-        for w in (znak, tytul, self.dymki, wyglad, przycisk_jezyka(rzad), menu):
-            uklad.addWidget(w)
-        uklad.setStretch(1, 1)
-        return rzad
+        naglowek = Naglowek(T('Statywy'), T('Statywy i uchwyty do druku 3D · {0}').format(WERSJA), Path(__file__).with_name('ikony') / 'statywy.svg')
+        naglowek.ustaw_menu(self._menu(naglowek.menu))
+        naglowek.przelaczono_dymki.connect(
+            lambda tak: self.komunikat(T('○ Podpowiedzi są włączone.') if tak else T('○ Podpowiedzi są wyłączone. Włączysz je przyciskiem „?”.')))
+        return naglowek
 
     def _menu(self, rodzic):
         menu = QtWidgets.QMenu(rodzic)
@@ -298,6 +298,7 @@ class PanelStatywow(QtWidgets.QDockWidget):
             lista = galeria(karty, self.nowy_projekt)
             self.galerie.append(lista)
             pion.addWidget(lista)
+        pion.addStretch(1)   # wysoki panel zostawia miejsce na dole, a nie między grupami
         uklad.addWidget(self.tresc_galerii)
         return ramka
 
@@ -309,7 +310,7 @@ class PanelStatywow(QtWidgets.QDockWidget):
         self.stan.setWordWrap(True)
         self.stan.setToolTip(T('Stan projektu: ● gotowe, ▲ ostrzeżenie, ■ błąd, ○ informacja.'))
         self.glowny = przycisk(T('Utwórz w dokumencie'), T('Tworzy projekt w aktywnym dokumencie albo zapisuje zmiany edytowanego.'), self.zatwierdz)
-        self.glowny.setObjectName('GlownyPrzycisk')
+        glowny(self.glowny)
         self.druk = przycisk(T('Do druku (3MF)'), T('Otwiera osobny dokument dla każdego stołu i wybór plików 3MF.'), self.do_druku)
         rzad = QtWidgets.QHBoxLayout()
         rzad.addWidget(self.glowny, 2)
@@ -319,33 +320,6 @@ class PanelStatywow(QtWidgets.QDockWidget):
         return ramka
 
     # --- wygląd, podpowiedzi, tryb ---
-
-    def _styl(self):
-        ciemny = self.ustawienia.GetString('Motyw', '') == 'ciemny' or (
-            self.ustawienia.GetString('Motyw', '') == '' and self.palette().color(QtGui.QPalette.Window).lightness() < 128)
-        tlo, tekst, linia = ('#1B1E23', '#E9ECF0', '#30353D') if ciemny else ('#EEF0F3', '#16191E', '#D3D8DE')
-        ok = '#52C46E' if ciemny else '#1B7A33'
-        self.widget().setStyleSheet(
-            f'QWidget {{ background: {tlo}; color: {tekst}; }} '
-            f'QListWidget {{ border: 1px solid {linia}; }} '
-            f'QListWidget::item:selected {{ background: {ok}; color: #fff; }} '
-            f'QToolButton#KrokPanelu, QLabel#KrokPanelu {{ font-weight: bold; border: none; border-bottom: 1px solid {linia}; padding: 3px 0; }} '
-            f'QPushButton#GlownyPrzycisk {{ background: {ok}; color: #fff; font-weight: bold; padding: 6px; }}')
-
-    def _zmien_wyglad(self):
-        ciemny = self.palette().color(QtGui.QPalette.Window).lightness() < 128
-        teraz = self.ustawienia.GetString('Motyw', '') or ('ciemny' if ciemny else 'jasny')
-        self.ustawienia.SetString('Motyw', 'jasny' if teraz == 'ciemny' else 'ciemny')
-        self._styl()
-
-    def _zapamietaj_dymki(self):
-        self.ustawienia.SetBool('Dymki', self.dymki.isChecked())
-        self.komunikat(T('○ Podpowiedzi są włączone.') if self.dymki.isChecked() else T('○ Podpowiedzi są wyłączone. Włączysz je przyciskiem „?”.'))
-
-    def eventFilter(self, obiekt, zdarzenie):
-        """Gasi dymki tylko w tym panelu; reszta FreeCAD zachowuje swoje."""
-        return (zdarzenie.type() == QtCore.QEvent.ToolTip and not self.dymki.isChecked() and isinstance(obiekt, QtWidgets.QWidget)
-                and obiekt is not self.dymki and self.isAncestorOf(obiekt))
 
     @property
     def jest_zaawansowany(self):
@@ -501,18 +475,11 @@ class _Obserwator:
 
 def pokaz_panel(karta=None, edytuj=None):
     global _panel, _obserwator
-    okno = Gui.getMainWindow()
-    pierwszy = _panel is None
-    if pierwszy:
-        _panel = PanelStatywow(okno)
+    if _panel is None:
+        _panel = PanelStatywow(Gui.getMainWindow())
         _obserwator = _Obserwator()
         Gui.Selection.addObserver(_obserwator)
-        okno.addDockWidget(QtCore.Qt.RightDockWidgetArea, _panel)
-    _panel.show()
-    _panel.raise_()
-    if pierwszy:
-        # Qt nadaje rozmiar dopiero po ułożeniu doków FreeCAD.
-        QtCore.QTimer.singleShot(0, lambda: okno.resizeDocks([_panel], [max(460, round(okno.width()*.32))], QtCore.Qt.Horizontal))
+    pokaz_dok(_panel)
     if karta:
         _panel.nowy_projekt(karta)
     if edytuj is not None:

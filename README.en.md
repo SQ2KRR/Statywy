@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Statywy.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Statywy"></p>
 
-# Statywy 3.0
+# Statywy 3.1
 
 [Polski](README.md) · **English** · [Русский](README.ru.md)
 
@@ -11,9 +11,9 @@ The tripod legs close into a cylinder and the parts print flat. The antenna moun
 
 | Version | Status | Requires | Licence |
 |:---:|:---:|:---:|:---:|
-| 3.0 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 3.1 | for testing | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Download version 3.0](https://github.com/SQ2KRR/Statywy/raw/main/wydania/Statywy-3.0.zip)
+### [⬇ Download version 3.1](https://github.com/SQ2KRR/Statywy/raw/main/wydania/Statywy-3.1.zip)
 
 <table>
 <tr>
@@ -37,7 +37,7 @@ The tripod legs close into a cylinder and the parts print flat. The antenna moun
 
 **By hand from the package:**
 
-1. Download `Statywy-3.0.zip` and extract it. It contains the `Statywy` folder.
+1. Download `Statywy-3.1.zip` and extract it. It contains the `Statywy` folder.
 2. Delete the whole old `Statywy` folder from `Mod` and put the new one there. Run `App.getUserAppDataDir()` in the FreeCAD Python console to find the data folder.
 3. Restart FreeCAD and select the **Statywy** workbench.
 

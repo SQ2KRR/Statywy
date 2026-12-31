@@ -1,5 +1,13 @@
 # Historia zmian
 
+## 3.1 — 31.12.2026
+
+- Galeria projektów nie rozciąga już kart na wysokość. Statywy i uchwyty są takie same jak w 3.0.
+- **Panel zawsze otwiera się na pełną wysokość okna po prawej**, na zakładce obok „Zadań”. Wcześniej pusty panel „Zadania” zabierał miejsce i dodatek kulił się w dolnym rogu.
+- Wygląd jest wspólny dla wszystkich dodatków SQ2KRR: ten sam nagłówek z przyciskami „?”, „◐” (wygląd), flagą i „☰”, te same kolory pól, list i przycisków.
+- Przycisk „◐” daje cztery ustawienia: Auto (jak FreeCAD), Jasny, Ciemny i Wysoki kontrast. Wybór działa od razu we wszystkich dodatkach. Auto rozpoznaje teraz ciemny motyw FreeCAD, więc znikły białe pola na ciemnym tle.
+- Szerokość panelu jest zapamiętywana i wspólna. Panel odpięty lub przeniesiony zostaje tam, gdzie go położysz.
+
 ## 3.0 — 30.12.2026
 
 - Jeden panel boczny zamiast trzynastu przycisków z tekstem. Krok 1 „Co projektujesz” to galeria z obrazkami (statywy, uchwyty telefonu, mikrofony, elementy systemowe), krok 2 to wymiary i opcje z podglądem na żywo. Główny przycisk i „Do druku” są zawsze na dole.
