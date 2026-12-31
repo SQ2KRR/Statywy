@@ -23,6 +23,8 @@
 </tr>
 </table>
 
+<p align="center"><img src="grafiki/statyw_arkusz_prezentacyjny.webp" width="100%" alt="Штатив для антенны — виды конструкции на презентационном листе Rysunek Techniczny"><br><sub>Штатив для антенны — виды конструкции на презентационном листе Rysunek Techniczny</sub></p>
+
 ## Возможности
 
 - Четыре варианта штатива: мини, heavy duty, мех и тактический; каждая деталь редактируется отдельно

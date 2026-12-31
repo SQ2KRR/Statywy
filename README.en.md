@@ -23,6 +23,8 @@ The tripod legs close into a cylinder and the parts print flat. The antenna moun
 </tr>
 </table>
 
+<p align="center"><img src="grafiki/statyw_arkusz_prezentacyjny.webp" width="100%" alt="Antenna tripod — design views on a Rysunek Techniczny presentation drawing"><br><sub>Antenna tripod — design views on a Rysunek Techniczny presentation drawing</sub></p>
+
 ## Features
 
 - Four tripod variants: mini, heavy duty, mech and tactical; each part is edited separately

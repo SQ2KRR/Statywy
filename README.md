@@ -23,6 +23,8 @@ Nogi statywu domykają się w walec, a części drukują się płasko. Mocowanie
 </tr>
 </table>
 
+<p align="center"><img src="grafiki/statyw_arkusz_prezentacyjny.webp" width="100%" alt="Statyw do anteny — widoki konstrukcji na planszy Rysunku Technicznego"><br><sub>Statyw do anteny — widoki konstrukcji na planszy Rysunku Technicznego</sub></p>
+
 ## Możliwości
 
 - Cztery warianty statywu: mini, heavy duty, mech i taktyczny; każdą część edytuje się osobno
