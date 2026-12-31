@@ -141,8 +141,11 @@ def wybierz_jezyk(kod, rodzic=None):
     zapytaj_o_restart(rodzic)
 
 
-def przycisk_jezyka(rodzic=None):
-    """Przycisk z flagą do nagłówka panelu. Wygląda tak samo we wszystkich dodatkach."""
+def przycisk_jezyka(rodzic=None, wybierz=wybierz_jezyk):
+    """Przycisk z flagą do nagłówka panelu. Wygląda tak samo we wszystkich dodatkach.
+
+    wybierz: własna obsługa dodatku, który oprócz trzech języków ma jeszcze inne.
+    """
     from PySide import QtCore, QtGui, QtWidgets
     przycisk = QtWidgets.QToolButton(rodzic)
     przycisk.setObjectName("PrzyciskJezyka")
@@ -159,7 +162,7 @@ def przycisk_jezyka(rodzic=None):
         akcja.setCheckable(True)
         akcja.setChecked(kod == wybrany_jezyk())
         grupa.addAction(akcja)
-        akcja.triggered.connect(lambda *_, k=kod: wybierz_jezyk(k, przycisk))
+        akcja.triggered.connect(lambda *_, k=kod: wybierz(k, przycisk))
     przycisk.setMenu(menu)
     return przycisk
 
