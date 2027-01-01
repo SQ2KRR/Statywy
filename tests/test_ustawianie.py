@@ -6,6 +6,7 @@ os.environ.setdefault('SQ2KRR_JEZYK', 'pl')
 import FreeCAD as App
 from stw_przejsciowka import G12, SPOD_PIERSCIENIA, UNS58
 from stw_projekty import nastawy_karty, rodzaj
+from stw_bryly import walec
 from stw_galeria import KARTY
 from stw_mikrofony_wymiary import MOCOWANIA_MIK
 from stw_ustawianie import obwiednia, ustaw_w_dokumencie
@@ -63,9 +64,23 @@ class Ustawianie(unittest.TestCase):
         self.assertEqual(len(self.przejsciowki()), 1)
         self.assertGreater(drugi.Shape.BoundBox.XMin, pierwszy.Shape.BoundBox.XMax)
 
+    def test_soyuz_do_druku_staje_na_statywie(self):
+        statyw, _ = self.dodaj('statyw_mini')
+        mikrofon, podpora = self.dodaj('mik_soyuz_druk', logo='Bez emblematu', polaczenie='Klej')
+        self.assertEqual([podpora], self.przejsciowki())
+        self.assertEqual(str(podpora.GoraPrzejsciowki), G12)
+        self.assertGreater(obwiednia(mikrofon).ZMin, statyw.Plyta.Value+2.9)
+        spod = next(x for x in mikrofon.Group if getattr(x, 'KodCzesci', '') == 'Spod_z_gwintem')
+        # Zwoje ustawione bez wkręcania nakładają się na siebie, więc pytamy tylko o materiał poza gwintem.
+        wspolne = spod.Shape.transformed(mikrofon.Placement.toMatrix()).common(podpora.Shape)
+        gwint = walec(11.2, 20, z=mikrofon.Placement.Base.z-1)
+        self.assertLess(wspolne.cut(gwint).Volume, .01)
+        bez, podpora = self.dodaj('mik_soyuz_druk', mocowanie='Bez – otwór na przewód', logo='Bez emblematu', polaczenie='Klej')
+        self.assertIsNone(podpora)
+
     def test_mikrofon_staje_na_wysiegniku(self):
         ramie, _ = self.dodaj('mik_ramie', GoraPrzejsciowki=G12)
-        mikrofon, podpora = self.dodaj('mik_butelka')
+        mikrofon, podpora = self.dodaj('mik_studyjny', StylMik='Butelka z okrągłą głowicą')
         self.assertIs(podpora, ramie)
         self.assertGreater(mikrofon.Placement.Base.z, 100)
         self.assertFalse(self.przejsciowki())

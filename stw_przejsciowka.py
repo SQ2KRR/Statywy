@@ -31,15 +31,27 @@ R_KANALU, R_WYLOTU = 4., 3.                  # kanał na przewód przez środek 
 def gwint(rodzaj, luz, dlugosc):
     """Trzpień z gwintem od z = 0 do z = dlugosc, z fazą na końcu ułatwiającą trafienie w gniazdo."""
     wzor = GWINTY[rodzaj]
-    # Obie części są z druku, więc trzpień jest o 0,1 mm cieńszy, a przy ciaśniejszym albo luźniejszym gnieździe jeszcze o zmianę luzu.
-    d = wzor['d']-2*max(.05, luz-.1)
+    d = srednica_trzpienia(rodzaj, luz)
     r, h = d/2, wzor['h']
     s = gwint_zewnetrzny({**wzor, 'd': d}, dlugosc)
     return s.common(obrotowa([(0, 0), (r+.1, 0), (r+.1, dlugosc-h-.4), (r-h-.4, dlugosc), (0, dlugosc)]))
 
 
+def srednica_trzpienia(rodzaj, luz):
+    # Obie części są z druku, więc trzpień jest o 0,1 mm cieńszy, a przy ciaśniejszym albo luźniejszym gnieździe jeszcze o zmianę luzu.
+    return GWINTY[rodzaj]['d']-2*max(.05, luz-.1)
+
+
 def rdzen(rodzaj):
     return GWINTY[rodzaj]['d']/2-GWINTY[rodzaj]['h']-.2
+
+
+def rdzen_pod_gwintem(rodzaj, luz):
+    """Promień szyjki tuż przy gwincie, zawsze wewnątrz dna zwojów.
+
+    Przy luzie 0,30 mm `rdzen` miał dokładnie promień dna: powierzchnie się nakładały, bryła pękała i nie dało się jej wydrukować.
+    """
+    return min(rdzen(rodzaj), srednica_trzpienia(rodzaj, luz)/2-GWINTY[rodzaj]['h']-.1)
 
 
 # Przejściówka w statywie: pierścień oporowy leży na jego płycie, a sprzęt opiera się o kołnierz powyżej.
@@ -87,7 +99,7 @@ def przejsciowka_przegubu(p):
     trzpien, wyciecie = gora(p)
     r = max(R_KOLNIERZA-1, math.hypot(z.r, z.pioro/2))
     z0 = wysokosc_gwintu(p)
-    r1 = rdzen(p['GoraPrzejsciowki']) if trzpien else r-1.5
+    r1 = rdzen_pod_gwintem(p['GoraPrzejsciowki'], luz_gwintu(p['LuzGwintuSys'], p['GwintSys'])) if trzpien else r-1.5
     # Nad bocznym wylotem przewodu; pod śrubą zostaje pełny walec na jej łeb.
     waska = przewezenie(r, z.baza+11, z0-(r-r1)-(1 if trzpien else 14))
     szyjka = obrotowa([(0, z.baza), (r, z.baza), *waska, (r, z0-(r-r1)), (r1, z0), (0, z0)])
@@ -120,10 +132,11 @@ def przejsciowka_statywu(p):
     L, r0, r1, z0 = DLUGOSC_GWINTU[G12], rdzen(G12), R_KOLNIERZA, wierzch_przejsciowki(p)
     dol = obrocony(gwint(G12, luz, L), 180, OS_X).translated(V(0, 0, L))
     zk = L+1+r1-r0                           # koniec stożka, na którym leży pierścień oporowy
+    rs = rdzen_pod_gwintem(G12, luz)         # przy cieńszym trzpieniu stożek zaczyna się niżej i zostaje pod 45°
     waska = przewezenie(r1, zk+1.5, z0-(H_KOLNIERZA if trzpien else 14))
-    s = dol.fuse(obrotowa([(0, L-1), (r0, L-1), (r0, L+1), (r1, zk), *waska, (r1, z0-.8), (r1-.8, z0), (0, z0)]))
+    s = dol.fuse(obrotowa([(0, L-1), (rs, L-1), (rs, L+1-(r0-rs)), (r1, zk), *waska, (r1, z0-.8), (r1-.8, z0), (0, z0)]))
     if trzpien:
-        s = s.fuse(trzpien.translated(V(0, 0, z0)).fuse(walec(rdzen(p['GoraPrzejsciowki']), 1, z=z0-.5)))
+        s = s.fuse(trzpien.translated(V(0, 0, z0)).fuse(walec(rdzen_pod_gwintem(p['GoraPrzejsciowki'], luz), 1, z=z0-.5)))
         return bryla(s.cut(walec(R_KANALU, 200, z=-1)), T('przejściówka'))
     return bryla(s.cut(wyciecie.translated(V(0, 0, z0))), T('przejściówka'))
 

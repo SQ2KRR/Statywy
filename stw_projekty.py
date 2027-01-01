@@ -11,7 +11,7 @@ from stw_kolory import ZESTAWY, pola_zestawu
 
 PREFERENCJE = 'User parameter:BaseApp/Preferences/Mod/Statywy'
 # Właściwość, po której poznajemy obiekt w dokumencie bez wczytywania modułów z geometrią.
-CECHY = {'statyw': 'KsztaltStopki', 'smukly': 'ZawiasSmu', 'system': 'RodzajSys', 'mikrofon': 'StylMik', 'uchwyt': 'ZaciskTel'}
+CECHY = {'statyw': 'KsztaltStopki', 'smukly': 'ZawiasSmu', 'system': 'RodzajSys', 'mikrofon': 'StylMik', 'uchwyt': 'ZaciskTel', 'soyuz': 'NastawySoyuz'}
 
 
 @dataclass(frozen=True)
@@ -26,6 +26,7 @@ class Rodzaj:
     kolory_rol: dict = field(default_factory=dict)
     grupowanie: str = ''                       # pole z podziałem części na pliki
     stol: tuple = ()                           # pola z szerokością i długością stołu
+    plan_obiektu: object = None                # obiekt → plan z ręcznymi poprawkami w drzewie; None: plan z nastaw
 
     def nowy_edytor(self, nastawy, zaawansowany):
         modul, klasa = self.edytor
@@ -35,7 +36,7 @@ class Rodzaj:
 @lru_cache(maxsize=None)
 def rodzaj(klucz):
     """Moduły z geometrią wczytujemy dopiero przy potrzebie: środowisko startuje szybciej."""
-    return {'statyw': _statyw, 'smukly': _smukly, 'system': _system, 'mikrofon': _mikrofon, 'uchwyt': _uchwyt, 'model': _model}[klucz]()
+    return {'statyw': _statyw, 'smukly': _smukly, 'system': _system, 'mikrofon': _mikrofon, 'uchwyt': _uchwyt, 'soyuz': _soyuz, 'model': _model}[klucz]()
 
 
 def _z_modelu(przedrostek, model, ustaw):
@@ -84,6 +85,12 @@ def _uchwyt():
     import stw_uchwyty as u
     return Rodzaj('Uchwyt', ('stw_uchwyty_gui', 'EdytorUchwytu'), u.DOMYSLNE_TEL, _z_modelu('Uchwyt', u.ModelUchwytu, u.ustaw_uchwyt), u.odczytaj_uchwyt, u.ustaw_uchwyt,
                   u.plan_uchwytu, u.KOLORY_ROL_TEL, 'GrupowanieTel', ('StolTel', 'StolDlTel'))
+
+
+def _soyuz():
+    import stw_soyuz_gui as g
+    return Rodzaj('Soyuz', ('stw_soyuz_gui', 'EdytorSoyuz'), g.DOMYSLNE, g.nowy, g.odczytaj, g.ustaw, g.plan, g.KOLORY_ROL, 'grupowanie',
+                  ('stol_szer', 'stol_dl'), g.plan_obiektu)
 
 
 def _model():

@@ -51,6 +51,9 @@ class Galeria(unittest.TestCase):
     def test_mikrofony_sa_w_swojej_grupie(self):
         grupa = next(karty for nazwa, karty in g.GALERIA if nazwa == 'Mikrofony')
         self.assertEqual([k[0] for k in grupa[:2]], ['mik_soyuz', 'mik_shure'])
+        # Od 4.1 obudowa Soyuz zastępuje kartę obudowy „butelka”; sam styl zostaje w edytorze obudowy.
+        self.assertIn('mik_soyuz_druk', [k[0] for k in grupa])
+        self.assertNotIn('mik_butelka', g.KARTY)
         self.assertEqual(len(g.SKROTY_GRUP), len(g.GALERIA))
 
     def test_szukanie_po_nazwie_opisie_i_grupie(self):

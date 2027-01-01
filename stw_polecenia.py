@@ -13,7 +13,8 @@ IKONY = Path(__file__).with_name('ikony')
 DAWNE_NOWE = {'Statywy_MiniQFH': 'statyw_mini', 'Statywy_Uchwyt': 'tel_statyw', 'Statywy_Mikrofon': 'mik_studyjny', 'Statywy_System': 'sys_zacisk',
               'Statywy_ModeleMikrofonow': 'mik_soyuz'}
 DAWNE_EDYCJI = ('Statywy_Zmien', 'Statywy_ZmienUchwyt', 'Statywy_ZmienMikrofon', 'Statywy_ZmienSystem')
-DAWNE_DRUKU = ('Statywy_Produkcja', 'Statywy_DrukUchwytu', 'Statywy_DrukMikrofonu', 'Statywy_DrukSystemu', 'Statywy_Zapisz3MF')
+DAWNE_DRUKU = ('Statywy_Produkcja', 'Statywy_DrukUchwytu', 'Statywy_DrukMikrofonu', 'Statywy_DrukSystemu', 'Statywy_Zapisz3MF',
+               'Statywy_EksportSoyuz')
 
 
 class _Polecenie:

@@ -301,11 +301,19 @@ def eksport_dokumentu(doc):
         zaznaczone = {(nazwa, getattr(d, 'NazwaCzesciStatywy', d.Name)) for nazwa, g in stoly for d in g.Group if d in wybrane or g in wybrane}
         bezpiecznie(lambda: wykonaj_eksport(lambda _: plan_z_dokumentu(doc), None, rozmiar_stolu(stoly), 'Statyw', zaznaczone or None))
         return True
-    projekty = [x for x in (Gui.Selection.getSelection() or (doc.Objects if doc else [])) if rodzaj_obiektu(x)]
+    wybrane = Gui.Selection.getSelection()
+    # Zaznaczona bywa pojedyncza część złożenia; projektem jest wtedy grupa, w której leży.
+    kandydaci = [next((r for r in [x, *x.InList] if rodzaj_obiektu(r)), None) for x in wybrane] if wybrane else (doc.Objects if doc else [])
+    projekty = list(dict.fromkeys(x for x in kandydaci if x is not None and rodzaj_obiektu(x)))
     if len(projekty) != 1:
         return False
     klucz = rodzaj_obiektu(projekty[0])
-    eksport_projektu(klucz, rodzaj(klucz).odczytaj(projekty[0]))
+    r, nastawy = rodzaj(klucz), rodzaj(klucz).odczytaj(projekty[0])
+    if r.plan_obiektu is None:
+        eksport_projektu(klucz, nastawy)
+    else:
+        stol = tuple(nastawy[k] for k in r.stol)
+        bezpiecznie(lambda: wykonaj_eksport(lambda podzial: r.plan_obiektu(projekty[0], podzial), nastawy[r.grupowanie], stol, r.przedrostek))
     return True
 
 

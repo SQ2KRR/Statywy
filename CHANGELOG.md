@@ -1,8 +1,24 @@
 # Historia zmian
 
-## 4.0 — 1.01.2027 · do prób
+## 4.2 — 1.01.2027 · do prób
 
-Nowy statyw, mocne przeguby i kolory w każdym projekcie. Numer główny rośnie, bo zmieniła się obsługa panelu i eksportu.
+- Obudowa Soyuz 017 ma w spodzie **gwint G 1/2 do statywu**. Pasuje do drukowanej przejściówki, a przewód przechodzi jej środkiem. Program sam stawia obudowę na statywie albo wysięgniku i w razie potrzeby dodaje przejściówkę.
+- Kopuła stoi na kołnierzu spodu, więc ciężar mikrofonu nie ciągnie za wkręty. Trzy wkręty M3 × 12 mają łby schowane w spodzie.
+- Spód z samym otworem na przewód zostaje do wyboru w polu „Mocowanie”. Obudowy zapisane w starszych dokumentach zachowują go i nie zmieniają kształtu.
+- Poprawka: widok „Przekrój” obudowy Soyuz z gwintowanymi kopułami pokazywał je w całości albo wcale. Gwint ma te same wymiary, ale powstaje teraz inaczej i bryły dają się przeciąć.
+
+## 4.1 — 1.01.2027 · do prób, nieopublikowana
+
+Łączy trzy gałęzie rozwoju: wydane 4.0, niewydaną rozbudowę z sąsiedniego wątku i obudowę Soyuz do druku.
+
+**Obudowa Soyuz 017 do druku**
+
+- Nowa karta w grupie „Mikrofony” **zastępuje kartę obudowy „Butelka”**. Sam styl butelki zostaje do wyboru w „Obudowie studyjnej”, więc starsze dokumenty działają jak dotąd.
+- Wymienna kapsuła w adapterze, płytka elektroniki na wyjmowanych sankach, rozbieralne kopuły (gwint, wkręty albo klej), głowica z ramkami na siatki i trzykolorowy emblemat.
+- Działa jak pozostałe projekty: podgląd z przekrojem i widokiem rozstrzelonym, zestawy kolorów, edycja w panelu, rysunki, dokumentacja i pliki 3MF.
+- Sprawdzona tylko w programie.
+
+**Nowy statyw, mocne przeguby i kolory w każdym projekcie**
 
 **Statywy**
 
@@ -36,6 +52,8 @@ Nowy statyw, mocne przeguby i kolory w każdym projekcie. Numer główny rośnie
 
 **Poprawki**
 
+- Przejściówki znów zapisują się do druku. Przejściówka G 1/2 na G 1/2 i na śruby 3/8 i 1/4 cala kończyła się komunikatem „Siatka Przejsciowka nie jest zamknięta”, choć kształt był dobry.
+- Przejściówka przy luzie gwintu 0,30 mm ma poprawną bryłę. Wcześniej szyjka miała dokładnie promień dna gwintu i bryła pękała. Przy luzie większym niż 0,20 mm szyjka tuż przy gwincie jest o 0,1–0,4 mm cieńsza; przy normalnym i ciasnym wymiary się nie zmieniły.
 - Rysunki stoją prosto i pokazują obrysy okrągłych części. Od 3.1 każdy rzut był obrócony o 90°.
 - Projekty z 3.0 i starszych zachowują przekroje ramienia i zacisku. Od 3.1 po przeliczeniu po cichu rosły.
 - Żebra zacisku mają najwyżej 13 mm. Wyższe zahaczały o pokrętło obracanej głowicy.
@@ -47,6 +65,23 @@ Nowy statyw, mocne przeguby i kolory w każdym projekcie. Numer główny rośnie
 **Stare projekty**
 
 - Wymiary zostają, a nowe wykończenia są wyłączone, dopóki ich nie wybierzesz. Trochę inny kształt mają pokrętła (motylki, trójramienne i na śrubę zacisku) oraz naroża uchwytu telefonu; otwory, gniazda nakrętek i rozstawy są te same.
+
+**Wspólny standard panelu**
+
+- Przełącznik Prosty | Zaawansowany, ponumerowane kroki i pasek **Co robi to ustawienie?** jak w pozostałych dodatkach.
+- **Dokumentacja…** obejmuje teraz wszystkie projekty do druku, także przed utworzeniem ich w dokumencie.
+
+## 4.0 — 1.01.2027 · do prób
+
+Numer 4.0, bo dochodzi dokumentacja modelu i wspólny układ panelu. Części są takie same jak w 3.4.
+
+- **Dokumentacja…** Nowy przycisk na dole panelu opisuje utworzony statyw, zestaw, mikrofon albo uchwyt: rysunek złożeniowy z numerami części, lista części drukowanych i kupnych, widok rozstrzelony, wnętrze w przekroju, wymiary i kolejność składania. Zapiszesz ją w PDF albo w jednym pliku HTML. Dotychczasowa instrukcja zestawu otwiera się z tego samego okna.
+- **Przełącznik Prosty | Zaawansowany**, ponumerowane kroki i pasek **Co robi to ustawienie?** wyglądają i działają tak samo jak w pozostałych dodatkach.
+- **Poprawka:** w galerii projektów czwarta karta grupy chowała się przy zwykłej szerokości panelu. Teraz karty stoją po trzy w rzędzie i widać wszystkie.
+- **Poprawka:** po wybraniu projektu panel wymuszał okno FreeCAD wyższe niż ekran, ponad 1600 pikseli. Teraz środek panelu się przewija, a przyciski zostają na dole.
+- **Główny przycisk** stoi pierwszy i ma całą szerokość panelu, a **Do druku (3MF)** i **Dokumentacja…** są pod nim.
+- Nazwy śrub i okuć w zestawach zostają po polsku także w angielskim i rosyjskim oknie.
+- Sprawdzono w FreeCAD 26.3 pod Linuksem, w oknie na wirtualnym ekranie. Nie sprawdzono w Windows, we Flatpaku ani w starszych wersjach FreeCAD. Niczego nie wydrukowano.
 
 ## 3.4 — 31.12.2026 · do prób
 
@@ -64,7 +99,6 @@ Nowy statyw, mocne przeguby i kolory w każdym projekcie. Numer główny rośnie
 - Po angielsku i rosyjsku obok polskiej nazwy jest dopisek, co dodatek robi: **Statywy (Tripods and Mounts)**. Widać go na liście środowisk, w menu i na stronie projektu. Po polsku nazwa jest bez zmian.
 - Statywy i uchwyty są takie same jak w 3.1.
 
-
 ## 3.1 — wcześniejsze równoległe zmiany z GitHub
 
 - Galeria projektów nie rozciąga już kart na wysokość. Statywy i uchwyty są takie same jak w 3.0.
@@ -72,7 +106,6 @@ Nowy statyw, mocne przeguby i kolory w każdym projekcie. Numer główny rośnie
 - Wygląd jest wspólny dla wszystkich dodatków SQ2KRR: ten sam nagłówek z przyciskami „?”, „◐” (wygląd), flagą i „☰”, te same kolory pól, list i przycisków.
 - Przycisk „◐” daje cztery ustawienia: Auto (jak FreeCAD), Jasny, Ciemny i Wysoki kontrast. Wybór działa od razu we wszystkich dodatkach. Auto rozpoznaje teraz ciemny motyw FreeCAD, więc znikły białe pola na ciemnym tle.
 - Szerokość panelu jest zapamiętywana i wspólna. Panel odpięty lub przeniesiony zostaje tam, gdzie go położysz.
-
 
 ## 3.2 — 31.12.2026 · do prób (archiwum lokalne)
 

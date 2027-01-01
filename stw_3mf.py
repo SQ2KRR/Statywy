@@ -25,8 +25,11 @@ def _siatka(punkty, trojkaty):
     return f'<mesh><vertices>{wierzcholki}</vertices><triangles>{sciany}</triangles></mesh>'
 
 
-def model(obiekty):
-    """Treść pliku dla listy (nazwa, kod koloru RRGGBB, punkty, trójkąty, położenie na stole)."""
+def model(obiekty, zespol=None):
+    """Treść pliku dla listy (nazwa, kod koloru RRGGBB, punkty, trójkąty, położenie na stole).
+
+    Z nazwą zespołu części zostają jednym obiektem o wielu kolorach: slicer przesuwa je razem i nie gubi ich ułożenia.
+    """
     kolory = {kod: i for i, kod in enumerate(dict.fromkeys(kod for _, kod, *_ in obiekty), 1)}
     grupy = ''.join(f'<m:colorgroup id="{i}"><m:color color="#{kod}FF"/></m:colorgroup>' for kod, i in kolory.items())
     zasoby, budowa = [], []
@@ -34,12 +37,23 @@ def model(obiekty):
         zasoby.append(f'<object id="{i}" type="model" name={quoteattr(nazwa)} pid="{kolory[kod]}" pindex="0">{_siatka(punkty, trojkaty)}</object>')
         # Część ma własny układ współrzędnych, a miejsce na stole jest osobnym przesunięciem.
         budowa.append(f'<item objectid="{i}" transform="1 0 0 0 1 0 0 0 1 {x:.8f} {y:.8f} {z:.8f}"/>')
+    if zespol:
+        zasoby, budowa = _zlozony(zasoby, len(kolory)+1, obiekty, zespol)
     return (f'{NAGLOWEK}<model unit="millimeter" xml:lang="pl-PL" xmlns="{RDZEN}" xmlns:m="{MATERIALY}">'
             f'<resources>{grupy}{"".join(zasoby)}</resources><build>{"".join(budowa)}</build></model>')
 
 
-def zapisz(obiekty, plik):
+def _zlozony(zasoby, pierwszy, obiekty, nazwa):
+    """Jeden obiekt ze składników; położenie na stole przechodzi z listy budowy do składnika."""
+    numer = pierwszy+len(obiekty)
+    skladniki = ''.join(f'<component objectid="{pierwszy+i}" transform="1 0 0 0 1 0 0 0 1 {x:.8f} {y:.8f} {z:.8f}"/>'
+                        for i, (*_, (x, y, z)) in enumerate(obiekty))
+    zasoby = zasoby+[f'<object id="{numer}" type="model" name={quoteattr(nazwa)}><components>{skladniki}</components></object>']
+    return zasoby, [f'<item objectid="{numer}"/>']
+
+
+def zapisz(obiekty, plik, zespol=None):
     with ZipFile(plik, 'w', ZIP_DEFLATED) as z:
         z.writestr('[Content_Types].xml', TYPY)
         z.writestr('_rels/.rels', POWIAZANIA)
-        z.writestr('3D/3dmodel.model', model(obiekty))
+        z.writestr('3D/3dmodel.model', model(obiekty, zespol))

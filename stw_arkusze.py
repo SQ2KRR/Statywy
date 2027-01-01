@@ -145,7 +145,19 @@ def rozsun_mikrofon(elementy, stos, nosnik, od_przodu, odstep=8.):
     return [replace(c, bryla=c.bryla.translated(przesuniecia[c.nazwa])) for c in elementy]
 
 
-ARKUSZE = {'smukly': arkusze_smuklego, 'system': arkusze_systemu, 'uchwyt': arkusze_uchwytu, 'statyw': arkusze_statywu, 'mikrofon': arkusze_mikrofonu}
+def arkusze_soyuz(dane):
+    import stw_soyuz_gui as g
+    n = g.nastawy(dane)
+    czesci = list(g.elementy(n))
+    wkladki = [Czesc(nazwa, 'Kupne', bryla, STAL) for (nazwa, bryla) in g.kupne(n)]
+    elementy = czesci+wkladki
+    noz = Part.makeBox(400, 400, 800, V(0, -200, -100))
+    przekroj = [replace(c, bryla=c.bryla.cut(noz)) for c in czesci]+wkladki
+    widoki = {'Złożenie': elementy, 'Widok rozstrzelony': g.rozsun(elementy), 'Przekrój': przekroj}
+    return Arkusze(T('Obudowa Soyuz'), widoki, elementy, g.montaz(n), lambda c: g.NAZWY.get(c.nazwa, c.nazwa))
+
+
+ARKUSZE = {'soyuz': arkusze_soyuz, 'smukly': arkusze_smuklego, 'system': arkusze_systemu, 'uchwyt': arkusze_uchwytu, 'statyw': arkusze_statywu, 'mikrofon': arkusze_mikrofonu}
 
 
 # ---------------------------------------------------------------- instrukcja

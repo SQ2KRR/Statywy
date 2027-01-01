@@ -1,10 +1,13 @@
 # SPDX-License-Identifier: MIT
 """Niezależne części, rozmieszczenie na stołach i eksport."""
 import csv
+import math
 from dataclasses import dataclass, replace
+from itertools import product
 from pathlib import Path
 
 import FreeCAD as App
+import Mesh
 import MeshPart
 
 import stw_3mf
@@ -136,6 +139,33 @@ def podglad(stoly, p):
     return [(c.bryla.translated(App.Vector(i*(p['Stol']+15), 0, 0)), c.kolor) for i, (_, grupa) in enumerate(stoly) for c in grupa]
 
 
+SPAWANIE = 1e-4                            # mm; dużo mniej niż dokładność siatki i dużo więcej niż błąd zaokrągleń
+
+
+def _zamknieta(m):
+    return m.isSolid() and not m.hasNonManifolds()
+
+
+def _zespawana(m):
+    """Siatka, w której punkty leżące w tym samym miejscu są jednym punktem."""
+    komorki, nowe, punkty = {}, [], []
+    stare, trojkaty = m.Topology
+    for punkt in stare:
+        x, y, z = (math.floor(w/SPAWANIE) for w in punkt)
+        # Bliźniaczy punkt bywa tuż za granicą komórki, dlatego szukamy też w sąsiednich.
+        sasiedzi = (komorki.get((x+i, y+j, z+k)) for i, j, k in product((0, -1, 1), repeat=3))
+        numer = next((n for n in sasiedzi if n is not None and (punkty[n]-punkt).Length < SPAWANIE), None)
+        if numer is None:
+            numer = komorki[x, y, z] = len(punkty)
+            punkty.append(punkt)
+        nowe.append(numer)
+    sciany = [tuple(nowe[i] for i in t) for t in trojkaty]
+    # Z samych trójkątów FreeCAD składa punkty po swojemu i potrafi te same rozdzielić na nowo, więc dostaje gotowe numery.
+    wynik = Mesh.Mesh()
+    wynik.addFacets((punkty, [t for t in sciany if len(set(t)) == 3]))
+    return wynik
+
+
 def siatka(c):
     # Siatkę liczymy w układzie własnym części i dopiero gotową ustawiamy na stole. Po obrocie współrzędne
     # wspólnych wierzchołków zaokrąglają się różnie i siatka z gwintem rozchodzi się o tysięczne milimetra.
@@ -143,8 +173,12 @@ def siatka(c):
     polozenie = ksztalt.Placement.toMatrix()
     ksztalt.Placement = App.Placement()
     m = MeshPart.meshFromShape(Shape=ksztalt, LinearDeflection=.03, AngularDeflection=.15)
+    if not _zamknieta(m):
+        # Na styku zwoju z walcem OpenCASCADE podaje czasem ten sam punkt dwa razy, z różnicą rzędu 1e-15 mm.
+        # Bryła jest poprawna, a siatka wygląda wtedy na rozciętą; do 4.0 eksport przejściówki kończył się na tym błędem.
+        m = _zespawana(m)
     m.transform(polozenie)
-    if not m.isSolid():
+    if not _zamknieta(m):
         raise ValueError(T("Siatka {0} nie jest zamknięta.").format(c.nazwa))
     return m
 
@@ -157,7 +191,8 @@ def zapisz_3mf(grupa, plik):
         srodek = App.Vector((b.XMin+b.XMax)/2, (b.YMin+b.YMax)/2, b.ZMin)
         punkty, trojkaty = siatka(replace(c, bryla=c.bryla.translated(-srodek))).Topology
         obiekty.append((f'{c.nazwa} ({nazwa_filamentu(c)})', kod_koloru(c.kolor), punkty, trojkaty, tuple(srodek)))
-    stw_3mf.zapisz(obiekty, plik)
+    emblemat = len(grupa) > 1 and all(c.nazwa.startswith('Logo_') for c in grupa)
+    stw_3mf.zapisz(obiekty, plik, 'Emblemat' if emblemat else None)
 
 
 def wybierz_czesci(plan, wybrane):

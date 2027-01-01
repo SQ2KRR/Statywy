@@ -1,4 +1,4 @@
-# Stan 4.0 — 1.01.2027 · do prób
+# Stan 4.2 — 1.01.2027 · do prób
 
 Nowych części nikt jeszcze nie wydrukował ani nie złożył: sprawdzono je tylko w programie.
 
@@ -9,9 +9,23 @@ Nowych części nikt jeszcze nie wydrukował ani nie złożył: sprawdzono je ty
 - Elementy na przegubach: `stw_system.py` składa części z `stw_przegub.py`, `stw_ramie.py`, `stw_zacisk.py`, `stw_telefon.py`, `stw_kosz.py` i `stw_przejsciowka.py`.
 - Druk: `stw_produkcja.py` układa części na stołach, `stw_3mf.py` zapisuje plik. Rysunki: `stw_arkusze.py` i `stw_rzuty.py`.
 - `stw_ustawianie.py` stawia nowy element na pasującym wolnym gwincie z dokumentu i w razie potrzeby dodaje przejściówkę.
-- `stw_modele_mikrofonow.py` z modelami Soyuz i Shure jest bez zmian od 3.4.
+- `stw_modele_mikrofonow.py` z modelami odniesienia Soyuz i Shure jest jak w 3.4; emblemat bierze ze wspólnego `stw_emblemat_soyuz.py`.
+- Obudowa Soyuz do druku: geometria w `stw_soyuz_do_druku.py`, pola i rysunki w `stw_soyuz_gui.py`.
+- `stw_dokumentacja.py` składa dokumentację z tych samych arkuszy, z których powstają rysunki.
 
-## Co sprawdzono
+## Co sprawdzono w 4.2
+
+- Testy: 186 z 187 testów przechodzi w FreeCAD 26.3 z oknem na wirtualnym ekranie, na Linuksie. Pozostały mierzy czas podglądu: 2,1 s przy limicie 2 s, jak przed zmianą. W 1.1.3, w Windows i we Flatpaku wersji 4.2 nie uruchomiono.
+- Gwint G 1/2 w obudowie Soyuz: bryła trzpienia przejściówki mieści się w gnieździe bez kolizji przy każdym z czterech ustawień luzu, a zwoje zachodzą na siebie. Obudowa staje w dokumencie na statywie z przejściówką.
+- 48 odmian obudowy Soyuz (połączenie, mocowanie, luz): 672 części dają się przeciąć do widoku przekroju i mają zamknięte siatki do druku.
+
+## Co sprawdzono w 4.1 (nieopublikowana)
+
+- Testy po scaleniu: 183 ze 184 testów przechodzą w FreeCAD 26.3 z oknem na wirtualnym ekranie, na Linuksie. Pozostały mierzy czas podglądu: 2,2 s przy limicie 2 s, na tym samym komputerze tak samo przed scaleniem. W 1.1.3, w Windows i we Flatpaku wersji 4.1 nie uruchomiono.
+- Zapis do druku: 390 plików 3MF i 1278 STL ze wszystkich projektów, przy trzech luzach gwintu, a dla przejściówek także przy luzie własnym od 0 do 0,6 mm. Krawędzie policzono z zapisanych plików i w żadnym nie ma otwartej.
+- Obudowa Soyuz: trzy sposoby łączenia, skrajne kapsuły i płytki, brak kolizji między częściami. Nikt jej nie wydrukował.
+
+## Co sprawdzono w rozbudowie przed scaleniem (4.0 z sąsiedniego wątku)
 
 - Testy: pełna pula 168 testów przechodzi w FreeCAD 26.3 i 1.1.3 na Linuksie, bez okna. Obejmuje każdy bieżnik na każdej stopce, osiem statywów składanych i cztery smukłe w położeniu rozłożonym i złożonym, pełny ruch nogi, skrajne wymiary, zazębienie co 6°, zestawy na trzech rodzajach przegubów bez kolizji części, okuć, blatu i telefonu oraz komplet tłumaczeń.
 - Śruby: z brył policzono, ile gwintu wystaje za nakrętkę i ile wchodzi w sprzęt. Śruba 1/4 cala wystaje nad tarczę około 5 mm, a 3/8 cala 9 mm, bo gniazda w aparatach bywają głębokie tylko na 5,5 i 10 mm. Statyw smukły z najmniejszą głowicą sprawdzono w każdym układzie śruby, zawiasu, pokrętła i mocowania sprzętu, przy trzech skrajnych zestawach wymiarów, rozłożony i złożony: 216 przypadków bez kolizji.

@@ -48,6 +48,9 @@ def gwint_elementu(klucz, obj):
     if klucz == 'mikrofon':
         gwint = {MOCOWANIA_MIK[0]: G12, MOCOWANIA_MIK[1]: UNC14}.get(str(obj.MocowanieMik))
         return (gwint, 0.) if gwint else None
+    if klucz == 'soyuz':
+        from stw_soyuz_do_druku import MOCOWANIA, nastawy_obiektu
+        return (G12, 0.) if nastawy_obiektu(obj).mocowanie == MOCOWANIA[0] else None
     if klucz == 'system' and str(obj.RodzajSys) == 'Przejściówka do gwintu' and str(obj.DolPrzejsciowki).startswith('Statyw'):
         return GNIAZDO, -SPOD_PIERSCIENIA
     return None

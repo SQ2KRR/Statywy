@@ -115,5 +115,20 @@ class Produkcja(unittest.TestCase):
             for c in g:
                 self.assertTrue(produkcja.siatka(c).isSolid())
 
+class Przejsciowki(unittest.TestCase):
+    def test_kazdy_gwint_i_luz_daje_zamknieta_siatke(self):
+        """Do 4.0 przejściówka G 1/2 na G 1/2 kończyła się komunikatem „Siatka nie jest zamknięta”, a przy luzie 0,30 pękała sama bryła."""
+        from stw_projekty import nastawy_karty, rodzaj
+        from stw_system_wymiary import OPCJE_SYS
+        p = nastawy_karty('sys_przejsciowka')
+        for dol, gora, luz in itertools.product(OPCJE_SYS['DolPrzejsciowki'], OPCJE_SYS['GoraPrzejsciowki'], OPCJE_SYS['LuzGwintuSys'][:3]):
+            with self.subTest(dol=dol, gora=gora, luz=luz):
+                plan = rodzaj('system').plan({**p, 'DolPrzejsciowki': dol, 'GoraPrzejsciowki': gora, 'LuzGwintuSys': luz})
+                for c in (c for _, grupa in plan for c in grupa if c.nazwa == 'Przejsciowka'):
+                    m = produkcja.siatka(c)
+                    self.assertTrue(m.isSolid() and not m.hasNonManifolds())
+                    self.assertAlmostEqual(m.Volume/c.bryla.Volume, 1, delta=.01)
+
+
 if __name__ == '__main__':
     unittest.main()

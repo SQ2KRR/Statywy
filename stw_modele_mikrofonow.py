@@ -131,26 +131,11 @@ def soyuz(dokladny=True,kosz=True,fet=False):
         dodaj(nazwa+' – pierścień dociskowy',Part.makeTorus(21.7,.45,V(0,znak*10.5,z),Y))
         dodaj(nazwa+' – membrana 34 mm',walec(17,.08,0,znak*.9,z,Y),(.46,.34,.12))
     dodaj('Rdzeń kapsuły',walec(19,5,0,-2.5,z,Y),CIEMNY)
-    # Emblemat: uproszczona grafika przestrzenna zaokrąglona zgodnie z cylindrem.
-    def romb(w,h,ri,ro):
-        zc=75; a=[V(0,-40,zc+h/2),V(w/2,-40,zc),V(0,-40,zc-h/2),V(-w/2,-40,zc)]
-        pr=Part.Face(Part.makePolygon(a+[a[0]])).extrude(V(0,20,0))
-        return pr.common(pierscien(ro,ri,h+2,z=zc-h/2-1))
-    dodaj('Romb mosiężny',romb(25,28,27.3,28.2))
-    dodaj('Niebieska emalia',romb(22,25,28.2,28.6),NIEBIESKI)
-    # Stylizowane, zakrzywione litery: relief wycięty z płaszcza walcowego.
-    litery=[]
-    for cx in (-4.2,4.2):
-        a=walec(2.5,12,cx,-34,75,Y).cut(walec(1.7,14,cx,-35,75,Y))
-        litery.append(a)
-    litery.extend([Part.makeBox(.8,8,15,V(-.4,-32,67.5)),
-                   Part.makeBox(1.0,8,6,V(-8.8,-32,72)),
-                   Part.makeBox(2.8,8,.8,V(-8.8,-32,77.2)),
-                   Part.makeBox(2.8,8,.8,V(-8.8,-32,72)),
-                   Part.makeBox(2.8,8,.8,V(7,-32,77.2)),
-                   Part.makeBox(2.8,8,.8,V(7,-32,74.6)),
-                   Part.makeBox(2.8,8,.8,V(7,-32,72))])
-    relief=compound(litery).common(pierscien(28.95,28.59,29,z=60.5)).common(romb(22,25,28.58,29))
+    # Wspólny emblemat z wersją obudowy do druku.
+    from stw_emblemat_soyuz import emblemat
+    ramka,tlo,relief,_=emblemat()
+    dodaj('Romb mosiężny',ramka)
+    dodaj('Niebieska emalia',tlo,NIEBIESKI)
     dodaj('Stylizowany relief emblematu',relief)
     # Gniazdo kabla od spodu – liczba styków zgodna z wersją, układ szacunkowy.
     dodaj('Izolator złącza',walec(10,2,z=4),CIEMNY)

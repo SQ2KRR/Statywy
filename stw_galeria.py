@@ -31,7 +31,7 @@ GALERIA = (
         ('mik_soyuz', 'model', {'ModelMikrofonu': 'Soyuz 017 Tube'}, 'Soyuz 017', 'Model mikrofonu w koszyku antywibracyjnym. Wstaw go do dokumentu i sprawdź, jak stoi na statywie albo wysięgniku.'),
         ('mik_shure', 'model', {'ModelMikrofonu': 'Shure Super 55'}, 'Shure Super 55', 'Model mikrofonu z obracaną główką. Wstaw go do dokumentu i sprawdź, jak stoi na statywie albo wysięgniku.'),
         ('mik_studyjny', 'mikrofon', {'StylMik': 'Studyjny – prosty', **_MIKROFON}, 'Obudowa studyjna', 'Prosta rura z ażurowym koszem na gotową wkładkę.'),
-        ('mik_butelka', 'mikrofon', {'StylMik': 'Butelka z okrągłą głowicą', **_MIKROFON}, 'Butelka', 'Obły korpus, szyjka i okrągła głowica z siatkami.'),
+        ('mik_soyuz_druk', 'soyuz', {}, 'Soyuz 017 – obudowa', 'Obudowa do druku z wymienną kapsułą, płytką w środku i gwintem G 1/2 do statywu. Wymaga prób na prawdziwym druku.'),
         ('mik_ramie', 'system', {'RodzajSys': 'Zestaw z przejściówką', **_SYSTEM}, 'Mikrofon na wysięgniku', 'Zacisk na blat, wysięgniki i przejściówka z gwintem, na którą nakręca się mikrofon.'),
         ('mik_kosz', 'system', {'RodzajSys': 'Zestaw z koszem mikrofonu', **_SYSTEM}, 'Kosz na wysięgniku', 'Kosz na gumkach do gotowego mikrofonu, na zacisku stołowym z wysięgnikami.'))),
     ('Uchwyty telefonu', (
