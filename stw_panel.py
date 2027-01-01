@@ -12,6 +12,7 @@ import FreeCADGui as Gui
 
 from stw_jezyk import T
 from stw_podglad import QtCore, QtGui, QtWidgets
+from stw_panel_wspolny import Galeria, OpisOpcji, PrzelacznikTrybu, oznacz_krok
 from stw_wyglad import Naglowek, glowny, pokaz_dok, ubierz
 from statywy_wymiary import DOMYSLNE, PARAMETRY, WARIANTY, WERSJA
 
@@ -178,30 +179,13 @@ def przycisk(tekst, podpowiedz, akcja=None):
 
 
 def galeria(karty, wybrano):
-    lista = QtWidgets.QListWidget()
-    lista.setViewMode(QtWidgets.QListView.IconMode)
-    lista.setIconSize(QtCore.QSize(112, 84))
-    lista.setGridSize(QtCore.QSize(128, 122))
-    lista.setResizeMode(QtWidgets.QListView.Adjust)
-    lista.setMovement(QtWidgets.QListView.Static)
-    lista.setWordWrap(True)
-    lista.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-    lista.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-    for klucz, _, _, nazwa, opis in karty:
-        element = QtWidgets.QListWidgetItem(QtGui.QIcon(str(GALERIA_KATALOG / f'{klucz}.png')), T(nazwa))
-        element.setData(QtCore.Qt.UserRole, klucz)
-        element.setToolTip(f'<p><b>{T(nazwa)}</b></p><p>{T(opis)}</p>')
-        lista.addItem(element)
+    """Karty jednej grupy projektów. Wspólna galeria sama dobiera wysokość do liczby kart,
+    więc czwarta karta grupy nie chowa się pod krawędzią wąskiego panelu."""
+    # Karta 104 × 78: w panelu o zwykłej szerokości mieszczą się trzy w rzędzie, razem z paskiem przewijania.
+    lista = Galeria([(klucz, T(nazwa), T(opis), GALERIA_KATALOG / f'{klucz}.png') for klucz, _, _, nazwa, opis in karty], (104, 78))
     lista.setToolTip(T('Kliknij obrazek, żeby zacząć nowy projekt tego rodzaju.'))
-    lista.itemClicked.connect(lambda element: wybrano(element.data(QtCore.Qt.UserRole)))
-    lista.setFixedHeight(126)
+    lista.wybrano.connect(wybrano)
     return lista
-
-
-def _role(k):
-    """Nagłówki kroków; resztę opisuje wspólny wygląd (stw_wyglad.py)."""
-    return (f"QToolButton#KrokPanelu, QLabel#KrokPanelu {{ background: transparent; font-weight: 600; border: none; border-radius: 0; "
-            f"border-bottom: 1px solid {k['linia']}; padding: 3px 0; }}")
 
 
 class PanelStatywow(QtWidgets.QDockWidget):
@@ -220,18 +204,30 @@ class PanelStatywow(QtWidgets.QDockWidget):
         self.uklad = QtWidgets.QVBoxLayout()
         self.uklad.setContentsMargins(10, 8, 10, 8)
         calosc.addLayout(self.uklad)
-        for czesc in (self._tryb(), self._szukanie(), self._krok_pierwszy()):
+        for czesc in (self._tryb(), self._szukanie()):
             self.uklad.addWidget(czesc)
-        self.naglowek_kroku2 = QtWidgets.QLabel()
-        self.naglowek_kroku2.setObjectName('KrokPanelu')
+        # Kroki przewijają się pod stałym nagłówkiem i nad stałą stopką: wysoki edytor nie rozpycha już okna FreeCAD
+        # poza ekran, a główny przycisk zostaje widoczny także na niskim ekranie.
+        srodek = QtWidgets.QWidget()
+        kroki = QtWidgets.QVBoxLayout(srodek)
+        kroki.setContentsMargins(0, 0, 4, 0)
+        kroki.addWidget(self._krok_pierwszy())
+        self.naglowek_kroku2 = QtWidgets.QPushButton()
+        self.naglowek_kroku2.setFocusPolicy(QtCore.Qt.NoFocus)
         self.naglowek_kroku2.setToolTip(T('Wymiary i opcje wybranego projektu. Podgląd zmienia się razem z nimi.'))
-        self.uklad.addWidget(self.naglowek_kroku2)
+        kroki.addWidget(self.naglowek_kroku2)
         self.miejsce_edytora = QtWidgets.QVBoxLayout()
-        self.uklad.addLayout(self.miejsce_edytora, 1)
+        kroki.addLayout(self.miejsce_edytora, 1)
+        self.przewijanie = QtWidgets.QScrollArea()
+        self.przewijanie.setWidgetResizable(True)
+        self.przewijanie.setFrameShape(QtWidgets.QFrame.NoFrame)
+        self.przewijanie.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+        self.przewijanie.setWidget(srodek)
+        self.uklad.addWidget(self.przewijanie, 1)
         self.uklad.addWidget(self._stopka())
         self.setWidget(glowny)
         self.setMinimumWidth(380)
-        ubierz(glowny, _role)
+        ubierz(glowny)
         self.ustaw_tryb(self.ustawienia.GetBool('Zaawansowany', False))
         self.odswiez()
 
@@ -257,17 +253,12 @@ class PanelStatywow(QtWidgets.QDockWidget):
         return menu
 
     def _tryb(self):
-        ramka = QtWidgets.QWidget()
-        uklad = QtWidgets.QHBoxLayout(ramka)
-        uklad.setContentsMargins(0, 0, 0, 0)
-        self.prosty = przycisk(T('Prosty'), T('Najważniejsze wymiary w ponumerowanych krokach. Pozostałe mają wartości z wybranego wariantu.'),
-                               lambda: self.ustaw_tryb(False))
-        self.zaawansowany = przycisk(T('Zaawansowany'), T('Wszystkie wymiary, luzy, materiały i ustawienia druku. Zmiany z trybu prostego zostają.'),
-                                     lambda: self.ustaw_tryb(True))
-        for p in (self.prosty, self.zaawansowany):
-            p.setCheckable(True)
-            uklad.addWidget(p)
-        return ramka
+        """Przełącznik wspólny dla dodatków SQ2KRR; opisy mówią, co oba tryby znaczą w Statywach."""
+        self.tryb = PrzelacznikTrybu(False, T('Najważniejsze wymiary w ponumerowanych krokach. Pozostałe mają wartości z wybranego wariantu.'),
+                                     T('Wszystkie wymiary, luzy, materiały i ustawienia druku. Zmiany z trybu prostego zostają.'))
+        self.prosty, self.zaawansowany = self.tryb.prosty, self.tryb.zaawansowany
+        self.tryb.toggled.connect(self.ustaw_tryb)
+        return self.tryb
 
     def _szukanie(self):
         self.szukaj = QtWidgets.QLineEdit()
@@ -281,10 +272,7 @@ class PanelStatywow(QtWidgets.QDockWidget):
         ramka = QtWidgets.QWidget()
         uklad = QtWidgets.QVBoxLayout(ramka)
         uklad.setContentsMargins(0, 0, 0, 0)
-        self.naglowek_kroku1 = QtWidgets.QToolButton()
-        self.naglowek_kroku1.setObjectName('KrokPanelu')
-        self.naglowek_kroku1.setToolButtonStyle(QtCore.Qt.ToolButtonTextBesideIcon)
-        self.naglowek_kroku1.setArrowType(QtCore.Qt.DownArrow)
+        self.naglowek_kroku1 = QtWidgets.QPushButton()
         self.naglowek_kroku1.setToolTip(T('Rodzaj i wygląd projektu. Po wyborze lista się zwija; kliknij, żeby ją rozwinąć.'))
         self.naglowek_kroku1.clicked.connect(lambda: self.pokaz_galerie(not self.tresc_galerii.isVisible()))
         uklad.addWidget(self.naglowek_kroku1)
@@ -314,10 +302,16 @@ class PanelStatywow(QtWidgets.QDockWidget):
         self.glowny = przycisk(T('Utwórz w dokumencie'), T('Tworzy projekt w aktywnym dokumencie albo zapisuje zmiany edytowanego.'), self.zatwierdz)
         glowny(self.glowny)
         self.druk = przycisk(T('Do druku (3MF)'), T('Otwiera osobny dokument dla każdego stołu i wybór plików 3MF.'), self.do_druku)
+        self.dokumentacja = przycisk(T('Dokumentacja…'), T('Rysunek złożeniowy z numerami części, widok rozstrzelony, wnętrze w przekroju, wykaz części '
+                                                            'i wszystkie ustawienia projektu w jednym dokumencie. Zapis do PDF albo HTML.'),
+                                     self.pokaz_dokumentacje)
+        # Jak w pozostałych dodatkach: opis opcji, stan, główny przycisk na całą szerokość, spokojne pod nim.
         rzad = QtWidgets.QHBoxLayout()
-        rzad.addWidget(self.glowny, 2)
-        rzad.addWidget(self.druk, 1)
+        rzad.addWidget(self.druk)
+        rzad.addWidget(self.dokumentacja)
+        uklad.addWidget(OpisOpcji(self.widget() or self))
         uklad.addWidget(self.stan)
+        uklad.addWidget(self.glowny)
         uklad.addLayout(rzad)
         return ramka
 
@@ -328,8 +322,7 @@ class PanelStatywow(QtWidgets.QDockWidget):
         return self.zaawansowany.isChecked()
 
     def ustaw_tryb(self, zaawansowany):
-        self.prosty.setChecked(not zaawansowany)
-        self.zaawansowany.setChecked(zaawansowany)
+        self.tryb.setChecked(zaawansowany)
         self.ustawienia.SetBool('Zaawansowany', zaawansowany)
         if self.edytor is not None:
             self.edytor.wszystkie.setChecked(zaawansowany)
@@ -337,12 +330,14 @@ class PanelStatywow(QtWidgets.QDockWidget):
 
     def pokaz_galerie(self, widoczna):
         self.tresc_galerii.setVisible(widoczna)
-        self.naglowek_kroku1.setArrowType(QtCore.Qt.DownArrow if widoczna else QtCore.Qt.RightArrow)
+        self.odswiez()
 
     # --- projekt ---
 
     def nowy_projekt(self, klucz):
         _, rodzaj, _, nazwa, _ = KARTY[klucz]
+        for lista in self.galerie:
+            lista.ustaw(klucz)      # zaznaczona zostaje jedna karta we wszystkich grupach
         self.karta = klucz
         self.obiekt = None
         self.zaladuj(rodzaj, nastawy_karty(klucz))
@@ -379,14 +374,17 @@ class PanelStatywow(QtWidgets.QDockWidget):
         self.odswiez()
 
     def odswiez(self):
-        krok = T('1. Co projektujesz') if not self.jest_zaawansowany else T('Co projektujesz')
+        prosty = not self.jest_zaawansowany
         wybrane = T(KARTY[self.karta][3]) if self.karta else (self.obiekt.Label if self.obiekt is not None else '')
-        self.naglowek_kroku1.setText(f'{krok}: {wybrane}' if wybrane else krok)
-        self.naglowek_kroku2.setText(T('2. Wymiary i opcje') if not self.jest_zaawansowany else T('Wszystkie wymiary i opcje'))
+        krok = T('Co projektujesz')
+        # Nagłówki kroków rysuje wspólny moduł: numer w kółku w trybie prostym, strzałka przy kroku, który da się zwinąć.
+        oznacz_krok(self.naglowek_kroku1, f'{krok}: {wybrane}' if wybrane else krok, 1 if prosty else 0, not self.tresc_galerii.isHidden())
+        oznacz_krok(self.naglowek_kroku2, T('Wymiary i opcje') if prosty else T('Wszystkie wymiary i opcje'), 2 if prosty else 0, zwijany=False)
         self.naglowek_kroku2.setVisible(self.edytor is not None)
         self.glowny.setEnabled(self.edytor is not None)
         self.glowny.setText(T('Zapisz zmiany') if self.obiekt is not None else T('Utwórz w dokumencie'))
         self.druk.setEnabled(self.obiekt is not None)
+        self.dokumentacja.setEnabled(self.obiekt is not None)
         if self.edytor is None:
             self.komunikat(T('○ Wybierz, co projektujesz. Zaznaczony w drzewie projekt Statywów otworzy się tu do edycji.'))
 
@@ -424,6 +422,15 @@ class PanelStatywow(QtWidgets.QDockWidget):
         Gui.Selection.clearSelection()
         Gui.Selection.addSelection(self.obiekt)
         Gui.runCommand(POLECENIA_DRUKU[self.rodzaj])
+
+    def pokaz_dokumentacje(self):
+        if self.obiekt is None:
+            self.komunikat(T('▲ Najpierw utwórz projekt w dokumencie albo zaznacz go w drzewie.'))
+            return
+        import stw_dokumentacja
+        import stw_dokumentacja_wspolna
+        dane, zapisy = stw_dokumentacja.dokument(self.rodzaj, self.obiekt)
+        stw_dokumentacja_wspolna.pokaz(dane, self, zapisy)
 
     # --- szukanie ---
 

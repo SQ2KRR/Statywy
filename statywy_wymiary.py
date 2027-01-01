@@ -9,7 +9,7 @@ from types import SimpleNamespace
 from stw_zlacza import LBY, NAKRETKI, dobierz, najkrotsza, najmniejsze_ucho
 from stw_jezyk import T
 
-WERSJA = '3.4'
+WERSJA = '4.0'
 PROFILE = ['Wycinek walca (klasyczny)', 'Okrągły / owalny', 'Trójkątny zaokrąglony', 'Prostokątny zaokrąglony']
 KONSTRUKCJE = ['Pełna', 'Heavy duty – pełna wzmocniona', 'Żebrowana – kompromis', 'Lekka – cienkościenna żebrowana']
 PRZEBIEGI = ['Prosta', 'Zwężana ku stopce']

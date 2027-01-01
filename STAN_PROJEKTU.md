@@ -1,3 +1,16 @@
+# Stan 4.0 — 1.01.2027 · do prób
+
+Części są takie same jak w 3.4. Zmienił się panel i doszła dokumentacja modelu.
+
+- `stw_panel_wspolny.py` i `stw_dokumentacja_wspolna.py` to kopie wspólnych modułów z `SQ2KRR/standard`; nie poprawia się ich ręcznie. Przełącznik trybu, nagłówki kroków, galeria i pasek „Co robi to ustawienie?” pochodzą z pierwszego, okno dokumentacji z drugiego.
+- `stw_dokumentacja.py` składa dokument dla statywu, zestawu, mikrofonu i uchwytu. Nazwy części statywu bierze z kolejności w `statywy.zlozenie`, kroki zestawu z `stw_montaz.opis_systemu`. Dotychczasowa instrukcja zestawu w HTML otwiera się przyciskiem z okna dokumentacji.
+- Środek panelu (krok 1, nagłówek kroku 2 i edytor) jest w obszarze przewijanym. W 3.4 po wybraniu projektu panel wymuszał okno o wysokości ponad 1600 pikseli.
+- Galeria pokazuje po trzy karty w rzędzie. W 3.4 czwarta karta grupy chowała się przy zwykłej szerokości panelu.
+- Sprawdzono w FreeCAD 26.3 pod Linuksem: testy bez okna oraz testy panelu i dokumentacji w oknie na wirtualnym ekranie (statyw mini, zestaw z przekładnią, mikrofon, uchwyt telefonu).
+- Nie sprawdzono: FreeCAD 1.0 i 1.1, Windows, Flatpak, PySide2. Niczego nie wydrukowano.
+- Nazwy śrub i okuć w zestawach zostają po polsku także w angielskim i rosyjskim oknie.
+- Ze standardu panelu nadal nie zrobiono: tryb prosty nie opisuje zmian z zaawansowanego; szukanie przegląda tylko opcje bieżącego projektu.
+
 # Stan 3.4 — 31.12.2026 · do prób
 
 Połączono lokalne wydanie 3.3 z aktualnym wspólnym wyglądem i dopiskami językowymi z GitHub, w tym z rysunkami, wzmocnieniami oraz okuciami z lokalnego 3.2. Geometria modeli odniesienia bez zmian.

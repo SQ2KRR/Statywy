@@ -43,7 +43,7 @@ class Galeria(unittest.TestCase):
 class Tlumaczenia(unittest.TestCase):
     def napisy(self):
         wynik = set()
-        for plik in ('stw_panel.py', 'stw_polecenia.py'):
+        for plik in ('stw_panel.py', 'stw_polecenia.py', 'stw_dokumentacja.py'):
             for x in ast.walk(ast.parse((KATALOG / plik).read_text(encoding='utf-8'))):
                 if isinstance(x, ast.Call) and getattr(x.func, 'id', '') == 'T' and x.args and isinstance(x.args[0], ast.Constant):
                     wynik.add(x.args[0].value)

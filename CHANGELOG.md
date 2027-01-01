@@ -1,5 +1,17 @@
 # Historia zmian
 
+## 4.0 — 1.01.2027 · do prób
+
+Numer 4.0, bo dochodzi dokumentacja modelu i wspólny układ panelu. Części są takie same jak w 3.4.
+
+- **Dokumentacja…** Nowy przycisk na dole panelu opisuje utworzony statyw, zestaw, mikrofon albo uchwyt: rysunek złożeniowy z numerami części, lista części drukowanych i kupnych, widok rozstrzelony, wnętrze w przekroju, wymiary i kolejność składania. Zapiszesz ją w PDF albo w jednym pliku HTML. Dotychczasowa instrukcja zestawu otwiera się z tego samego okna.
+- **Przełącznik Prosty | Zaawansowany**, ponumerowane kroki i pasek **Co robi to ustawienie?** wyglądają i działają tak samo jak w pozostałych dodatkach.
+- **Poprawka:** w galerii projektów czwarta karta grupy chowała się przy zwykłej szerokości panelu. Teraz karty stoją po trzy w rzędzie i widać wszystkie.
+- **Poprawka:** po wybraniu projektu panel wymuszał okno FreeCAD wyższe niż ekran, ponad 1600 pikseli. Teraz środek panelu się przewija, a przyciski zostają na dole.
+- **Główny przycisk** stoi pierwszy i ma całą szerokość panelu, a **Do druku (3MF)** i **Dokumentacja…** są pod nim.
+- Nazwy śrub i okuć w zestawach zostają po polsku także w angielskim i rosyjskim oknie.
+- Sprawdzono w FreeCAD 26.3 pod Linuksem, w oknie na wirtualnym ekranie. Nie sprawdzono w Windows, we Flatpaku ani w starszych wersjach FreeCAD. Niczego nie wydrukowano.
+
 ## 3.4 — 31.12.2026 · do prób
 
 - Połączono modele odniesienia 3.3 i rysunki/okucia/wzmocnienia z archiwum lokalnego ze wspólnym wyglądem i dopiskami językowymi z GitHub.

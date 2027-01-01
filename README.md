@@ -1,7 +1,7 @@
 <!-- Ten plik tworzy SQ2KRR/standard/zbuduj.py. Zmieniaj dane w SQ2KRR/standard/projekty/Statywy.json. -->
 <p align="center"><img src="grafiki/naglowek.webp" width="100%" alt="Statywy"></p>
 
-# Statywy (Tripods and Mounts) 3.4
+# Statywy (Tripods and Mounts) 4.0
 
 **Polski** · [English](README.en.md) · [Русский](README.ru.md)
 
@@ -11,9 +11,9 @@ Nogi statywu domykają się w walec, a części drukują się płasko. Mocowanie
 
 | Wersja | Stan | Wymagania | Licencja |
 |:---:|:---:|:---:|:---:|
-| 3.4 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
+| 4.0 | do prób | FreeCAD 1.1+ | [MIT](LICENSE) |
 
-### [⬇ Pobierz wersję 3.4](https://github.com/SQ2KRR/Statywy/raw/main/wydania/Statywy-3.4.zip)
+### [⬇ Pobierz wersję 4.0](https://github.com/SQ2KRR/Statywy/raw/main/wydania/Statywy-4.0.zip)
 
 <table>
 <tr>
@@ -32,6 +32,7 @@ Nogi statywu domykają się w walec, a części drukują się płasko. Mocowanie
 - Elementy na wspólnym złączu M5: zacisk stołowy, wysięgniki, uchwyt telefonu z przekładnią zębatą, kosz mikrofonu
 - Obudowy mikrofonów na gotową wkładkę oraz modele odniesienia Soyuz 017 Tube/FET i Shure Super 55
 - Jeden panel boczny: wybór projektu z obrazkami, wymiary z podglądem na żywo i osobne plansze 3MF według materiału albo koloru
+- Tryb prosty i zaawansowany, opis każdego ustawienia oraz dokumentacja modelu: rysunek złożeniowy z numerami części, widok rozstrzelony i przekrój, do PDF albo HTML
 
 ## Instalacja
 
@@ -39,7 +40,7 @@ Nogi statywu domykają się w walec, a części drukują się płasko. Mocowanie
 
 **Ręcznie z paczki:**
 
-1. Pobierz `Statywy-3.4.zip` i rozpakuj go. W środku jest folder `Statywy`.
+1. Pobierz `Statywy-4.0.zip` i rozpakuj go. W środku jest folder `Statywy`.
 2. Usuń cały stary folder `Statywy` z katalogu `Mod` i wstaw tam nowy. Katalog danych pokaże `App.getUserAppDataDir()` w konsoli Pythona FreeCAD.
 3. Uruchom FreeCAD ponownie i wybierz środowisko **Statywy**.
 
