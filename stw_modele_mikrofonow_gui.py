@@ -1,74 +1,48 @@
 # SPDX-License-Identifier: MIT
-"""Wstawianie modeli odniesienia do aktywnego złożenia Statywów."""
-from pathlib import Path
-import FreeCAD as App
-import FreeCADGui as Gui
+"""Modele odniesienia mikrofonów w panelu: wybór, podgląd i wstawianie do dokumentu. Geometria jest w `stw_modele_mikrofonow`."""
+from stw_edytor import Edytor, Nastawy
 from stw_jezyk import T
-from stw_podglad import QtCore, QtGui, QtWidgets
-from stw_modele_mikrofonow import MODELE, wstaw_model
+from stw_modele_mikrofonow import MODELE, bryly_modelu
+
+DOMYSLNE = {'ModelMikrofonu': MODELE[0], 'KoszykModelu': 'Tak', 'SzczegolyModelu': 'Tak', 'KatModelu': 0.}
+NASTAWY = Nastawy(
+    parametry={'KatModelu': (0., -45., 80., T('Pochylenie główki'), T('Obrót główki na przegubie, w stopniach.'))},
+    opcje={'ModelMikrofonu': list(MODELE), 'KoszykModelu': ['Nie', 'Tak'], 'SzczegolyModelu': ['Nie', 'Tak']},
+    etykiety={'ModelMikrofonu': T('Model'), 'KoszykModelu': T('Z koszykiem antywibracyjnym'), 'SzczegolyModelu': T('Szczegółowy gwint i siatka')},
+    podpowiedzi={'ModelMikrofonu': T('Który mikrofon wstawić. Modele służą do ustawiania i mierzenia, a nie do druku.'),
+                 'KoszykModelu': T('Koszyk ma z tyłu gniazdo 5/8 cala; bez niego mikrofon nie ma czym stanąć na statywie.'),
+                 'SzczegolyModelu': T('Prawdziwe zwoje gwintu i druty siatki. Dokument z nimi jest większy i wolniej się przelicza.'),
+                 'KatModelu': T('Obrót główki na przegubie, w stopniach.')},
+    sekcje=((T('Najważniejsze'), True, ('ModelMikrofonu', 'KoszykModelu', 'KatModelu', 'SzczegolyModelu')),),
+    podstawowe=frozenset(DOMYSLNE), kolory_rol={}, liczby={'KatModelu': ('', ' °', 0, 5.)})
 
 
-def wybierz_model():
-    okno=QtWidgets.QDialog(Gui.getMainWindow())
-    okno.setWindowTitle(T('Modele mikrofonów'))
-    uklad=QtWidgets.QFormLayout(okno)
-    model=QtWidgets.QComboBox()
-    model.addItems(MODELE)
-    kosz=QtWidgets.QCheckBox(T('Z koszykiem antywibracyjnym'))
-    kosz.setChecked(True)
-    detal=QtWidgets.QCheckBox(T('Szczegółowy gwint i siatka'))
-    detal.setChecked(True)
-    kat=QtWidgets.QDoubleSpinBox()
-    kat.setRange(-45,80); kat.setSuffix('°')
-    podglad=QtWidgets.QLabel()
-    podglad.setAlignment(QtCore.Qt.AlignCenter)
-    podglad.setMinimumHeight(190)
-    uklad.addRow(podglad)
-    podglad.setToolTip(T("Podgląd przykładowy modelu; nie uwzględnia bieżących opcji."))
-    uklad.addRow(T('Model'),model)
-    uklad.addRow(kosz)
-    uklad.addRow(detal)
-    uklad.addRow(T('Pochylenie główki Shure'),kat)
-    przesuniecie=[]
-    for os in ('X','Y','Z'):
-        pole=QtWidgets.QDoubleSpinBox()
-        pole.setRange(-10000,10000);pole.setDecimals(2);pole.setSuffix(' mm')
-        uklad.addRow(os,pole);przesuniecie.append(pole)
-    if Gui.Selection.getSelectionEx():
-        # Współrzędne są jawne w polach, użytkownik może je zmienić przed zatwierdzeniem.
-        sel=Gui.Selection.getSelectionEx()[0]
-        if len(sel.SubObjects)==1 and sel.SubObjects[0].ShapeType=='Vertex':
-            for pole,w in zip(przesuniecie,(sel.SubObjects[0].Point.x,sel.SubObjects[0].Point.y,sel.SubObjects[0].Point.z)):
-                pole.setValue(w)
-    komunikat=QtWidgets.QLabel(T('Model odniesienia do statywu. Nie jest projektem mikrofonu do druku ani deklaracją nośności.'))
-    komunikat.setWordWrap(True)
-    uklad.addRow(komunikat)
-    przyciski=QtWidgets.QDialogButtonBox(QtWidgets.QDialogButtonBox.Ok | QtWidgets.QDialogButtonBox.Cancel)
-    przyciski.accepted.connect(okno.accept); przyciski.rejected.connect(okno.reject)
-    uklad.addRow(przyciski)
-    def odswiez(*_):
-        shure=model.currentText()==MODELE[2]
-        kosz.setEnabled(not shure);kat.setEnabled(shure)
-        plik=Path(__file__).with_name('ikony')/'galeria'/('mik_shure.png' if shure else 'mik_soyuz.png')
-        obraz=QtGui.QPixmap(str(plik))
-        if not obraz.isNull():
-            podglad.setPixmap(obraz.scaled(150,210,QtCore.Qt.KeepAspectRatio,QtCore.Qt.SmoothTransformation))
-    model.currentIndexChanged.connect(odswiez)
-    odswiez()
-    if not okno.exec_():
-        return None
-    doc=App.ActiveDocument or App.newDocument('MikrofonOdniesienia')
-    doc.openTransaction(T('Wstaw model mikrofonu'))
-    try:
-        grupa=wstaw_model(doc,model.currentText(),detal.isChecked(),kosz.isChecked(),kat.value())
-        grupa.Placement=App.Placement(App.Vector(*(p.value() for p in przesuniecie)),App.Rotation())
-        doc.recompute()
-        doc.commitTransaction()
-    except Exception as blad:
-        doc.abortTransaction()
-        App.Console.PrintError(str(blad)+'\n')
-        QtWidgets.QMessageBox.critical(okno,T('Błąd generatora'),str(blad))
-        return None
-    widok=Gui.activeDocument().activeView()
-    widok.viewAxonometric();widok.fitAll()
-    return grupa
+def argumenty(p):
+    """Nastawy edytora w kolejności, której oczekują funkcje modułu z geometrią."""
+    return p['ModelMikrofonu'], p['SzczegolyModelu'] == 'Tak', p['KoszykModelu'] == 'Tak', p['KatModelu']
+
+
+class EdytorModelu(Edytor):
+    NASTAWY = NASTAWY
+    KAMERA = (-65., 12.)
+
+    def potrzebne(self, p):
+        return self.wszystkie-{'KoszykModelu' if p['ModelMikrofonu'] == MODELE[2] else 'KatModelu'}
+
+    def widoki(self, p):
+        return [(T('Cały mikrofon'), 'CALOSC')]
+
+    def bryly(self, widok, p, dokladnie):
+        # Model liczy się kilka sekund, więc od razu powstaje w wybranej dokładności, bez szybkiej wersji przed nią.
+        nazwa, szczegoly, kosz, kat = argumenty(p)
+        return [(s, kolor) for _, s, kolor in bryly_modelu(nazwa, szczegoly or dokladnie, kosz, kat)]
+
+    def czesci(self, p):
+        return []
+
+    def opis(self, p):
+        wiersze = [T('Model odniesienia do statywu. Nie jest projektem mikrofonu do druku ani deklaracją nośności.'),
+                   T('Gniazdo ma gwint 5/8 cala. Mikrofon od razu stanie na statywie albo wysięgniku z dokumentu, a jeśli brakuje przejściówki, program ją doda. Możesz też najpierw zaznaczyć wierzchołek, w którym ma stanąć.')]
+        if p['ModelMikrofonu'] != MODELE[2] and p['KoszykModelu'] == 'Tak':
+            wiersze.append(T('Z koszykiem waży około 1 kg i wisi 6 cm obok gwintu. Ustaw go nad jedną z nóg, na statywie o rozstawie stopek co najmniej 150 mm.'))
+        return wiersze

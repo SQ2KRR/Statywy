@@ -7,10 +7,14 @@ import unittest
 import FreeCAD as App
 import Part
 import stw_mikrofony as m
+import stw_mikrofony_wymiary as mw
 import statywy
+import stw_gwinty
 import stw_system as s
+import stw_ramie as ramie
+import stw_system_wymiary as wym
 import stw_uchwyty as u
-from statywy_wymiary import (DOMYSLNE, GWINT_DZ, LUZ_WLASNY, LUZY_GWINTU, PARAMETRY, dopasuj, luz_gwintu)
+from statywy_wymiary import (DOMYSLNE, GWINT_DZ, GWINT_SKOK, LUZ_WLASNY, LUZY_GWINTU, PARAMETRY, dopasuj, luz_gwintu)
 
 V = App.Vector
 NORMALNY, CIASNY, LUZNY = list(LUZY_GWINTU)[:3]
@@ -67,8 +71,8 @@ class LuzGwintu(unittest.TestCase):
         for dlugosc in (12., 15., 18., 24.):
             with self.subTest(dlugosc=dlugosc):
                 walec = Part.makeCylinder(14, dlugosc)
-                gwintowany = statywy.wytnij_gwint(walec, .2, 0, dlugosc)
-                rdzen = Part.makeCylinder(GWINT_DZ/2+.2-.640327*statywy.GWINT_SKOK, dlugosc)
+                gwintowany = stw_gwinty.wytnij_gwint(walec, .2, 0, dlugosc)
+                rdzen = Part.makeCylinder(GWINT_DZ/2+.2-.640327*GWINT_SKOK, dlugosc)
                 ubytek = walec.cut(rdzen).Volume-gwintowany.Volume
                 self.assertGreater(ubytek/dlugosc, 33)   # sama bruzda to ok. 36 mm³ na mm długości
 
@@ -76,12 +80,12 @@ class LuzGwintu(unittest.TestCase):
         for wybor, wlasny in ((NORMALNY, .5), (CIASNY, .5), (LUZNY, .5), (LUZ_WLASNY, .45)):
             with self.subTest(wybor=wybor):
                 oczekiwany = GWINT_DZ/2+luz_gwintu(wybor, wlasny)
-                for styl in m.STYLE_MIK:
+                for styl in mw.STYLE_MIK:
                     p, _ = m.sprawdz_mikrofon({'StylMik': styl, 'LuzGwintuMik': wybor, 'GwintMik': wlasny})
                     korpus = m.generuj_mikrofon(p, False)[0][0].bryla
                     self.assertAlmostEqual(promien_otworu(korpus, 5), oczekiwany, delta=.02, msg=styl)
-                p, _ = s.sprawdz_system({'MocowanieSys': s.MOCOWANIA_SYS[0], 'LuzGwintuSys': wybor, 'GwintSys': wlasny})
-                self.assertAlmostEqual(promien_otworu(s.stopa_podstawy(p, False), 5), oczekiwany, delta=.02)
+                p, _ = wym.sprawdz_system({'MocowanieSys': wym.MOCOWANIA_SYS[0], 'LuzGwintuSys': wybor, 'GwintSys': wlasny})
+                self.assertAlmostEqual(promien_otworu(ramie.stopa_podstawy(p, False), 5), oczekiwany, delta=.02)
                 p = u.sprawdz({'LuzGwintuTel': wybor, 'GwintTel': wlasny})
                 y0 = -p['DlugoscTel']/2-10
                 adapter = u.adapter(p, False)
@@ -89,7 +93,7 @@ class LuzGwintu(unittest.TestCase):
         # Z prawdziwym gwintem bryły pozostają poprawne na obu krańcach.
         for wybor in (CIASNY, LUZNY):
             self.assertTrue(m.korpus(m.sprawdz_mikrofon({'LuzGwintuMik': wybor})[0], True).isValid())
-            self.assertTrue(s.stopa_podstawy(s.sprawdz_system({'MocowanieSys': s.MOCOWANIA_SYS[0], 'LuzGwintuSys': wybor})[0], True).isValid())
+            self.assertTrue(ramie.stopa_podstawy(wym.sprawdz_system({'MocowanieSys': wym.MOCOWANIA_SYS[0], 'LuzGwintuSys': wybor})[0], True).isValid())
             self.assertTrue(u.adapter(u.sprawdz({'LuzGwintuTel': wybor}), True).isValid())
 
     def test_stare_dokumenty(self):

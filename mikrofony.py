@@ -3,5 +3,4 @@
 
 Właściwy kod jest w stw_mikrofony.py.
 """
-from stw_mikrofony import *            # noqa: F401,F403
 from stw_mikrofony import ModelMikrofonu  # noqa: F401

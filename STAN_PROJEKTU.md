@@ -1,3 +1,48 @@
+# Stan 4.0 — 1.01.2027 · do prób
+
+Nowych części nikt jeszcze nie wydrukował ani nie złożył: sprawdzono je tylko w programie.
+
+## Jak to jest zbudowane
+
+- Panel: `stw_panel.py` (galeria, przyciski), `stw_edytor.py` (wspólny edytor nastaw), `stw_podglad.py` i `stw_obraz.py` (podgląd rysowany z siatki brył, bez OpenGL). Każdy rodzaj projektu ma plik `*_gui.py` z listą sekcji i pól.
+- Statyw składany: `statywy.py`, a jego wykończenia w `stw_kratownica.py`, `stw_bieznik.py`, `stw_profile_nog.py`, `stw_detale.py` i `stw_pokretla.py`. Statyw smukły: `stw_smukly.py`.
+- Elementy na przegubach: `stw_system.py` składa części z `stw_przegub.py`, `stw_ramie.py`, `stw_zacisk.py`, `stw_telefon.py`, `stw_kosz.py` i `stw_przejsciowka.py`.
+- Druk: `stw_produkcja.py` układa części na stołach, `stw_3mf.py` zapisuje plik. Rysunki: `stw_arkusze.py` i `stw_rzuty.py`.
+- `stw_ustawianie.py` stawia nowy element na pasującym wolnym gwincie z dokumentu i w razie potrzeby dodaje przejściówkę.
+- `stw_modele_mikrofonow.py` z modelami Soyuz i Shure jest bez zmian od 3.4.
+
+## Co sprawdzono
+
+- Testy: pełna pula 168 testów przechodzi w FreeCAD 26.3 i 1.1.3 na Linuksie, bez okna. Obejmuje każdy bieżnik na każdej stopce, osiem statywów składanych i cztery smukłe w położeniu rozłożonym i złożonym, pełny ruch nogi, skrajne wymiary, zazębienie co 6°, zestawy na trzech rodzajach przegubów bez kolizji części, okuć, blatu i telefonu oraz komplet tłumaczeń.
+- Śruby: z brył policzono, ile gwintu wystaje za nakrętkę i ile wchodzi w sprzęt. Śruba 1/4 cala wystaje nad tarczę około 5 mm, a 3/8 cala 9 mm, bo gniazda w aparatach bywają głębokie tylko na 5,5 i 10 mm. Statyw smukły z najmniejszą głowicą sprawdzono w każdym układzie śruby, zawiasu, pokrętła i mocowania sprzętu, przy trzech skrajnych zestawach wymiarów, rozłożony i złożony: 216 przypadków bez kolizji.
+- Druk: każda część zestawów opiera się na stole płaską ścianą, a siatki są zamknięte. Poza krótkimi mostami bez podpór pozostają zwisy na piórze stopki i w drukowanych gwintach, takie same jak w 3.4.
+- Pliki 3MF: 28 plików czterech projektów wczytała bez ostrzeżeń biblioteka lib3mf 2.5 w trybie ścisłym. Liczba obiektów i kolory się zgadzają.
+- Modele mikrofonów: Soyuz z koszykiem i Shure stoją na przejściówce statywu i na końcu wysięgnika bez kolizji; przejściówka pod koszyk jest podwyższona o 40 mm.
+- Stare projekty: dokument z 19 obiektami zapisany w 3.4 otwiera się i przelicza z tymi samymi wymiarami. Zmienia się kształt pokręteł i naroży uchwytu telefonu; zestaw z koszem pokazuje teraz także gumki.
+- Okna: FreeCAD 26.3 na wirtualnym ekranie (Xvfb, OpenGL programowy). Otwarto wszystkie 26 kart, okno eksportu i okno rysunków, w wyglądzie jasnym i ciemnym, po polsku, angielsku i rosyjsku, w oknie 1900 × 1040 i 1366 × 768 oraz przy powiększeniu 150 %. Karta otwiera się w 2–13 s.
+
+## Przeguby z zębami
+
+- Pióro wchodzi między dwie nogi widełek. Przez sześciokątne okna nóg wsuwa się z obu stron wkładki z 20 zębami promieniowymi. Śruba ściska wkładki z piórem, a nie nogi widełek.
+- Podziałka zębów to 18°, a sześciokąt ma 60°, więc przełożenie wkładki w oknie daje kąty co 6°. W podglądzie ramiona stają tylko w takich kątach.
+- Obliczony z bryły najmniejszy wskaźnik przekroju na zginanie w płaszczyźnie ramienia: palce M5 193 mm³, M6 1142 mm³, M8 2091 mm³; na boki 114, 341 i 640 mm³. To porównanie samych przekrojów, nie nośność.
+- Blokada obrotu podstawy i mocowanie uchwytu telefonu do ramienia nadal są na M5.
+
+## Czego nie sprawdzono
+
+- Żadnego wydruku z wersji od 3.1 do 4.0, pasowania wklejanych pierścieni i wstawek oraz śrub kupionych w sklepie.
+- Nośności, pełzania plastiku pod dociskiem, drgań i pracy na zewnątrz.
+- Plików 3MF w Bambu Studio i OrcaSlicer: czy slicer przypisze filamenty tak, jak zapisano.
+- Zwykłego ekranu i FreeCAD z Flatpaka.
+- Gwintu 5/8"-27 z prawdziwym mikrofonem.
+
+## Co wydrukować najpierw
+
+1. Jeden zawias statywu smukłego: nogę skróconą do 60 mm i głowicę. Zobacz, czy noga wchodzi między uszy i czy pięta trafia w zderzak.
+2. Jedną wstawkę nogi i pierścień podstawy: czy wchodzą na wcisk.
+3. Dwa wysięgniki długości 55 mm i dwie wkładki: czy zęby wchodzą do końca.
+4. Przejściówkę 5/8": nakręć na nią uchwyt mikrofonu, zanim postawisz na niej mikrofon.
+
 # Stan 3.4 — 31.12.2026 · do prób
 
 Połączono lokalne wydanie 3.3 z aktualnym wspólnym wyglądem i dopiskami językowymi z GitHub, w tym z rysunkami, wzmocnieniami oraz okuciami z lokalnego 3.2. Geometria modeli odniesienia bez zmian.
@@ -10,7 +55,7 @@ W FreeCAD 1.0 sprawdzono 21 różnych testów: sześć modeli mikrofonów, dziew
 - Modele odniesienia Soyuz 017 Tube/FET (226 × Ø55 mm, membrana Ø34) i Shure Super 55 (główka 55,6 × 77,8 × 100 mm) powstają jako osobne bryły w App::Part, z nominalnym gwintem 5/8-27. Wymiary z katalogu, pozostałe na podstawie proporcji i założeń. Nie gwarantuje dopasowania ani nośności.
 - Dotychczasowy generator mikrofonu i plany druku pozostają niezależne. Dialog pozwala wstawić model do aktualnego dokumentu, wybrać koszyk, detal, pochylenie Shure i położenie XYZ.
 - FreeCAD 1.0, bez okna: 6 nowych testów geometrii, gwintu, wymiarów, pochylenia i zapisu/otwarcia dokumentu przeszło; 9 istniejących testów panelu, języków oraz zgodności modułów przeszło. Próba Qt offscreen: utworzenie i anulowanie dialogu, symulowane zatwierdzenie z rzeczywistym zapisem brył do aktywnego dokumentu, rejestracja polecenia OK. Nie przeprowadzono pełnej regresji ani pracy na rzeczywistym ekranie FreeCAD 1.1/26.3.
-- Źródła i instrukcja: INSTRUKCJA_3.3.md. Nie są to projekty produkcyjne, nie sprawdzano wydruku ani dopasowania do realnych egzemplarzy.
+- Źródła: tabela w dokumentacja/OPIS_SZCZEGOLOWY.md. Nie są to projekty produkcyjne, nie sprawdzano wydruku ani dopasowania do realnych egzemplarzy.
 
 # Stan 3.2 — 31.12.2026 · do prób
 

@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: MIT
 """Ocena geometryczna nawisów. Nie zastępuje planowania warstw i mostków w slicerze."""
-from dataclasses import dataclass
 import math
+from dataclasses import dataclass
+
+from stw_bryly import OS_X, OS_Y, obrocony
 
 @dataclass(frozen=True)
 class Ocena:
@@ -37,7 +39,6 @@ def ocen(bryla, kat, tolerancja=.03):
 
 def orientuj(c, opcja, kat):
     """Rozpatrzenie położeń ortogonalnych; mała powierzchnia kontaktu dyskwalifikuje kandydata."""
-    from statywy import obrocony, OS_X, OS_Y, obwiednia
     podstawowa = ocen(c,kat)
     if opcja != 'Szukaj mniejszych nawisów':
         return c,podstawowa

@@ -5,7 +5,12 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # Testy sprawdzają polskie komunikaty; bez tego język wziąłby się z systemu.
 os.environ.setdefault('SQ2KRR_JEZYK', 'pl')
 import statywy
+import stw_przegub as g
 import stw_system as s
+import stw_bryly as bryly
+import stw_ramie as ramie
+import stw_system_wymiary as wym
+import stw_telefon as telefon
 from statywy_wymiary import PARAMETRY, DOMYSLNE, OPCJE, WARIANTY, KSZTALTY_STOPKI, dopasuj
 
 
@@ -144,13 +149,13 @@ class Wzmocnienie(unittest.TestCase):
 
 class UchwytZPrzekladnia(unittest.TestCase):
     def dane(self, **zmiany):
-        return dict(s.DOMYSLNE_SYS, RodzajSys=s.RODZAJE[4], MechanizmTelSys=s.MECHANIZMY_TEL[1], **zmiany)
+        return dict(wym.DOMYSLNE_SYS, RodzajSys=wym.RODZAJE[4], MechanizmTelSys=wym.MECHANIZMY_TEL[1], **zmiany)
 
     def test_czesci_poprawne_i_bez_kolizji(self):
-        for budowa in s.BUDOWY_SYS:
+        for budowa in wym.BUDOWY_SYS:
             for szer, gr in ((76, 11), (55, 6), (110, 18)):
                 p = self.dane(BudowaSys=budowa, SzerokoscTelSys=szer, GruboscTelSys=gr)
-                cz = {n: b for n, b, _ in s.uchwyt_z_przekladnia(p)}
+                cz = {n: b for n, b, _ in telefon.uchwyt_z_przekladnia(p)}
                 self.assertEqual(sorted(cz), ['Kolo', 'Korpus', 'Pokrywa', 'SzczekaZebata_1', 'SzczekaZebata_2'])
                 nazwy = list(cz)
                 for i, a in enumerate(nazwy):
@@ -160,26 +165,26 @@ class UchwytZPrzekladnia(unittest.TestCase):
 
     def test_zazebienie_w_calym_zakresie_ruchu(self):
         p = self.dane()
-        korpus, pokrywa = s.korpus_przekladni(p), s.pokrywa_przekladni(p)
+        korpus, pokrywa = telefon.korpus_przekladni(p), telefon.pokrywa_przekladni(p)
         # Od telefonu o 12 mm węższego (szczęki po 6 mm do środka) do 6 mm szerszego.
         for i in range(19):
             d = -3+i*.5
-            kolo = s.kolo_zebate(p, math.degrees(-d/s.R_KOLA))
-            a = s.szczeka_zebata(p, -d)
-            b = s.obrocony(a, 180)
+            kolo = telefon.kolo_zebate(p, math.degrees(-d/telefon.R_KOLA))
+            a = telefon.szczeka_zebata(p, -d)
+            b = bryly.obrocony(a, 180)
             for nazwa, x, y in (('koło–listwa', kolo, a), ('koło–druga listwa', kolo, b), ('listwa–korpus', a, korpus),
                                 ('listwy', a, b), ('listwa–pokrywa', a, pokrywa)):
                 self.assertLess(x.common(y).Volume, .01, (d, nazwa))
 
     def test_obie_szczeki_ruszaja_sie_symetrycznie(self):
         p = self.dane()
-        a = s.szczeka_zebata(p, 4)
-        b = s.obrocony(a, 180)
+        a = telefon.szczeka_zebata(p, 4)
+        b = bryly.obrocony(a, 180)
         self.assertAlmostEqual(a.BoundBox.XMin, -b.BoundBox.XMax, places=6)
 
     def test_zestaw_ma_o_jedno_pokretlo_mniej_i_telefon_nie_koliduje(self):
-        for mechanizm, ile in zip(s.MECHANIZMY_TEL, (8, 7)):
-            p = dict(s.DOMYSLNE_SYS, RodzajSys=s.RODZAJE[0], MechanizmTelSys=mechanizm, LiczbaWys=2)
+        for mechanizm, ile in zip(wym.MECHANIZMY_TEL, (8, 7)):
+            p = dict(wym.DOMYSLNE_SYS, RodzajSys=wym.RODZAJE[0], MechanizmTelSys=mechanizm, LiczbaWys=2)
             czesci, dodatki, _ = s.generuj_system(p, False)
             self.assertEqual(sum(c.nazwa.startswith('Pokretlo_') for c in czesci), ile, mechanizm)
             telefon = dodatki[0][0]
@@ -193,36 +198,36 @@ class UchwytZPrzekladnia(unittest.TestCase):
         nazwy = sorted(c.nazwa for _, czesci in plan for c in czesci)
         self.assertIn('Kolo', nazwy)
         self.assertEqual(sum(n.startswith('SzczekaZebata') for n in nazwy), 2)
-        szczeka = s.szczeka_zebata(p)
-        w = s.wymiary_przekladni(p)
+        szczeka = telefon.szczeka_zebata(p)
+        w = telefon.wymiary_przekladni(p)
         # Spód listwy i spód bloku szczęki w jednej płaszczyźnie: druk bez podpór.
         self.assertAlmostEqual(szczeka.BoundBox.ZMin, w['zr'], places=6)
-        self.assertGreater(szczeka.section(s.pudlo(-200, -200, w['zr']-.5, 400, 400, .5+1e-3)).Length, 150)
+        self.assertGreater(szczeka.section(bryly.pudlo(-200, -200, w['zr']-.5, 400, 400, .5+1e-3)).Length, 150)
 
 
 class BudowaIKolory(unittest.TestCase):
     def test_budowa_zmienia_wysiegnik_ale_nie_zlacze(self):
         objetosci = {}
-        for budowa in s.BUDOWY_SYS:
-            b = s.wysiegnik(dict(s.DOMYSLNE_SYS, BudowaSys=budowa))
+        for budowa in wym.BUDOWY_SYS:
+            b = ramie.wysiegnik(dict(wym.DOMYSLNE_SYS, BudowaSys=budowa))
             self.assertTrue(dobra(b), budowa)
             objetosci[budowa] = b.Volume
             # Spód płaski w każdej budowie: wysięgnik drukuje się na płasko.
-            self.assertAlmostEqual(b.BoundBox.ZMin, -s.R_PALCA, places=6)
-            self.assertGreaterEqual(b.BoundBox.YLength, s.SZER-.01)
-        self.assertGreater(objetosci[s.BUDOWY_SYS[1]], objetosci[s.BUDOWY_SYS[0]])
-        self.assertLess(objetosci[s.BUDOWY_SYS[2]], objetosci[s.BUDOWY_SYS[0]])
+            self.assertAlmostEqual(b.BoundBox.ZMin, -g.R_PALCA, places=6)
+            self.assertGreaterEqual(b.BoundBox.YLength, g.SZER-.01)
+        self.assertGreater(objetosci[wym.BUDOWY_SYS[1]], objetosci[wym.BUDOWY_SYS[0]])
+        self.assertLess(objetosci[wym.BUDOWY_SYS[2]], objetosci[wym.BUDOWY_SYS[0]])
 
     def test_uchwyt_ze_sruba_w_kazdej_budowie(self):
-        for budowa in s.BUDOWY_SYS:
-            p = dict(s.DOMYSLNE_SYS, RodzajSys=s.RODZAJE[4], BudowaSys=budowa)
-            plecy, szczeka = s.plecy_uchwytu(p), s.szczeka_uchwytu(p)
+        for budowa in wym.BUDOWY_SYS:
+            p = dict(wym.DOMYSLNE_SYS, RodzajSys=wym.RODZAJE[4], BudowaSys=budowa)
+            plecy, szczeka = telefon.plecy_uchwytu(p), telefon.szczeka_uchwytu(p)
             self.assertTrue(dobra(plecy) and dobra(szczeka), budowa)
             for przesuw in (-12, 0, 6):
-                self.assertLess(plecy.common(s.szczeka_uchwytu(p, przesuw)).Volume, .01, (budowa, przesuw))
+                self.assertLess(plecy.common(telefon.szczeka_uchwytu(p, przesuw)).Volume, .01, (budowa, przesuw))
 
     def test_plansze_wedlug_koloru(self):
-        p = dict(s.DOMYSLNE_SYS, RodzajSys=s.RODZAJE[0], GrupowanieSys='Według koloru',
+        p = dict(wym.DOMYSLNE_SYS, RodzajSys=wym.RODZAJE[0], GrupowanieSys='Według koloru',
                  KolorSys='Oliwkowy', KolorRuchomychSys='Czarny', KolorPokretelSys='Czerwony')
         plan = s.plan_systemu(p)
         kolory = {nazwa.rsplit('_', 1)[0]: {c.kolor for c in czesci} for nazwa, czesci in plan}

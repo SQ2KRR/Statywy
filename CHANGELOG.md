@@ -1,5 +1,53 @@
 # Historia zmian
 
+## 4.0 — 1.01.2027 · do prób
+
+Nowy statyw, mocne przeguby i kolory w każdym projekcie. Numer główny rośnie, bo zmieniła się obsługa panelu i eksportu.
+
+**Statywy**
+
+- Nowy statyw smukły na śrubach M6 albo M8, w czterech odmianach: standardowy, Mech, taktyczny i super heavy duty. Nogi pełne z moletowanymi wkładkami albo z kratownicy, zawias ze zderzakiem albo z zębami co 6°, stopki gumowe, z kolcami albo na obrotowej płycie. U góry gniazdo G 1/2 albo śruba 1/4 lub 3/8 cala z tarczą.
+- Statyw składany w walec ma osiem odmian zamiast czterech. Doszły: standardowy Ø80, Mech – kratownica, wojskowy i super heavy duty.
+- Nowe wykończenia: gładkie panele i kratownica na nogach, kręgi albo szprychy na podstawie, kieszenie w dużych stopkach, podeszwa z kolcami.
+
+**Kolory i druk**
+
+- Każda część ma jeden kolor. Pierścienie, wstawki, tabliczki i gumy są osobnymi częściami, więc kolorowy projekt wydrukujesz też bez podajnika filamentów.
+- Dziewięć zestawów kolorów działa tak samo we wszystkich projektach. Doszło sześć kolorów: grafitowy, granatowy, kremowy, złoty, srebrny i miedziany.
+- Okno „Pliki do druku (3MF)” dzieli części według kolorów, pokazuje stół i zapisuje kolory w standardzie, który czytają Bambu Studio i OrcaSlicer.
+
+**Mikrofony**
+
+- Soyuz 017 i Shure Super 55 mają karty w grupie „Mikrofony” i podgląd. Program sam stawia je na statywie albo na końcu wysięgnika, a brakującą przejściówkę 5/8 cala dodaje. Same modele są takie jak w 3.4.
+- Przejściówki do gwintów G 1/2, 5/8, 3/8 i 1/4 cala, na statyw albo na przegub, z podwyższeniem do 120 mm.
+- Obudowy „studyjna” i „butelka” mają karbowany pierścień, rowki i osobny kolor każdej części. Miejsce na wkładkę i przewód zostało.
+- Kosz mikrofonu może być ażurową klatką.
+
+**Wysięgniki, zacisk i uchwyty**
+
+- Przeguby z zębami na śrubę M6 albo M8. Kąt blokują drukowane wkładki, a nie samo tarcie. Lekkie palce M5 zostały i są nadal domyślne.
+- Ramiona, zacisk, podstawa i uchwyty mają ścięte krawędzie, wstawki i nowe pokrętła. Na zacisku jest tabliczka z napisem. Szczęki telefonu dostały drukowane nakładki z TPU zamiast naklejanej pianki.
+
+**Panel i rysunki**
+
+- Galeria ma 26 projektów w pięciu grupach, a pole szukania zostawia pasujące. Jeden edytor z tymi samymi sekcjami działa dla każdego projektu.
+- Podgląd rysuje światło, cień i materiały. Kółko przybliża, a obraz nie zacina się przy obracaniu.
+- Rysunek złożeniowy działa dla każdego projektu do druku. Wykaz podaje rozmiary śrub, nakrętki i podkładki, a karta „Montaż” kolejność składania.
+
+**Poprawki**
+
+- Rysunki stoją prosto i pokazują obrysy okrągłych części. Od 3.1 każdy rzut był obrócony o 90°.
+- Projekty z 3.0 i starszych zachowują przekroje ramienia i zacisku. Od 3.1 po przeliczeniu po cichu rosły.
+- Żebra zacisku mają najwyżej 13 mm. Wyższe zahaczały o pokrętło obracanej głowicy.
+- Dolne przyciski panelu nie znikają już pod krawędzią ekranu.
+- Rozwinięte listy są czytelne także wtedy, gdy panel jest ciemny, a FreeCAD jasny.
+- Ażurowy kosz obudowy studyjnej liczy się kilka razy szybciej i potrzebuje dużo mniej pamięci.
+- Nakrętka 1/4 cala w stopie podstawy, w dnie mikrofonu i w uchwycie telefonu leży 2 mm nad spodem i nie da się jej wyrwać. Wcześniej śruba zwykłego statywu, która wystaje około 5 mm, ledwo jej dosięgała, a w uchwycie telefonu wyciągała ją z kieszeni.
+
+**Stare projekty**
+
+- Wymiary zostają, a nowe wykończenia są wyłączone, dopóki ich nie wybierzesz. Trochę inny kształt mają pokrętła (motylki, trójramienne i na śrubę zacisku) oraz naroża uchwytu telefonu; otwory, gniazda nakrętek i rozstawy są te same.
+
 ## 3.4 — 31.12.2026 · do prób
 
 - Połączono modele odniesienia 3.3 i rysunki/okucia/wzmocnienia z archiwum lokalnego ze wspólnym wyglądem i dopiskami językowymi z GitHub.

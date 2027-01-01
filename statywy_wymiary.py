@@ -6,10 +6,11 @@ Zasada: zły wymiar program przesuwa na najbliższy poprawny i mówi o tym, zami
 import math
 from types import SimpleNamespace
 
+from stw_kolory import KOLORY
 from stw_zlacza import LBY, NAKRETKI, dobierz, najkrotsza, najmniejsze_ucho
 from stw_jezyk import T
 
-WERSJA = '3.4'
+WERSJA = '4.0'
 PROFILE = ['Wycinek walca (klasyczny)', 'Okrągły / owalny', 'Trójkątny zaokrąglony', 'Prostokątny zaokrąglony']
 KONSTRUKCJE = ['Pełna', 'Heavy duty – pełna wzmocniona', 'Żebrowana – kompromis', 'Lekka – cienkościenna żebrowana']
 PRZEBIEGI = ['Prosta', 'Zwężana ku stopce']
@@ -75,13 +76,14 @@ PARAMETRY = [
     ('Stol', 220., T('Szerokość pola druku'), T('Części w widoku „Do druku” zmieszczą się w tej szerokości.')),
 ]
 OPIS = {k: opis for k, _, opis, _ in PARAMETRY}
-WZOR_MECH = 'Mech – pancerz'
+WZOR_MECH, WZOR_PANEL, WZOR_KRATA = 'Mech – pancerz', 'Panel – gładkie płyty', 'Kratownica'
+PLASKIE = (WZOR_MECH, WZOR_PANEL, WZOR_KRATA)      # wzory, w których zamiast łuku noga ma trzy płaskie płyty
 MOLETY = ('Rombowy', 'Skośny', 'Prążkowany')
-OPCJE = {'LuzGwintu': list(LUZY_GWINTU), 'Wzor': ['Rombowy', 'Skośny', 'Gładki', WZOR_MECH, 'Prążkowany'],
-         'MoletPodstawy': ['Nie', 'Tak'], 'MoletStopek': ['Nie', 'Tak'], 'Wzmocnienie': ['Nie', 'Tak'],
+OPCJE = {'LuzGwintu': list(LUZY_GWINTU), 'Wzor': ['Rombowy', 'Skośny', 'Gładki', WZOR_MECH, 'Prążkowany', WZOR_PANEL, WZOR_KRATA],
+         'Detale': ['Nie', 'Tak'], 'StylPlyty': ['Gładka', 'Kręgi', 'Szprychy'], 'KieszenieStopek': ['Nie', 'Tak'], 'MoletPodstawy': ['Nie', 'Tak'], 'MoletStopek': ['Nie', 'Tak'], 'Wzmocnienie': ['Nie', 'Tak'],
          'Bieznik': ['Rowki poprzeczne', 'Gładki', 'Wypustki', 'Jodełka', 'Kostka terenowa',
                      'Maksymalny chwyt – romby', 'Przyssawki', 'Agresywny – głęboka jodełka', 'Agresywny – klocki',
-                     'Szczotka – kołki w okręgach'], 'Widok': ['Rozłożony', 'Złożony', 'Do druku'],
+                     'Szczotka – kołki w okręgach', 'Kolce'], 'Widok': ['Rozłożony', 'Złożony', 'Do druku'],
          'TypStopki': ['Płaska', 'Półokrągła'], 'KsztaltStopki': KSZTALTY_STOPKI,
          'LebGora': ['Sześciokątny', 'Imbusowy', 'Kulisty'], 'LebDol': ['Sześciokątny', 'Imbusowy', 'Kulisty'],
          'NakretkaGora': ['Motylek', 'Zwykła', 'Samohamowna'], 'NakretkaDol': ['Motylek', 'Zwykła', 'Samohamowna']}
@@ -95,12 +97,12 @@ OPCJE['Grupowanie'] = ['Według materiału', 'Wspólny stół', 'Według koloru'
 TRYBY = ['Klasyczna', 'Ograniczone podpory', 'Bez podpór (cel)']
 CZESCI = {'Podstawa': (T('Podstawa'), 'Konstrukcji'), 'Nogi': (T('Nogi'), 'Konstrukcji'),
           'Stopki': (T('Uchwyty stopek'), 'Konstrukcji'), 'Podeszwy': (T('Podeszwy'), 'Podeszew'),
-          'PokretlaGora': (T('Pokrętła górne'), 'Pokretel'), 'PokretlaDol': (T('Pokrętła dolne'), 'Pokretel')}
-KOLORY = {'Pomarańczowy': (.9,.35,.08), 'Jasnoszary': (.75,.79,.82), 'Czarny': (.2,.2,.2), 'Oliwkowy': (.36,.40,.22),
-          'Biały': (1.,1.,1.), 'Szary': (.5,.5,.5), 'Czerwony': (.85,.12,.1),
-          'Niebieski': (.1,.35,.8), 'Zielony': (.15,.65,.25), 'Żółty': (.95,.8,.1),
-          'Brązowy': (.45,.25,.12), 'Fioletowy': (.55,.25,.72), 'Różowy': (.92,.44,.63),
-          'Turkusowy': (.05,.7,.7), 'Beżowy': (.82,.73,.56)}
+          'PokretlaGora': (T('Pokrętła górne'), 'Pokretel'), 'PokretlaDol': (T('Pokrętła dolne'), 'Pokretel'),
+          'Pierscien': (T('Pierścień podstawy'), 'Pokretel'), 'Wstawki': (T('Wstawki nóg'), 'Pokretel')}
+DETALE = ('Pierscien', 'Wstawki')         # części, które są tylko przy włączonych kolorowych wstawkach
+# Rola w zestawie kolorów → pola; ta sama mapa jest w każdym rodzaju projektu.
+KOLORY_ROL = {'korpus': ('KolorPodstawa', 'KolorStopki'), 'ruchome': ('KolorNogi',), 'akcent': ('KolorPokretlaGora', 'KolorPokretlaDol', 'KolorPierscien'),
+              'wstawki': ('KolorWstawki',), 'guma': ('KolorPodeszwy',)}
 KOLORY_DOMYSLNE = {k: 'Pomarańczowy' for k in CZESCI}
 KOLORY_DOMYSLNE.update(Nogi='Jasnoszary', Podeszwy='Czarny')
 OPCJE['Priorytet'] = TRYBY
@@ -113,10 +115,13 @@ for k in CZESCI:
     OPCJE['Kolor'+k] = list(KOLORY)
 
 OPIS_OPCJI = {'LuzGwintu': (T('Luz gwintu'), OPIS_LUZU_GWINTU),
-              'Wzor': (T('Powierzchnia nogi'), T('Molet rombowy, skośny albo prążkowany (krótkie listwy wzdłuż nogi), gładka noga albo pancerz mecha: płaskie płyty, linie podziału, grzbiet i nity.')),
+              'Wzor': (T('Powierzchnia nogi'), T('Molet rombowy, skośny albo prążkowany (krótkie listwy wzdłuż nogi), gładka noga albo jedna z odmian z płaskich płyt: pancerz mecha z liniami podziału i nitami, gładki panel w ramce albo kratownica z trójkątnymi kieszeniami.')),
+              'Detale': (T('Kolorowe wstawki'), T('Karbowany pierścień na krawędzi podstawy i wstawka na każdej nodze. To osobne części w swoim kolorze, wklejane w gotowe gniazda; zawiasy i składanie się nie zmieniają. Wstawki są tylko na pełnych nogach o klasycznym przekroju.')),
+              'StylPlyty': (T('Wierzch podstawy'), T('Gładki, z dwoma współśrodkowymi rowkami albo z kieszeniami między szprychami. Kieszenie są płytkie, więc płyta zostaje sztywna.')),
+              'KieszenieStopek': (T('Kieszenie w stopkach'), T('Zagłębienia na wierzchu dużej, taktycznej stopki: jest lżejsza, a żebra dalej niosą ciężar. Inne stopki są na nie za małe.')),
               'MoletPodstawy': (T('Molet na obrzeżu podstawy'), T('Pionowe rowki na obwodzie płyty, za którą trzymasz statyw przy wkręcaniu anteny. Podziałka i głębokość jak w molecie nóg.')),
               'Wzmocnienie': (T('Konstrukcja wzmocniona'), T('Dodaje wsporniki u nasady uszu podstawy, czyli tam, gdzie wydruki najczęściej pękają wzdłuż warstw, i nie pozwala na płytę ani płytkę stopki cieńszą niż 6 mm.')),
-              'Bieznik': (T('Bieżnik podeszwy'), T('Spód gumowej podeszwy. Na gładki stół: przyssawki albo gładki. Na wszystko po trochu: szczotka z kołków jak w silikonowej myjce, romby maksymalnego chwytu, rowki, wypustki, jodełka. Na trawę, ziemię i żwir: kostka terenowa albo bieżniki agresywne, cięte do 40 % grubości gumy.')),
+              'Bieznik': (T('Bieżnik podeszwy'), T('Spód gumowej podeszwy. Na gładki stół: przyssawki albo gładki. Na wszystko po trochu: szczotka z kołków jak w silikonowej myjce, romby maksymalnego chwytu, rowki, wypustki, jodełka. Na trawę, ziemię i żwir: kostka terenowa, kolce albo bieżniki agresywne, cięte do 40 % grubości gumy.')),
               'MoletStopek': (T('Molet na krawędzi stopek'), T('Takie same rowki na łukowej krawędzi stopek-wycinków, więc złożony walec jest moletowany od góry do dołu. Działa tylko ze stopką „Wycinek”.')),
               'Widok': (T('Widok'), T('Rozłożony, złożony albo ułożony na stole drukarki.')),
               'TypStopki': (T('Podeszwa stopki'), T('Płaska na równe podłoże, półokrągła na nierówne. Półokrągła działa tylko ze stopką prostokątną.')),
@@ -505,10 +510,30 @@ WARIANTY = {
                    'KolorPodstawa': 'Czarny', 'KolorNogi': 'Oliwkowy', 'KolorStopki': 'Czarny', 'KolorPodeszwy': 'Czarny',
                    'KolorPokretlaGora': 'Pomarańczowy', 'KolorPokretlaDol': 'Pomarańczowy'}),
 }
+# Cztery odmiany na tych samych, sprawdzonych zawiasach co warianty powyżej.
+WARIANTY.update({
+    'Standardowy': (dict(WARIANTY['Heavy duty – cały moletowany'][0]),
+                    {'Wzor': WZOR_PANEL, 'NakretkaGora': 'Moletowany', 'NakretkaDol': 'Moletowany', 'MoletPodstawy': 'Nie', 'MoletStopek': 'Nie', 'Wzmocnienie': 'Tak',
+                     'BudowaNogi': KONSTRUKCJE[0], 'KsztaltStopki': KSZTALTY_STOPKI[0], 'StylPlyty': 'Kręgi'}),
+    'Mech – kratownica': (dict(WARIANTY['Heavy duty – cały moletowany'][0]),
+                          {'Wzor': WZOR_KRATA, 'NakretkaGora': 'Trójramienny', 'NakretkaDol': 'Trójramienny', 'MoletPodstawy': 'Nie', 'MoletStopek': 'Nie', 'Wzmocnienie': 'Tak',
+                           'BudowaNogi': KONSTRUKCJE[0], 'KsztaltStopki': KSZTALTY_STOPKI[0], 'StylPlyty': 'Szprychy'}),
+    'Wojskowy': (dict(Srednica=66., Plyta=6., Dlugosc=62., Grubosc=12., Jezyk=12., Ucho=5., JezykDol=12., UchoDol=5., SrubaGora=4., DlugoscGora=30., SrubaDol=4., DlugoscDol=30.,
+                      StopkaDl=28., StopkaGr=6., TPU=6., PioroSzer=10., PioroWys=3., MotylekSzer=26., Kat=58., Podzialka=3.4, Relief=1.),
+                 {'Wzor': 'Rombowy', 'NakretkaGora': 'Motylek', 'NakretkaDol': 'Motylek', 'MoletPodstawy': 'Nie', 'MoletStopek': 'Nie', 'Wzmocnienie': 'Tak',
+                  'BudowaNogi': KONSTRUKCJE[0], 'KsztaltStopki': KSZTALTY_STOPKI[0], 'StylPlyty': 'Szprychy', 'Bieznik': 'Kolce'}),
+    'Super heavy duty': (dict(WARIANTY['Heavy duty – cały moletowany'][0], Dlugosc=105., StopkaSzer=96., StopkaDl=72., StopkaGr=7., TPU=6., PioroSzer=16.),
+                         {'Wzor': WZOR_KRATA, 'NakretkaGora': 'Trójramienny', 'NakretkaDol': 'Trójramienny', 'MoletPodstawy': 'Nie', 'MoletStopek': 'Nie', 'Wzmocnienie': 'Tak',
+                          'BudowaNogi': KONSTRUKCJE[0], 'KsztaltStopki': KSZTALTY_STOPKI[2], 'StylPlyty': 'Szprychy', 'KieszenieStopek': 'Tak', 'Bieznik': 'Agresywny – klocki'}),
+})
 OPIS_WARIANTOW = {
     'Mini – do anteny': T('Mały statyw Ø50 na śruby M3×25, jak w wersji 0.9.'),
     'Heavy duty – cały moletowany': T('Ø80, zawiasy 14 mm na śrubach M4×35, pełne nogi 90 mm i stopki z płytką 6 mm. Molet na nogach, obrzeżu podstawy, krawędziach stopek i pokrętłach. Bez obliczeń nośności.'),
     'Mech': T('Ø64, śruby M4×30, nogi 75 mm z pancerzem mecha i trójramienne pokrętła. Te same zawiasy i składanie co w pozostałych.'),
+    'Standardowy': T('Zawiasy jak w Heavy duty, a nogi z gładkich płyt o ściętych krawędziach. Najłatwiejszy do wydrukowania i do utrzymania w czystości.'),
+    'Mech – kratownica': T('Zawiasy jak w Heavy duty, kieszenie kratownicy na nogach i szprychy na podstawie.'),
+    'Wojskowy': T('Krótki i masywny: Ø66, nogi 62 mm z grubym moletem, motylki i podeszwy z kolcami.'),
+    'Super heavy duty': T('Najszerszy: nogi 105 mm z kratownicą i stopki 96 × 72 mm z kieszeniami. Bez obliczeń nośności.'),
     'Taktyczny': T('Jak Mech, ale z dużymi stopkami 74 × 58 mm: pazury, żebra, gruby bieżnik. Po złożeniu stopki odchylają się na zewnątrz i wystają poza walec.'),
 }
 

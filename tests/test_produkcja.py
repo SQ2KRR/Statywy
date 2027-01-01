@@ -11,6 +11,8 @@ from xml.etree import ElementTree as ET
 import FreeCAD as App
 import Part
 import Mesh
+import stw_3mf
+from stw_bryly import obwiednia
 import statywy
 import stw_produkcja as produkcja
 from statywy_wymiary import DOMYSLNE, PARAMETRY, POKRETLA, dopasuj, wylicz
@@ -37,7 +39,7 @@ class Produkcja(unittest.TestCase):
 
     def sprawdz_plan(self,p,plan):
         for _,grupa in plan:
-            obwiednie = [statywy.obwiednia(c.bryla) for c in grupa]
+            obwiednie = [obwiednia(c.bryla) for c in grupa]
             for b in obwiednie:
                 self.assertAlmostEqual(b.ZMin,0,places=5)
                 self.assertGreaterEqual(b.XMin, p['OdstepDruku']-1e-5)
@@ -54,9 +56,9 @@ class Produkcja(unittest.TestCase):
         self.assertEqual(len(plan),3)
         self.sprawdz_plan(p,plan)
         with tempfile.TemporaryDirectory() as d:
-            pliki = produkcja.eksportuj(p,o,cz,d)
+            produkcja.eksportuj_plan(plan,d)
             self.assertEqual(len(list(Path(d).glob('STL/*.stl'))),16)
-            ns = {'m':produkcja.NS}
+            ns = {'m':stw_3mf.RDZEN}
             razem = 0
             for plik in Path(d).glob('*.3mf'):
                 with ZipFile(plik) as z:

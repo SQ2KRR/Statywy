@@ -9,6 +9,8 @@ from zipfile import ZipFile
 from xml.etree import ElementTree as ET
 import FreeCAD as App
 import Part
+import stw_3mf
+from stw_bryly import obwiednia
 import statywy
 import stw_produkcja as produkcja
 import stw_nawisy as nawisy
@@ -32,7 +34,7 @@ class FDM(unittest.TestCase):
         self.assertLess(zmieniona['noga'].Volume,klasyczna['noga'].Volume)
         for k in ('podstawa','stopka','tpu'):
             self.assertAlmostEqual(zmieniona[k].Volume,klasyczna[k].Volume,places=5)
-        self.assertAlmostEqual(statywy.obwiednia(zmieniona['noga']).XLength,statywy.obwiednia(klasyczna['noga']).XLength,places=5)
+        self.assertAlmostEqual(obwiednia(zmieniona['noga']).XLength,obwiednia(klasyczna['noga']).XLength,places=5)
         wynik=produkcja.czesci(p,o,zmieniona)
         self.assertEqual(sum(c.ocena is not None for c in wynik),3)
         noga0 = next(c for c in klasyczne if c.nazwa=='Noga_1')
@@ -70,12 +72,20 @@ class FDM(unittest.TestCase):
             plik=Path(d)/'kolory.3mf'
             produkcja.zapisz_3mf(czesci,plik)
             with ZipFile(plik) as z:
-                model=ET.fromstring(z.read('3D/3dmodel.model'))
-            ns={'m':produkcja.NS}
-            bases=model.findall('m:resources/m:basematerials/m:base',ns)
-            self.assertEqual(len(bases),len({(x.material,x.kolor) for x in czesci}))
-            for obj,x in zip(model.findall('m:resources/m:object',ns),czesci):
-                self.assertEqual(bases[int(obj.attrib['pindex'])].attrib['displaycolor'],'#'+produkcja.kod_koloru(x.kolor)+'FF')
+                tekst=z.read('3D/3dmodel.model').decode()
+            # Bambu Studio i OrcaSlicer szukają dosłownie przedrostka „m:”.
+            self.assertIn('<m:colorgroup id=',tekst)
+            model=ET.fromstring(tekst.encode())
+            ns={'r':stw_3mf.RDZEN,'m':stw_3mf.MATERIALY}
+            grupy=model.findall('r:resources/m:colorgroup',ns)
+            self.assertEqual(len(grupy),len({x.kolor for x in czesci}))
+            # Slicery czytają tylko pierwszy kolor grupy, więc każdy filament ma własną.
+            barwy={g.attrib['id']:[k.attrib['color'] for k in g] for g in grupy}
+            obiekty=model.findall('r:resources/r:object',ns)
+            self.assertEqual(len(obiekty),len(czesci))
+            for obj,x in zip(obiekty,czesci):
+                self.assertEqual(barwy[obj.attrib['pid']],['#'+produkcja.kod_koloru(x.kolor)+'FF'])
+                self.assertEqual(obj.attrib['pindex'],'0')
         o['KolorNogi']='Zielony'
         self.assertIs(statywy.generuj(p,o,False),c)
 
@@ -89,7 +99,7 @@ class FDM(unittest.TestCase):
         p,o=dane(TrybNogi=TRYBY[2])
         c=statywy.generuj(p,o,False)
         with tempfile.TemporaryDirectory() as d:
-            pliki = produkcja.eksportuj(p,o,c,d)
+            pliki = produkcja.eksportuj_plan(produkcja.stoly(p,o,c),d)
             raport = next(Path(f) for f in pliki if f.endswith('.csv'))
             tekst=raport.read_text(encoding='utf-8-sig')
             self.assertIn('Noga_1',tekst)

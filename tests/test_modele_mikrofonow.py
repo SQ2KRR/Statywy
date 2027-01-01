@@ -1,10 +1,8 @@
 # SPDX-License-Identifier: MIT
-import math
 import tempfile
 import unittest
 from pathlib import Path
 import FreeCAD as App
-import Part
 import stw_modele_mikrofonow as m
 
 

@@ -8,14 +8,19 @@ import tempfile
 import unittest
 from pathlib import Path
 import FreeCAD as App
+import stw_mikrofon_klasyczny as mk
 import stw_mikrofony as m
-from statywy import obwiednia
+import stw_mikrofony_wymiary as mw
+from stw_bryly import obwiednia
 from stw_produkcja import eksportuj_plan, siatka
+
+
+WKLADKI = list(mw.WKLADKI)
 
 
 class Mikrofony(unittest.TestCase):
     def test_wszystkie_zestawienia(self):
-        for ust, moc, wk in itertools.product(m.USTAWIENIA, m.MOCOWANIA_MIK, m.WKLADKI):
+        for ust, moc, wk in itertools.product(m.USTAWIENIA, m.MOCOWANIA_MIK, WKLADKI):
             with self.subTest(ustawienie=ust, mocowanie=moc, wkladka=wk):
                 p = dict(m.DOMYSLNE_MIK, UstawienieMik=ust, MocowanieMik=moc, RodzajWkladkiMik=wk)
                 czesci, wkladka, uwagi = m.generuj_mikrofon(p, False)
@@ -75,7 +80,7 @@ class Mikrofony(unittest.TestCase):
                         self.assertAlmostEqual(obwiednia(c.bryla).ZMin, 0, delta=.02)
                         self.assertTrue(siatka(c).isSolid())
         with tempfile.TemporaryDirectory() as d:
-            pliki = eksportuj_plan(plan, d, prefiks='Mikrofon')
+            eksportuj_plan(plan, d, prefiks='Mikrofon')
             self.assertEqual(len(list(Path(d).glob('*.3mf'))), 2)
             self.assertEqual(len(list((Path(d)/'STL').glob('*.stl'))), 3)
 
@@ -86,7 +91,7 @@ class Mikrofony(unittest.TestCase):
             m.ModelMikrofonu(obj)
             doc.recompute()
             self.assertEqual(len(obj.Shape.Solids), 3)
-            self.assertIn('wkładkę Ø9.7', obj.Stan)
+            self.assertIn('wkładkę Ø9,7', obj.Stan)
             m.ustaw_mikrofon(obj, {'RodzajWkladkiMik': 'Wkładka 25 mm', 'UstawienieMik': m.USTAWIENIA[1]})
             doc.recompute()
             self.assertEqual(m.odczytaj_mikrofon(obj)['RodzajWkladkiMik'], 'Wkładka 25 mm')
@@ -102,10 +107,10 @@ class Butelka(unittest.TestCase):
     NAZWY = ['Korpus_dolny', 'Korpus_gorny', 'Lacznik', 'Glowica', 'Siatka']
 
     def dane(self, **zmiany):
-        return dict(m.DOMYSLNE_MIK, StylMik=m.STYLE_MIK[1], **zmiany)
+        return dict(m.DOMYSLNE_MIK, StylMik=mw.STYLE_MIK[1], **zmiany)
 
     def test_zestawienia(self):
-        for moc, wk in itertools.product(m.MOCOWANIA_MIK, m.WKLADKI):
+        for moc, wk in itertools.product(m.MOCOWANIA_MIK, WKLADKI):
             with self.subTest(mocowanie=moc, wkladka=wk):
                 czesci, wkladka, uwagi = m.generuj_mikrofon(self.dane(MocowanieMik=moc, RodzajWkladkiMik=wk), False)
                 self.assertEqual(uwagi, [])
@@ -127,7 +132,7 @@ class Butelka(unittest.TestCase):
         self.assertLess(siatka.distToShape(glowica)[0], luz)
         # Kanał przewodu jest drożny od wnętrza korpusu do wnętrza głowicy.
         w = m.wymiary_butelki(p)
-        for z in (w['zc2'], w['L']+5, w['zk']+5, w['zk']+m.CZOP_WYS+1.5):
+        for z in (w['zc2'], w['L']+5, w['zk']+5, w['zk']+mk.CZOP_WYS+1.5):
             self.assertFalse(any(b.isInside(App.Vector(0, 0, z), 1e-6, True) for b in (gora, glowica)), z)
 
     def test_dopasowanie(self):

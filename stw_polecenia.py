@@ -5,9 +5,15 @@ from pathlib import Path
 import FreeCAD as App
 import FreeCADGui as Gui
 
+from stw_galeria import GALERIA, obrazek
 from stw_jezyk import T
 
 IKONY = Path(__file__).with_name('ikony')
+# Dawne nazwy poleceń zostają dla makr i skrótów klawiszowych; otwierają ten sam panel.
+DAWNE_NOWE = {'Statywy_MiniQFH': 'statyw_mini', 'Statywy_Uchwyt': 'tel_statyw', 'Statywy_Mikrofon': 'mik_studyjny', 'Statywy_System': 'sys_zacisk',
+              'Statywy_ModeleMikrofonow': 'mik_soyuz'}
+DAWNE_EDYCJI = ('Statywy_Zmien', 'Statywy_ZmienUchwyt', 'Statywy_ZmienMikrofon', 'Statywy_ZmienSystem')
+DAWNE_DRUKU = ('Statywy_Produkcja', 'Statywy_DrukUchwytu', 'Statywy_DrukMikrofonu', 'Statywy_DrukSystemu', 'Statywy_Zapisz3MF')
 
 
 class _Polecenie:
@@ -31,61 +37,39 @@ def _panel(**argumenty):
 
 
 def _zaznaczony():
-    from stw_panel import rodzaj_obiektu
+    from stw_projekty import rodzaj_obiektu
     return next((x for x in Gui.Selection.getSelection() if rodzaj_obiektu(x)), None)
 
 
 def _do_druku():
-    obj = _zaznaczony()
-    panel = _panel(edytuj=obj) if obj is not None else _panel()
-    panel.do_druku()
-
-
-def _edytuj_zaznaczony():
-    _panel(edytuj=_zaznaczony())
-
-
-def _modele_mikrofonow():
-    from stw_modele_mikrofonow_gui import wybierz_model
-    return wybierz_model()
+    from stw_eksport_gui import eksport_dokumentu
+    if not eksport_dokumentu(App.ActiveDocument):
+        _panel().do_druku()
 
 
 def polecenia():
-    from stw_panel import GALERIA
+    """({nazwa: polecenie}, [(grupa menu „Nowy”, nazwy poleceń)])"""
+    druk = _Polecenie(T('Pliki do druku (3MF)…'), T('Układa części na stołach, dzieli je według kolorów i zapisuje 3MF.'), IKONY / 'druk.svg', _do_druku)
+    edycja = _Polecenie(T('Edytuj zaznaczony projekt'), T('Otwiera zaznaczony projekt w panelu Statywów.'), IKONY / 'statywy.svg', lambda: _panel(edytuj=_zaznaczony()))
     wynik = {
-        'Statywy_Panel': _Polecenie(T('Panel Statywów'), T('Otwiera panel boczny: wybór projektu z obrazkami, wymiary z podglądem i druk.'),
-                                    IKONY / 'statywy.svg', _panel),
-        'Statywy_DoDruku': _Polecenie(T('Do druku (3MF)'), T('Układa części zaznaczonego albo edytowanego projektu na stołach i zapisuje 3MF.'),
-                                      IKONY / 'druk.svg', _do_druku),
-    }
-    wynik['Statywy_ModeleMikrofonow'] = _Polecenie(T('Modele mikrofonów – Soyuz / Shure'), T('Wstawia model odniesienia do aktywnego dokumentu.'), IKONY / 'galeria' / 'mik_butelka.png', _modele_mikrofonow)
+        'Statywy_Panel': _Polecenie(T('Panel Statywów'), T('Otwiera panel boczny: wybór projektu z obrazkami, wymiary z podglądem i druk.'), IKONY / 'statywy.svg', _panel),
+        'Statywy_DoDruku': druk,
+        **dict.fromkeys(DAWNE_DRUKU, druk), **dict.fromkeys(DAWNE_EDYCJI, edycja)}
     menu_nowy = []
     for grupa, karty in GALERIA:
-        nazwy = []
         for klucz, _, _, nazwa, opis in karty:
-            wynik[f'Statywy_Nowy_{klucz}'] = _Polecenie(T(nazwa), T(opis), IKONY / 'galeria' / f'{klucz}.png',
-                                                        lambda k=klucz: _panel(karta=k))
-            nazwy.append(f'Statywy_Nowy_{klucz}')
-        menu_nowy.append((T(grupa), nazwy))
-    # Stare nazwy poleceń zostają dla makr i skrótów; otwierają teraz panel zamiast osobnego okna.
-    for nazwa, karta in (('Statywy_MiniQFH', 'statyw_mini'), ('Statywy_Uchwyt', 'tel_statyw'),
-                         ('Statywy_Mikrofon', 'mik_studyjny'), ('Statywy_System', 'sys_zacisk')):
-        wynik[nazwa] = _Polecenie(T('Nowy projekt'), T('Otwiera panel Statywów z nowym projektem.'), IKONY / 'statywy.svg',
-                                  lambda k=karta: _panel(karta=k))
-    for nazwa in ('Statywy_Zmien', 'Statywy_ZmienUchwyt', 'Statywy_ZmienMikrofon', 'Statywy_ZmienSystem'):
-        wynik[nazwa] = _Polecenie(T('Edytuj zaznaczony projekt'), T('Otwiera zaznaczony projekt w panelu Statywów.'),
-                                  IKONY / 'statywy.svg', _edytuj_zaznaczony)
+            wynik[f'Statywy_Nowy_{klucz}'] = _Polecenie(T(nazwa), T(opis), obrazek(klucz), lambda k=klucz: _panel(karta=k))
+        menu_nowy.append((T(grupa), [f'Statywy_Nowy_{klucz}' for klucz, *_ in karty]))
+    wynik.update({nazwa: wynik[f'Statywy_Nowy_{karta}'] for nazwa, karta in DAWNE_NOWE.items()})
     return wynik, menu_nowy
 
 
 def zarejestruj(srodowisko):
-    import statywy_gui
     wynik, menu_nowy = polecenia()
-    statywy_gui.zarejestruj(pomin=set(wynik))   # zostają polecenia druku i eksportu poszczególnych rodzajów
     for nazwa, polecenie in wynik.items():
         Gui.addCommand(nazwa, polecenie)
     srodowisko.appendToolbar('Statywy', ['Statywy_Panel', 'Statywy_DoDruku'])
     srodowisko.appendMenu(srodowisko.MenuText, ['Statywy_Panel', 'Separator'])
     for grupa, nazwy in menu_nowy:
         srodowisko.appendMenu([srodowisko.MenuText, T('Nowy'), grupa], nazwy)
-    srodowisko.appendMenu(srodowisko.MenuText, ['Separator', 'Statywy_ModeleMikrofonow', 'Statywy_DoDruku', 'Statywy_Zapisz3MF'])
+    srodowisko.appendMenu(srodowisko.MenuText, ['Separator', 'Statywy_DoDruku'])

@@ -3,8 +3,8 @@
 import math
 import FreeCAD as App
 import Part
+from stw_bryly import V, bryla, pudlo, walec
 from stw_jezyk import T
-V = App.Vector
 PARAMETRY = [
  ('Srednica',50.,T('Średnica podstawy')),('Plyta',4.5,T('Grubość podstawy')),
  ('Mufa',30.,T('Średnica mufy')),('Gwint',15.,T('Długość gwintu G 1/2')),
@@ -30,18 +30,6 @@ def sprawdz(p):
         raise ValueError(T('Nieprawidłowa podziałka lub wysokość moletu.'))
     if p['Jezyk']+2*p['Luz']+2*p['Ucho'] > p['Srednica']*0.65:
         raise ValueError(T('Zawiasy są za szerokie względem podstawy.'))
-
-def walec(r,h,x=0,y=0,z=0,kierunek=V(0,0,1)):
-    return Part.makeCylinder(r,h,V(x,y,z),kierunek)
-
-def pudlo(x,y,z,a,b,c):
-    return Part.makeBox(a,b,c,V(x,y,z))
-
-def bryla(s,nazwa):
-    s=s.removeSplitter()
-    if s.isNull() or not s.isValid() or len(s.Solids)!=1:
-        raise ValueError(T('Niepoprawna bryła: ')+nazwa)
-    return s
 
 def podstawa(p,gwint):
     r=p['Srednica']/2; t=p['Plyta']; g=p['Gwint']; h=max(t,g)

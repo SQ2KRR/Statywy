@@ -9,10 +9,10 @@ import unittest
 from zipfile import ZipFile
 from xml.etree import ElementTree as ET
 import FreeCAD as App
+import stw_3mf
 import stw_uchwyty as u
 import stw_produkcja as pr
 import statywy as s
-from statywy_wymiary import DOMYSLNE,dopasuj
 
 class Uchwyty(unittest.TestCase):
     def sprawdz(self,p,dokladny=False):
@@ -55,7 +55,7 @@ class Uchwyty(unittest.TestCase):
                 f=next(Path(d).glob('*'+n+'*.3mf'))
                 with ZipFile(f) as z:
                     model=ET.fromstring(z.read('3D/3dmodel.model'))
-                self.assertEqual(len(model.findall('m:build/m:item',{'m':pr.NS})),len(grupa))
+                self.assertEqual(len(model.findall('m:build/m:item',{'m':stw_3mf.RDZEN})),len(grupa))
 
     def test_dokument_i_statyw(self):
         doc=App.newDocument('TestUchwyt')

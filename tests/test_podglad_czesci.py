@@ -24,9 +24,9 @@ class PodgladCzesci(unittest.TestCase):
         self.assertEqual(rodzaje, 1, 'wybór stopki nie może budować nogi ani podstawy')
 
     def test_kazda_pozycja_listy_daje_bryle(self):
-        p, o = nastawy('Heavy duty – cały moletowany')
+        p, o = nastawy('Heavy duty – cały moletowany', Wzor='Gładki', Detale='Tak')
         for nazwa in statywy.CZESCI_PODGLADU:
-            s = statywy.generuj_czesc(nazwa, p, dict(o, Wzor='Gładki'), False)
+            s = statywy.generuj_czesc(nazwa, p, o, False)
             self.assertTrue(s is not None and s.isValid() and s.Volume > 1, nazwa)
 
     def test_szybki_podglad_czesci_ponizej_dwoch_sekund(self):

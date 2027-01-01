@@ -2,13 +2,14 @@
 import os
 # Testy sprawdzają polskie komunikaty; bez tego język wziąłby się z systemu.
 os.environ.setdefault('SQ2KRR_JEZYK', 'pl')
-import math
 import tempfile
 import unittest
 from pathlib import Path
 from zipfile import ZipFile
 from xml.etree import ElementTree as ET
 import FreeCAD as App
+import stw_3mf
+from stw_bryly import obwiednia
 import statywy
 import stw_produkcja as produkcja
 import stw_dokumenty_produkcji as dp
@@ -26,7 +27,7 @@ def czytaj(plik):
         assert z.testzip() is None
         return ET.fromstring(z.read('3D/3dmodel.model'))
 
-NS={'m':produkcja.NS}
+NS={'m':stw_3mf.RDZEN}
 
 class EksportGrup(unittest.TestCase):
     def test_trzy_grupy_i_translacje(self):
@@ -44,7 +45,8 @@ class EksportGrup(unittest.TestCase):
                 self.assertEqual(len(obiekty),len(grupa))
                 self.assertEqual(len(model.findall('m:resources/m:object/m:components',NS)),0)
                 transformacje=[]
-                for obiekt,item,c in zip(obiekty,build,grupa):
+                kolejne=dict(produkcja.w_kolejnosci_kolorow(plan))[nazwa]
+                for obiekt,item,c in zip(obiekty,build,kolejne):
                     self.assertEqual(obiekt.attrib['id'],item.attrib['objectid'])
                     self.assertIn(c.nazwa,obiekt.attrib['name'])
                     tr=[float(x) for x in item.attrib['transform'].split()]
@@ -56,7 +58,7 @@ class EksportGrup(unittest.TestCase):
                     self.assertAlmostEqual((min(x)+max(x))/2,0,delta=.1)
                     self.assertAlmostEqual((min(y)+max(y))/2,0,delta=.1)
                     self.assertAlmostEqual(min(z),0,delta=.03)
-                    b=statywy.obwiednia(c.bryla)
+                    b=obwiednia(c.bryla)
                     self.assertAlmostEqual(min(x)+tr[9],b.XMin,delta=.1)
                     self.assertAlmostEqual(max(y)+tr[10],b.YMax,delta=.1)
                     self.assertAlmostEqual(min(z)+tr[11],0,delta=.03)
@@ -94,7 +96,7 @@ class EksportGrup(unittest.TestCase):
                     self.assertEqual(a.nazwa,b.nazwa)
                     self.assertEqual(a.material,b.material)
                     self.assertAlmostEqual(a.bryla.Volume,b.bryla.Volume,places=5)
-                    self.assertAlmostEqual(statywy.obwiednia(a.bryla).XMin,statywy.obwiednia(b.bryla).XMin,places=5)
+                    self.assertAlmostEqual(obwiednia(a.bryla).XMin,obwiednia(b.bryla).XMin,places=5)
                 for obj in dp.grupy_dokumentu(doc)[0][1].Group:
                     self.assertEqual(len(obj.Shape.Solids),1)
         finally:
@@ -108,3 +110,18 @@ class EksportGrup(unittest.TestCase):
                 pliki=produkcja.eksportuj_plan(plan,d,osobne_stl=False)
                 self.assertEqual(len(pliki),len(plan))
                 self.assertEqual(sum(len(czytaj(f).findall('m:build/m:item',NS)) for f in pliki),16)
+
+    def test_kolejnosc_kolorow_wspolna_dla_plikow(self):
+        """Slicer numeruje filamenty według pliku, więc kolejność kolorów musi być wszędzie ta sama."""
+        plan=plan_domyslny(Grupowanie='Wspólny stół',KolorNogi='Zielony',KolorPodeszwy='Czerwony')
+        plan+=[('drugi_01',list(reversed(plan[0][1])))]
+        kolejnosci=[list(dict.fromkeys(c.kolor for c in grupa)) for _,grupa in produkcja.w_kolejnosci_kolorow(plan)]
+        self.assertGreater(len(kolejnosci[0]),2)
+        self.assertEqual(kolejnosci[0],kolejnosci[1])
+
+    def test_nazwy_plikow_mowia_o_kolorze(self):
+        plan=plan_domyslny(Grupowanie='Według materiału i koloru')
+        with tempfile.TemporaryDirectory() as d:
+            nazwy=[Path(f).name for f in produkcja.eksportuj_plan(plan,d)]
+        self.assertTrue(any(n.startswith('Statyw_PETG_pomaranczowy_01-') and n.endswith('.3mf') for n in nazwy),nazwy)
+        self.assertIn('PETG_pomaranczowy_01_Podstawa.stl',nazwy)
